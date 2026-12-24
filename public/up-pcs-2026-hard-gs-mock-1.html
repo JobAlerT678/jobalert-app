@@ -566,11 +566,12 @@ const uRef = doc(
 
 await setDoc(uRef, {
   ...resultData,
-  title: "UP PCS 2026 Hard GS Mock 1"
+    title: "UP PCS 2026 Hard GS Mock 1"
 }, { merge: true });
 
+} // Close if(uidKey)
 
-    const qLb = query(
+const qLb = query(
       collection(db, "leaderboards", TEST_ID, "entries"),
       orderBy("score", "desc"),
       limit(50)
