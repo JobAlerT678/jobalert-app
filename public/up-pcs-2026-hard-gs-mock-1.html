@@ -539,32 +539,37 @@ if (db) {
   try {
     if (uidKey) {
       const lbRef = doc(db, "leaderboards", TEST_ID, "entries", uidKey);
-      const existing = await getDoc(lbRef);
-      if (!existing.exists()) {
-        await setDoc(lbRef, {
-          name: state.name,
-          score,
-          maxScore: MAX_SCORE,
-          correct, wrong, skipped,
-          percentile: Number(linearPct),
-          dateStr,
-          createdAt: serverTimestamp()
-        });
-      }
+    
+const resultData = {
+  testId: TEST_ID,
+  name: state.name,
+  score,
+  maxScore: MAX_SCORE,
+  correct,
+  wrong,
+  skipped,
+  percentile: Number(linearPct),
+  dateStr,
+  updatedAt: serverTimestamp()
+};
 
-      const uRef = doc(db, "users", currentUser.uid, "results", TEST_ID);
-      const uEx = await getDoc(uRef);
-      if (!uEx.exists()) {
-        await setDoc(uRef, {
-          testId: TEST_ID,
-          title: "UP PCS 2026 Hard GS Mock 1",
-          score, maxScore: MAX_SCORE, correct, wrong, skipped,
-          percentile: Number(linearPct),
-          dateStr,
-          createdAt: serverTimestamp()
-        });
-      }
-    }
+// Save/update leaderboard entry
+const lbRef = doc(
+  db, "leaderboards", TEST_ID, "entries", uidKey
+);
+
+await setDoc(lbRef, resultData, { merge: true });
+
+// Save/update personal result
+const uRef = doc(
+  db, "users", uidKey, "results", TEST_ID
+);
+
+await setDoc(uRef, {
+  ...resultData,
+  title: "UP PCS 2026 Hard GS Mock 1"
+}, { merge: true });
+
 
     const qLb = query(
       collection(db, "leaderboards", TEST_ID, "entries"),
