@@ -1,0 +1,13 @@
+{
+  "id": "up-tgt-sample-1",
+  "title": "UP TGT 2026 Sample Mock Test",
+  "marking": { "correct": 3, "wrong": -1, "durationMinutes": 90 },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Sample question placeholder",
+      "options": ["A", "B", "C", "D"],
+      "answer": 0
+    }
+  ]
+}
