@@ -90,38 +90,6 @@
       border-radius: 99px;
       margin-bottom: 8px;
     }
-    .palette {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
-    }
-    .pal-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 6px;
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      font-weight: 700;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .pal-btn.active { border: 2px solid #1a237e; }
-    .pal-btn.answered { background: #16a34a; color: #fff; border-color: #16a34a; }
-    .opt-label {
-      display: block;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      cursor: pointer;
-      font-size: 14px;
-    }
-    .opt-label.selected {
-      background: #eff6ff;
-      border-color: #2563eb;
-      font-weight: 700;
-    }
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -136,8 +104,6 @@
     }
     .stat-val { font-size: 20px; font-weight: 800; color: #1a237e; }
     .stat-lbl { font-size: 11px; color: #64748b; margin-top: 2px; }
-
-    /* 45-degree JobAlerT PDF Print Watermark (25% opacity) */
     .watermark-print { display: none; }
     @media print {
       header, .no-print { display: none !important; }
@@ -198,6 +164,8 @@
       measurementId: "G-ZB0DSLD992"
     };
 
+    const TEST_PAGE_URL = "./up-pcs-2026-hard-gs-mock-1.html";
+
     const app = initializeApp(firebaseConfig);
     let auth;
     try {
@@ -211,8 +179,6 @@
     const navEl = document.getElementById("ja-nav");
 
     let currentUser = null;
-    let timerInterval = null;
-    let testState = null;
 
     function esc(str) {
       return String(str ?? "")
@@ -223,31 +189,18 @@
         .replace(/'/g, "&#39;");
     }
 
-    function stopTimer() {
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-      }
-    }
-
-    function formatTime(sec) {
-      const m = Math.floor(sec / 60);
-      const s = sec % 60;
-      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-    }
-
     function renderNav() {
       if (currentUser) {
         navEl.innerHTML = `
           <a href="#/dashboard">Dashboard</a>
-          <a href="#/test/up-tgt-2026-set-1" class="primary">Mock Test</a>
+          <a href="${TEST_PAGE_URL}" class="primary">Mock Test</a>
           <button id="nav-logout" type="button">Sign Out</button>
         `;
         document.getElementById("nav-logout").onclick = () => signOut(auth);
       } else {
         navEl.innerHTML = `
           <a href="#/dashboard">Dashboard</a>
-          <a href="#/test/up-tgt-2026-set-1">Mock Test</a>
+          <a href="${TEST_PAGE_URL}">Mock Test</a>
           <a href="#/login" class="primary">Login</a>
         `;
       }
@@ -265,15 +218,7 @@
       }
     }
 
-    function saveAttempt(entry) {
-      const list = loadHistory();
-      list.unshift(entry);
-      localStorage.setItem(getHistoryKey(), JSON.stringify(list.slice(0, 20)));
-    }
-
-    // ---------- VIEW 1: LOGIN ----------
     function renderLogin() {
-      stopTimer();
       if (currentUser) {
         location.hash = "#/dashboard";
         return;
@@ -398,9 +343,7 @@
       };
     }
 
-    // ---------- VIEW 2: DASHBOARD ----------
     function renderDashboard() {
-      stopTimer();
       const name = currentUser ? (currentUser.displayName || currentUser.email) : "Guest Student";
       const history = loadHistory();
 
@@ -421,13 +364,13 @@
 
       appView.innerHTML = `
         <div class="card">
-          <span class="badge">UP TGT 2026 Portal</span>
+          <span class="badge">UP PCS 2026 Portal</span>
           <h2 style="margin:0 0 6px;">Welcome, ${esc(name)}!</h2>
           <p style="color:#475569;font-size:13px;margin:0 0 14px;">
             ${currentUser ? "Aap logged in hain. Aapka score history yahin save hoga." : "Guest mode mein hain. Score save karne ke liye Login karein."}
           </p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <a href="#/test/up-tgt-2026-set-1" class="btn btn-blue">Start UP TGT 2026 Set 1</a>
+            <a href="${TEST_PAGE_URL}" class="btn btn-blue">Start UP PCS 2026 Hard GS Mock 1</a>
             ${currentUser
               ? `<button id="dash-logout" class="btn btn-red" type="button">Sign Out</button>`
               : `<a href="#/login" class="btn btn-navy">Login / Sign Up</a>`}
@@ -438,10 +381,10 @@
           <h3 style="margin:0 0 10px;font-size:15px;">Available Mock Tests</h3>
           <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #e2e8f0;border-radius:8px;gap:10px;flex-wrap:wrap;">
             <div>
-              <strong>UP TGT 2026 Mock Test — Set 1</strong>
-              <div style="color:#64748b;font-size:12px;">Marking: +3 / -1 | 90 Minutes</div>
+              <strong>UP PCS 2026 Hard GS Mock Test — Set 1</strong>
+              <div style="color:#64748b;font-size:12px;">50 Questions | +3 / -1 | 50 Minutes</div>
             </div>
-            <a href="#/test/up-tgt-2026-set-1" class="btn btn-navy">Open Test</a>
+            <a href="${TEST_PAGE_URL}" class="btn btn-navy">Open Test</a>
           </div>
         </div>
 
@@ -455,206 +398,11 @@
       if (outBtn) outBtn.onclick = () => signOut(auth);
     }
 
-    // ---------- VIEW 3: MOCK TEST ENGINE ----------
-    async function loadAndStartTest(slug) {
-      stopTimer();
-      appView.innerHTML = `<div class="card">Loading mock test <strong>${esc(slug)}</strong>...</div>`;
-
-      try {
-        const res = await fetch(`./tests/${encodeURIComponent(slug)}.json`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`File not found: ./tests/${slug}.json (HTTP ${res.status})`);
-        const data = await res.json();
-        const questions = Array.isArray(data.questions) ? data.questions : [];
-        if (!questions.length) throw new Error("Is JSON file mein abhi 0 questions hain.");
-
-        testState = {
-          slug,
-          title: data.title || slug,
-          correctMark: Number(data.marking?.correct ?? 3),
-          wrongMark: Number(data.marking?.wrong ?? -1),
-          durationSec: Number(data.marking?.durationMinutes ?? 90) * 60,
-          remainingSec: Number(data.marking?.durationMinutes ?? 90) * 60,
-          questions,
-          answers: {},
-          currentIndex: 0,
-          submitted: false
-        };
-
-        renderTestQuestion();
-        timerInterval = setInterval(() => {
-          if (!testState || testState.submitted) return;
-          testState.remainingSec--;
-          const tEl = document.getElementById("ja-timer");
-          if (tEl) tEl.textContent = formatTime(Math.max(0, testState.remainingSec));
-          if (testState.remainingSec <= 0) submitTest();
-        }, 1000);
-
-      } catch (err) {
-        appView.innerHTML = `
-          <div class="card">
-            <h3 style="color:#c62828;margin-top:0;">Mock Test Load Error</h3>
-            <p style="font-size:13px;">${esc(err.message)}</p>
-            <a href="#/dashboard" class="btn btn-navy">Back to Dashboard</a>
-          </div>
-        `;
-      }
-    }
-
-    function renderTestQuestion() {
-      const q = testState.questions[testState.currentIndex];
-      const selected = testState.answers[q.id];
-
-      const optionsHtml = (q.options || []).map((opt, idx) => `
-        <label class="opt-label ${selected === idx ? "selected" : ""}">
-          <input type="radio" name="ja-opt" value="${idx}" ${selected === idx ? "checked" : ""} style="margin-right:8px;" />
-          ${String.fromCharCode(65 + idx)}. ${esc(opt)}
-        </label>
-      `).join("");
-
-      const paletteHtml = testState.questions.map((item, idx) => {
-        const isAns = testState.answers[item.id] !== undefined;
-        const isCur = idx === testState.currentIndex;
-        return `<button class="pal-btn ${isAns ? "answered" : ""} ${isCur ? "active" : ""}" data-idx="${idx}" type="button">${idx + 1}</button>`;
-      }).join("");
-
-      appView.innerHTML = `
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-            <div>
-              <span class="badge" style="margin:0;">+${testState.correctMark} / ${testState.wrongMark}</span>
-              <strong style="margin-left:6px;font-size:14px;">${esc(testState.title)}</strong>
-            </div>
-            <div style="background:#fee2e2;color:#991b1b;font-weight:800;padding:5px 10px;border-radius:6px;font-size:13px;">
-              Time: <span id="ja-timer">${formatTime(testState.remainingSec)}</span>
-            </div>
-          </div>
-
-          <div style="font-size:12px;color:#64748b;margin-bottom:6px;">
-            Question ${testState.currentIndex + 1} of ${testState.questions.length}
-          </div>
-          <div style="font-size:15px;font-weight:700;margin-bottom:14px;line-height:1.5;">
-            ${esc(q.prompt)}
-          </div>
-
-          <div id="ja-options">${optionsHtml}</div>
-
-          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:14px;">
-            <button id="ja-prev" class="btn btn-light" type="button" ${testState.currentIndex === 0 ? "disabled" : ""}>Previous</button>
-            <button id="ja-clear" class="btn btn-light" type="button">Clear</button>
-            <button id="ja-next" class="btn btn-blue" type="button">${testState.currentIndex === testState.questions.length - 1 ? "Submit Test" : "Save & Next"}</button>
-          </div>
-        </div>
-
-        <div class="card no-print">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong style="font-size:13px;">Question Palette</strong>
-            <button id="ja-submit-now" class="btn btn-red" style="padding:6px 12px;font-size:12px;" type="button">Final Submit</button>
-          </div>
-          <div class="palette">${paletteHtml}</div>
-        </div>
-      `;
-
-      document.querySelectorAll('input[name="ja-opt"]').forEach(el => {
-        el.onchange = () => {
-          testState.answers[q.id] = Number(el.value);
-          renderTestQuestion();
-        };
-      });
-
-      document.querySelectorAll(".pal-btn").forEach(btn => {
-        btn.onclick = () => {
-          testState.currentIndex = Number(btn.dataset.idx);
-          renderTestQuestion();
-        };
-      });
-
-      document.getElementById("ja-prev").onclick = () => {
-        if (testState.currentIndex > 0) { testState.currentIndex--; renderTestQuestion(); }
-      };
-      document.getElementById("ja-clear").onclick = () => {
-        delete testState.answers[q.id];
-        renderTestQuestion();
-      };
-      document.getElementById("ja-next").onclick = () => {
-        if (testState.currentIndex < testState.questions.length - 1) {
-          testState.currentIndex++;
-          renderTestQuestion();
-        } else {
-          submitTest();
-        }
-      };
-      document.getElementById("ja-submit-now").onclick = () => submitTest();
-    }
-
-    function submitTest() {
-      stopTimer();
-      testState.submitted = true;
-
-      let correct = 0, wrong = 0, skipped = 0;
-      testState.questions.forEach(q => {
-        const userAns = testState.answers[q.id];
-        if (userAns === undefined) skipped++;
-        else if (userAns === Number(q.answer)) correct++;
-        else wrong++;
-      });
-
-      const score = (correct * testState.correctMark) + (wrong * testState.wrongMark);
-      const maxScore = testState.questions.length * testState.correctMark;
-      const pct = maxScore > 0 ? Math.max(0, Math.min(100, (score / maxScore) * 100)) : 0;
-      const percentile = pct.toFixed(2);
-      const candidate = currentUser ? (currentUser.displayName || currentUser.email) : "Guest Student";
-
-      saveAttempt({
-        title: testState.title,
-        score,
-        maxScore,
-        percentile,
-        date: new Date().toLocaleString("en-IN")
-      });
-
-      appView.innerHTML = `
-        <div class="card">
-          <span class="badge">JobAlerT (@JobAlerT678) — Score Report</span>
-          <h2 style="margin:0 0 4px;">${esc(testState.title)}</h2>
-          <p style="font-size:13px;color:#475569;margin:0 0 14px;">Candidate: <strong>${esc(candidate)}</strong></p>
-
-          <div class="grid-2">
-            <div class="stat-box">
-              <div class="stat-val">${score} / ${maxScore}</div>
-              <div class="stat-lbl">Final Score (+${testState.correctMark}/${testState.wrongMark})</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-val">${percentile}%</div>
-              <div class="stat-lbl">Expected Percentile</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-val" style="color:#16a34a;">${correct}</div>
-              <div class="stat-lbl">Correct</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-val" style="color:#dc2626;">${wrong}</div>
-              <div class="stat-lbl">Wrong (Skipped: ${skipped})</div>
-            </div>
-          </div>
-
-          <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;">
-            <button onclick="window.print()" class="btn btn-navy" type="button">Download / Print PDF</button>
-            <a href="#/dashboard" class="btn btn-light">Back to Dashboard</a>
-          </div>
-        </div>
-      `;
-    }
-
-  
-    // ---------- ROUTER ----------
     function route() {
       renderNav();
       const hash = location.hash || "#/dashboard";
       if (hash === "#/login") {
         renderLogin();
-      } else if (hash.startsWith("#/test/")) {
-        const slug = hash.replace("#/test/", "").split("?")[0] || "up-tgt-2026-set-1";
-        loadAndStartTest(slug);
       } else {
         renderDashboard();
       }
