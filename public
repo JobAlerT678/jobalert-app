@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>JobAlerT (@JobAlerT678) - Student App</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #2563eb;
+      --brand: #0369a1;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 16px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      font-weight: 700;
+      color: var(--brand);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    main { max-width: 920px; margin: 24px auto; padding: 0 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    input {
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .watermark-print { display: none; }
+    @media print {
+      header, .no-print { display: none !important; }
+      body { background: #fff; }
+      .watermark-print {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.25;
+        transform: rotate(-45deg);
+        font-size: 44px;
+        font-weight: 800;
+        color: #64748b;
+        letter-spacing: 2px;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="watermark-print">JobAlerT (@JobAlerT678)</div>
+
+  <header>
+    <a class="brand" href="#/dashboard">JobAlerT (@JobAlerT678)</a>
+    <nav class="nav" id="ja-nav"></nav>
+  </header>
+
+  <main id="app-view">Loading...</main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+    // Firebase Console -> Project settings -> Your apps se apni values yahan daalo
+        const firebaseConfig = {
+      apiKey: "AIzaSyC1o7kiSLjxs3u8y4X2mB3EkRIxfaepC8I",
+      authDomain: "jobalert-630e0.firebaseapp.com",
+      projectId: "jobalert-630e0",
+      storageBucket: "jobalert-630e0.firebasestorage.app",
+      messagingSenderId: "1047398779477",
+      appId: "1:1047398779477:web:17f719c90b1d88a3e4e2dc",
+      measurementId: "G-ZB0DSLD992"
+    };
+    
+
+    const BLOGGER_LOGIN_URL = "https://jobalert678.blogspot.com/p/login-page_01723805419.html";
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const listeners = new Set();
+    let currentUser = null;
+    let authReady = false;
+
+    function escapeText(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getNextTarget() {
+      const params = new URLSearchParams(window.location.search);
+      const next = params.get("next");
+      if (!next) return "#/dashboard";
+      try {
+        const u = new URL(next, window.location.origin);
+        if (u.origin === window.location.origin || u.hostname.endsWith(".blogspot.com")) {
+          return u.toString();
+        }
+      } catch (_) {}
+      return "#/dashboard";
+    }
+
+    function navigate(target) {
+      if (/^https?:\/\//i.test(target)) {
+        window.location.href = target;
+      } else {
+        window.location.hash = target.startsWith("#") ? target : "#" + target;
+      }
+    }
+
+    function notify() {
+      const state = {
+        ready: authReady,
+        loggedIn: Boolean(currentUser),
+        live: Boolean(currentUser),
+        uid: currentUser ? currentUser.uid : "",
+        user: currentUser
+      };
+      listeners.forEach((cb) => {
+        try { cb(state); } catch (_) {}
+      });
+      window.dispatchEvent(new CustomEvent("ja:auth-changed", { detail: { user: currentUser, state } }));
+    }
+
+    window.jaAuthBridge = {
+      auth,
+      bloggerLoginUrl: BLOGGER_LOGIN_URL,
+      isLoggedIn: () => Boolean(currentUser),
+      isLiveAuth: () => Boolean(currentUser),
+      getUser: () => currentUser,
+      getUid: () => (currentUser ? currentUser.uid : ""),
+      logout: () => signOut(auth),
+      onChange: (cb) => {
+        listeners.add(cb);
+        cb({
+          ready: authReady,
+          loggedIn: Boolean(currentUser),
+          live: Boolean(currentUser),
+          uid: currentUser ? currentUser.uid : "",
+          user: currentUser
+        });
+        return () => listeners.delete(cb);
+      }
+    };
+
+    function renderHeader() {
+      const nav = document.getElementById("ja-nav");
+      nav.innerHTML = "";
+
+      const dash = document.createElement("a");
+      dash.className = "btn";
+      dash.href = "#/dashboard";
+      dash.textContent = "Dashboard";
+      nav.appendChild(dash);
+
+      const test = document.createElement("a");
+      test.className = "btn";
+      test.href = "#/test/up-tgt-2026-set-1";
+      test.textContent = "UP TGT Test";
+      nav.appendChild(test);
+
+      const blog = document.createElement("a");
+      blog.className = "btn";
+      blog.href = "https://jobalert678.blogspot.com/";
+      blog.textContent = "Blogger Home";
+      nav.appendChild(blog);
+
+      if (currentUser) {
+        const label = document.createElement("span");
+        label.className = "muted";
+        label.textContent = currentUser.displayName || currentUser.email || currentUser.uid.slice(0, 8);
+        nav.appendChild(label);
+
+        const out = document.createElement("button");
+        out.className = "btn btn-danger";
+        out.textContent = "Logout";
+        out.onclick = () => signOut(auth);
+        nav.appendChild(out);
+      } else {
+        const login = document.createElement("a");
+        login.className = "btn btn-primary";
+        login.href = "#/login";
+        login.textContent = "Login / Sign Up";
+        nav.appendChild(login);
+      }
+    }
+
+    async function renderView() {
+      const view = document.getElementById("app-view");
+      const hash = window.location.hash || "#/dashboard";
+
+      if (!authReady) {
+        view.innerHTML = `<div class="card">Session check ho raha hai...</div>`;
+        return;
+      }
+
+      if (hash.startsWith("#/login")) {
+        view.innerHTML = `
+          <div class="card">
+            <span class="pill">JobAlerT Student Auth</span>
+            <h2>Login / Sign Up</h2>
+            <p class="muted">Ek baar login ke baad Dashboard aur Mock Tests mein session active rahega.</p>
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" type="email" placeholder="student@example.com" />
+            </div>
+            <div class="field">
+              <label for="password">Password</label>
+              <input id="password" type="password" placeholder="Minimum 6 characters" />
+            </div>
+            <div class="row">
+              <button id="btn-signin" class="btn btn-primary">Sign In</button>
+              <button id="btn-signup" class="btn">Create Account</button>
+            </div>
+            <p id="auth-msg" class="muted"></p>
+          </div>
+        `;
+        const msg = document.getElementById("auth-msg");
+        const emailEl = document.getElementById("email");
+        const passEl = document.getElementById("password");
+
+        document.getElementById("btn-signin").onclick = async () => {
+          msg.textContent = "Signing in...";
+          try {
+            await signInWithEmailAndPassword(auth, emailEl.value.trim(), passEl.value);
+            navigate(getNextTarget());
+          } catch (e) {
+            msg.textContent = e.message;
+          }
+        };
+        document.getElementById("btn-signup").onclick = async () => {
+          msg.textContent = "Creating account...";
+          try {
+            await createUserWithEmailAndPassword(auth, emailEl.value.trim(), passEl.value);
+            navigate(getNextTarget());
+          } catch (e) {
+            msg.textContent = e.message;
+          }
+        };
+        return;
+      }
+
+      if (hash.startsWith("#/test/")) {
+        const slug = hash.replace("#/test/", "") || "up-tgt-2026-set-1";
+        let data = null;
+        try {
+          const res = await fetch(`/tests/${encodeURIComponent(slug)}.json`, { cache: "no-store" });
+          if (res.ok) data = await res.json();
+        } catch (_) {}
+
+        const title = data && data.title ? data.title : "UP TGT 2026 Mock Test (" + slug + ")";
+        const qCount = data && Array.isArray(data.questions) ? data.questions.length : 0;
+
+        view.innerHTML = `
+          <div class="card">
+            <span class="pill">Marking: +3 / -1 | 90 Min</span>
+            <h2>${escapeText(title)}</h2>
+            <p class="muted">
+              ${currentUser
+                ? "Live Auth Active: " + escapeText(currentUser.email || currentUser.uid.slice(0, 8))
+                : "Guest Mode — Score save karne ke liye Login karein."}
+            </p>
+            <p>Questions loaded: <strong>${qCount}</strong></p>
+            <div class="row no-print">
+              ${!currentUser ? `<a class="btn btn-primary" href="#/login">Login to Save Score</a>` : ""}
+              <button class="btn" onclick="window.print()">Print Report</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      view.innerHTML = `
+        <div class="card">
+          <span class="pill">UP TGT 2026 Portal</span>
+          <h2>Student Dashboard</h2>
+          ${
+            currentUser
+              ? `<p>Welcome, <strong>${escapeText(currentUser.displayName || currentUser.email || currentUser.uid)}</strong>. Yahan se mock tests aur scorecards open karein.</p>`
+              : `<p class="muted">Aap abhi logged out hain. <a href="#/login">Login / Sign Up</a> karein.</p>`
+          }
+          <div class="row">
+            <a class="btn btn-primary" href="#/test/up-tgt-2026-set-1">Open Mock Test</a>
+            <a class="btn" href="https://jobalert678.blogspot.com/p/login-page_01723805419.html">Blogger Login Page</a>
+          </div>
+        </div>
+      `;
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user || null;
+      authReady = true;
+      renderHeader();
+      renderView();
+      notify();
+    });
+
+    window.addEventListener("hashchange", renderView);
+    renderHeader();
+    renderView();
+  </script>
+</body>
+</html>
