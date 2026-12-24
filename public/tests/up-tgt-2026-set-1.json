@@ -1,0 +1,36 @@
+{
+  "id": "up-tgt-2026-set-1",
+  "title": "UP TGT 2026 Mock Test - Set 1",
+  "brand": "JobAlerT (@JobAlerT678)",
+  "marking": {
+    "correct": 3,
+    "wrong": -1,
+    "durationMinutes": 90
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "prompt": "Bharatiya Samvidhan ke kis anuchhed mein Gram Panchayat ke gathan ka ullekh hai?",
+      "options": [
+        "Anuchhed 36",
+        "Anuchhed 40",
+        "Anuchhed 44",
+        "Anuchhed 50"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "prompt": "1857 ke vidroh ke samay Bharat ka Governor-General kaun tha?",
+      "options": [
+        "Lord Dalhousie",
+        "Lord Canning",
+        "Lord Ripon",
+        "Lord Curzon"
+      ],
+      "answer": 1
+    }
+  ]
+}
