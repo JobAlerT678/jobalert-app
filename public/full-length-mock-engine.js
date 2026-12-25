@@ -81,4 +81,53 @@ $("prev").onclick=()=>{if(state.index>0){state.index--;draw()}};$("next").onclic
 function advanceSection(){state.locked[state.section]=true;if(state.section<sections.length-1){state.section++;state.index=0;state.sectionDeadline=Date.now()+sections[state.section].seconds*1000;draw();save()}else submit()}
 function tick(){let n=remaining();$("timer").textContent=fmt(n);$("section-clock").textContent=fmt(n);if(n<=0){if(cfg[4]==="rail")submit();else advanceSection()}}
 window.addEventListener("beforeunload",()=>{if(state.active){try{localStorage.setItem(storeKey,JSON.stringify(snap()))}catch(e){}save()}});setInterval(()=>{if(state.active)save()},8000);
-async function submit(){if(!state.active)return;state.active=false;clearInterval(timer);localStorage.removeItem(storeKey);$("test").classList.add("hidden");$("result").classList.remove("hidden");let correct=0,wrong=0,skipped=0,score=0,session1=0,session2=0,review=[],n=0;sections.forEach((s,si)=>s.questions.forEach((q,qi)=>{let a=state.answers[si+"_"+qi],status;if(a===undefined){skipped++;status="Skipped"}else if(a===q.answer){correct++;score+=cfg[1];if(cfg[4]==="mts"){if(si===0)session1+=3;else session2+=3}status="Correct"}else{wrong++;let deduction=cfg[4]==="mts"&&si===0?0:cfg[2];score-=deduction;if(cfg[4]==="mts"&&si>0)session2-=deduction;status="Wrong"}review.push('<div class=review><b>Q'+(++n)+'. '+q.text+'</b><p class="'+(status==="Correct"?"good":status==="Wrong"?"bad":"muted")+'">'+status+' · Your answer: '+(a===undefined?"Not attempted":q.options[a])+' · Correct: '+q.options[q.answer]+'</p><p class=muted>Explanation: '+q.explain+'</p></div>')}));score=Math.max(0,score);let totalScore=score,finalScore=cfg[4]==="mts"?Math.max(0,session2):score,finalMax=cfg[4]==="mts"?150:maxScore,elapsed=Math.round((Date.now()-state.startedAt)/1000);$("score").textContent=finalScore.toFixed(2)+" / "+finalMax;$("correct").textContent=correct;$("wrong").textContent=wrong;$("skipped").textContent=skipped;$("accuracy").textContent=(100*correct/(correct+wrong||1)).toFixed(1)+"%";$("result-meta").textContent=cfg[0]+" · "+(cfg[4]==="mts"?"Session I qualifying: "+session1+"/120 · Session II merit score: "+finalScore+"/150 · Combined practice: "+totalScore+"/270 · ":"")+"Mock 01 · "+new Date().toLocaleString("en-IN");$("review").innerHTML=review.join("");$("save-status").textContent="Saving attempt and leaderboard…";try{let data={title:cfg[0]+" Full Mock Test 01",exam:cfg[0],testId,score:Number(finalScore.toFixed(2)),maxScore:finalMax,overallScore:Number(totalScore.toFixed(2)),overallMaxScore:maxScore,percentage:Number((finalScore/finalMax*100).toFixed(2)),correctCount:correct,wrongCount:wrong,skippedCount:skipped,accuracy:Number((100*correct/(correct+wrong||1)).toFixed(2)),timeTaken:elapsed+" sec",timeTakenSeconds:elapsed,createdAt:serverTimestamp()};await setDoc(doc(collection(db,"users",user.uid,"attempts")),data);await setDoc(doc(db,"leaderboards",testId,"entries",user.uid),{uid:user.uid,displayName:String(user.displayName||user.email||"Student").slice(0,40),testId,score:data.score,maxScore:finalMax,overallScore:data.overallScore,overallMaxScore:maxScore,percentage:data.percentage,correctCount:correct,wrongCount:wrong,skippedCount:skipped,timeTakenSeconds:elapsed,updatedAt:serverTimestamp()},{merge:true});await setDoc(doc(db,"users",user.uid,"mockProgress",examId),{status:"completed",testId,examId,completedAt:serverTimestamp()},{merge:true});let ds=await getDocs(collection(db,"leaderboards",testId,"entries")),list=ds.docs.map(x=>x.data()).sort((a,b)=>(Number(b.score)||0)-(Number(a.score)||0)||(Number(a.timeTakenSeconds)||999999)-(Number(b.timeTakenSeconds)||999999)),rank=list.findIndex(x=>x.uid===user.uid)+1;$("rank-line").textContent="Your rank: "+rank+" / "+list.length+" candidates";$("save-status").textContent="Saved to dashboard and leaderboard successfully."}catch(e){console.error(e);$("save-status").textContent="Cloud save failed: "+(e.code||e.message);$("save-status").classList.add("danger")}}
+async function submit(){
+ if(!state.active)return;
+ state.active=false;clearInterval(timer);localStorage.removeItem(storeKey);
+ $("test").classList.add("hidden");$("result").classList.remove("hidden");
+ let correct=0,wrong=0,skipped=0,score=0,session1=0,session2=0,review=[],n=0;
+ sections.forEach((s,si)=>s.questions.forEach((q,qi)=>{
+  const a=state.answers[si+"_"+qi];let status;
+  if(a===undefined){skipped++;status="Skipped"}
+  else if(a===q.answer){correct++;score+=cfg[1];if(cfg[4]==="mts"){if(si===0)session1+=3;else session2+=3}status="Correct"}
+  else{wrong++;const deduction=cfg[4]==="mts"&&si===0?0:cfg[2];score-=deduction;if(cfg[4]==="mts"&&si>0)session2-=deduction;status="Wrong"}
+  review.push('<div class=review><b>Q'+(++n)+'. '+q.text+'</b><p class="'+(status==="Correct"?"good":status==="Wrong"?"bad":"muted")+'">'+status+' · Your answer: '+(a===undefined?"Not attempted":q.options[a])+' · Correct: '+q.options[q.answer]+'</p><p class=muted>Explanation: '+q.explain+'</p></div>');
+ }));
+ score=Math.max(0,score);
+ const totalScore=score,finalScore=cfg[4]==="mts"?Math.max(0,session2):score,finalMax=cfg[4]==="mts"?150:maxScore,elapsed=Math.round((Date.now()-state.startedAt)/1000);
+ $("score").textContent=finalScore.toFixed(2)+" / "+finalMax;$("correct").textContent=correct;$("wrong").textContent=wrong;$("skipped").textContent=skipped;$("accuracy").textContent=(100*correct/(correct+wrong||1)).toFixed(1)+"%";
+ $("result-meta").textContent=cfg[0]+" · "+(cfg[4]==="mts"?"Session I qualifying: "+session1+"/120 · Session II merit score: "+finalScore+"/150 · Combined practice: "+totalScore+"/270 · ":"")+"Mock 01 · "+new Date().toLocaleString("en-IN");
+ $("review").innerHTML=review.join("");$("save-status").textContent="Saving your attempt…";$("rank-line").textContent="Calculating rank…";
+ const activeUser=user||auth.currentUser||null;
+ const data={title:cfg[0]+" Full Mock Test 01",exam:cfg[0],testId,score:Number(finalScore.toFixed(2)),maxScore:finalMax,overallScore:Number(totalScore.toFixed(2)),overallMaxScore:maxScore,percentage:Number((finalScore/finalMax*100).toFixed(2)),correctCount:correct,wrongCount:wrong,skippedCount:skipped,accuracy:Number((100*correct/(correct+wrong||1)).toFixed(2)),timeTaken:elapsed+" sec",timeTakenSeconds:elapsed,dateStr:new Date().toLocaleString("en-IN")};
+ try{const k="ja_history_"+(activeUser?activeUser.uid:"guest"),old=JSON.parse(localStorage.getItem(k)||"[]");old.unshift(data);localStorage.setItem(k,JSON.stringify(old.slice(0,30)));}catch(e){}
+ if(!activeUser){$("save-status").textContent="Result calculated on this device. Sign in to sync it to your student dashboard and leaderboard.";$("rank-line").textContent="Live rank is available after sign-in.";return}
+ if(!db){$("save-status").textContent="Result calculated, but Firebase is unavailable. Please sign in again and retry.";return}
+ const payload={...data,uid:activeUser.uid,displayName:String(activeUser.displayName||activeUser.email||"Student").slice(0,40),createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
+ const errors=[];
+ try{
+  const attemptRef=doc(collection(db,"users",activeUser.uid,"attempts"));
+  await setDoc(attemptRef,payload);
+  $("save-status").textContent="Attempt saved to your student dashboard.";
+ }catch(e){console.error("Attempt save failed",e);errors.push("attempt: "+(e.code||e.message));}
+ try{
+  await setDoc(doc(db,"users",activeUser.uid),{uid:activeUser.uid,name:activeUser.displayName||activeUser.email||"Student",latestAttempt:{...data},latestAttemptAt:serverTimestamp()},{merge:true});
+ }catch(e){console.warn("Profile summary save failed",e);errors.push("profile: "+(e.code||e.message));}
+ try{
+  await setDoc(doc(db,"leaderboards",testId,"entries",activeUser.uid),payload,{merge:true});
+  $("save-status").textContent="Attempt and leaderboard entry saved. Loading live rank…";
+ }catch(e){console.error("Leaderboard write failed",e);errors.push("leaderboard: "+(e.code||e.message));}
+ try{
+  await setDoc(doc(db,"users",activeUser.uid,"mockProgress",examId),{status:"completed",testId,examId,completedAt:serverTimestamp()},{merge:true});
+ }catch(e){console.warn("Progress completion update failed",e);errors.push("progress: "+(e.code||e.message));}
+ try{
+  const snap=await getDocs(collection(db,"leaderboards",testId,"entries"));
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(Number(b.score)||0)-(Number(a.score)||0)||(Number(a.timeTakenSeconds)||999999)-(Number(b.timeTakenSeconds)||999999));
+  const rank=rows.findIndex(x=>x.id===activeUser.uid);
+  $("rank-line").textContent=rank>=0?"Your live rank: "+(rank+1)+" / "+rows.length+" candidates":"Your result is saved; rank will appear after leaderboard refresh.";
+  const host=$("leaderboard-box");
+  if(host){const top=rows.slice(0,10);host.innerHTML=top.length?'<h2>Top 10 Live Leaderboard</h2><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th>Rank</th><th>Student</th><th>Score</th><th>Percent</th></tr></thead><tbody>'+top.map((x,i)=>'<tr style="background:'+(x.id===activeUser.uid?'#eff6ff':'transparent')+'"><td>'+(i+1)+'</td><td>'+(String(x.displayName||x.name||"Student").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])))+(x.id===activeUser.uid?' (You)':'')+'</td><td>'+Number(x.score||0)+' / '+Number(x.maxScore||0)+'</td><td>'+Number(x.percentage||0).toFixed(2)+'%</td></tr>').join("")+'</tbody></table></div>':'<p>No leaderboard entries yet.</p>'}
+ }catch(e){console.error("Leaderboard read failed",e);$("rank-line").textContent="Result saved. Live rank could not be loaded: "+(e.code||e.message);errors.push("rank: "+(e.code||e.message));}
+ $("save-status").textContent=errors.length?"Some cloud operations need attention — "+errors.join(" | "):"Saved to dashboard and live leaderboard successfully.";
+ if(errors.length)$("save-status").classList.add("danger");
+}
