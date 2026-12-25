@@ -580,9 +580,16 @@ async function loadTestLeaderboards(testIds){
 let dashboardRenderVersion=0;
 async function renderDashboard(){
  const renderVersion=++dashboardRenderVersion;
- await Promise.race([authReady,new Promise(resolve=>setTimeout(resolve,8000))]);
- if(auth.currentUser)currentUser=auth.currentUser;
- const name=currentUser?(currentUser.displayName||currentUser.email):"Guest Student",history=await loadHistory();
+ // Never render a Guest dashboard while Firebase is still restoring the saved session.
+ await authReady;
+ const signedInUser=auth.currentUser||currentUser;
+ if(!signedInUser||signedInUser.isAnonymous){
+  if(location.hash!=="#/login") location.hash="#/login";
+  renderLogin();
+  return;
+ }
+ currentUser=signedInUser;
+ const name=currentUser.displayName||currentUser.email||"Student",history=await loadHistory();
  if(renderVersion!==dashboardRenderVersion)return;
  const pct=h=>Number(h.percentage||((Number(h.maxScore)>0)?Number(h.score)/Number(h.maxScore)*100:0));
  const scores=history.map(h=>Number(h.score||0)),pcts=history.map(pct);
@@ -686,7 +693,7 @@ function renderTestDetails(){
  appView.innerHTML=`<div class="wrap dashboard-wrap"><a class="link" href="#/all-tests">← Back to All Tests</a><div class="section-head" style="margin:22px 0"><div><div class="kicker">JOBALERT TEST SERIES</div><h1 style="font-size:clamp(30px,5vw,42px);margin:8px 0">${t.title}</h1><p class="sub">${t.desc}</p></div><span class="cloud-badge">☁ Student Cloud History</span></div><div class="preview-stats" style="margin:20px 0"><div><b>${t.q}</b><small>Questions</small></div><div><b>${t.time}</b><small>Duration</small></div><div><b>${t.mark}</b><small>Marking Scheme</small></div></div><div class="section-head" style="margin:28px 0 16px"><div><h2 style="font-size:24px">Available Mock Tests</h2><p class="sub">Choose a test below. Only published tests can be attempted.</p></div></div><div class="exam-grid">${series}</div><div class="exam-card" style="margin-top:24px"><h3>Test Instructions</h3><ul style="color:#52617a;line-height:1.9;font-size:14px;padding-left:22px"><li>Read each question carefully and select the best answer.</li><li>Check the test duration and marking scheme before starting.</li><li>Use the question palette to navigate and review answers.</li><li>Submit before the timer ends; your result summary is saved to your JobAlerT account when signed in.</li></ul></div></div>`;
 }
 function route(){renderNav();const hash=location.hash||"#/home";if(hash==="#/login")renderLogin();else if(hash==="#/dashboard")renderDashboard();else if(hash.startsWith("#/test-details"))renderTestDetails();else if(hash==="#/all-tests")renderAllTests();else if(hash==="#/home"){location.reload()}}
-onAuthStateChanged(auth,user=>{currentUser=user;if(authReadyResolve){authReadyResolve(user||null);authReadyResolve=null;}renderNav();if(user)ensureStudentProfile(user);if(location.hash==="#/dashboard")renderDashboard();else if(location.hash.startsWith("#/test-details"))renderTestDetails();else if(location.hash==="#/all-tests")renderAllTests()});
+onAuthStateChanged(auth,user=>{currentUser=user;if(authReadyResolve){authReadyResolve(user||null);authReadyResolve=null;}renderNav();if(user)ensureStudentProfile(user);if(location.hash==="#/dashboard"){if(user&&!user.isAnonymous)renderDashboard();else renderLogin();}else if(location.hash.startsWith("#/test-details"))renderTestDetails();else if(location.hash==="#/all-tests")renderAllTests()});
 window.addEventListener("hashchange",()=>{if(location.hash==="#/home"){location.reload()}else route()});
 renderNav();if(location.hash==="#/login")renderLogin();else if(location.hash==="#/dashboard")renderDashboard();else if(location.hash.startsWith("#/test-details"))renderTestDetails();else if(location.hash==="#/all-tests")renderAllTests();
 const searchBox=document.getElementById("testSearch"),categoryBox=document.getElementById("testCategory"),grid=document.getElementById("examGrid");
