@@ -521,14 +521,22 @@ async function loadHistory(){
  }
  // Recover a user's latest saved result from the same durable locations used by the test.
  if(!rows.length){
-  const [boardResult,profileResult]=await Promise.allSettled([
-   firestoreWithTimeout(getDoc(doc(db,"leaderboards","up-pcs-2026-hard-gs-1","entries",currentUser.uid))),
+  // Recover attempts from each active test leaderboard if a user's attempts
+  // subcollection is temporarily unavailable or its read rule is narrower.
+  const fallbackTestIds=["up-pcs-2026-hard-gs-1","GS_1",
+   "jobalert_ssc_mts_hard_mock_01","jobalert_ssc_chsl_hard_mock_01","jobalert_ssc_cgl_hard_mock_01","jobalert_ssc_steno_hard_mock_01",
+   "jobalert_rrb_ntpc_hard_mock_01","jobalert_rrb_group_d_hard_mock_01","jobalert_rrb_alp_hard_mock_01","jobalert_rrb_technician_hard_mock_01","jobalert_rrb_je_hard_mock_01","jobalert_rrb_rpf_hard_mock_01"];
+  const fallbackReads=await Promise.allSettled([
+   ...fallbackTestIds.map(testId=>firestoreWithTimeout(getDoc(doc(db,"leaderboards",testId,"entries",currentUser.uid)))),
    firestoreWithTimeout(getDoc(doc(db,"users",currentUser.uid)))
   ]);
-  if(boardResult.status==="fulfilled"&&boardResult.value.exists()){
-   const d=boardResult.value.data();
-   rows.push({id:"leaderboard-latest",...d,title:d.title||"UP PCS 2026 GS Mock 1",exam:d.exam||"UP PCS",testId:d.testId||"up-pcs-2026-hard-gs-1"});
-  }else if(boardResult.status==="rejected")console.warn("Leaderboard history fallback unavailable",boardResult.reason);
+  fallbackReads.slice(0,fallbackTestIds.length).forEach((result,index)=>{
+   if(result.status==="fulfilled"&&result.value.exists()){
+    const d=result.value.data(),testId=d.testId||fallbackTestIds[index];
+    rows.push({id:"leaderboard-"+testId,...d,testId,title:d.title||testId.replace(/[_-]/g," ").toUpperCase()});
+   }else if(result.status==="rejected")console.warn("Leaderboard history fallback unavailable",fallbackTestIds[index],result.reason);
+  });
+  const profileResult=fallbackReads[fallbackTestIds.length];
   if(!rows.length&&profileResult.status==="fulfilled"){
    const latest=profileResult.value.exists()?profileResult.value.data().latestAttempt:null;
    if(latest)rows.push({id:"profile-latest",...latest});
