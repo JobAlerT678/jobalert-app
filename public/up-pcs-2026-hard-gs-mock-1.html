@@ -170,22 +170,21 @@
     .hidden { display: none !important; }
     .watermark-print { display: none; }
     @media print {
-      header, .no-print { display: none !important; }
-      body { background: #fff; }
-      .card { box-shadow: none; border: 1px solid #94a3b8; }
+      @page { size: A4; margin: 12mm; }
+      html, body { background: #fff !important; color: #111827 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      header, .no-print, #screen-start, #screen-test { display: none !important; }
+      #screen-result { display: block !important; }
+      .container { max-width: none; margin: 0; padding: 0; }
+      .card { box-shadow: none !important; border: 1px solid #94a3b8; margin: 0 0 10px; padding: 12px; break-inside: auto; }
+      #answer-review-card { display: block !important; }
+      #review-list > div { break-inside: avoid; page-break-inside: avoid; }
+      table.lb { width: 100%; font-size: 10px; }
+      table.lb th, table.lb td { padding: 5px; }
       .watermark-print {
-        display: block;
-        position: fixed;
-        top: 42%;
-        left: 50%;
+        display: block; position: fixed; top: 42%; left: 50%;
         transform: translate(-50%, -50%) rotate(-45deg);
-        font-size: 44px;
-        font-weight: 800;
-        color: #64748b;
-        opacity: 0.25;
-        pointer-events: none;
-        white-space: nowrap;
-        z-index: 9999;
+        font-size: 44px; font-weight: 800; color: #64748b;
+        opacity: 0.25; pointer-events: none; white-space: nowrap; z-index: 9999;
       }
     }
   </style>
@@ -274,6 +273,7 @@
           <div class="stat-card"><div id="res-score" class="stat-val">0 / 150</div><div class="stat-lbl">Final Score (+3 / -1)</div></div>
           <div class="stat-card"><div id="res-rank" class="stat-val">#-</div><div class="stat-lbl">Live Rank</div></div>
           <div class="stat-card"><div id="res-cw" class="stat-val" style="font-size:16px;">0C / 0W / 0S</div><div class="stat-lbl">Correct / Wrong / Skipped</div></div>
+          <div class="stat-card"><div id="res-time" class="stat-val" style="font-size:20px;">00:00</div><div class="stat-lbl">Time Taken</div></div>
         </div>
 
         <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
@@ -294,9 +294,9 @@
         </table>
       </div>
 
-      <div class="card no-print">
-        <h3 style="margin:0 0 10px;font-size:16px;">Detailed Answer Key &amp; Explanations</h3>
-        <div id="review-list"></div>
+      <div class="card" id="answer-review-card">
+        <h3 style="margin:0 0 10px;font-size:16px;">Detailed Answer Key &amp; Explanations / विस्तृत उत्तरमाला एवं व्याख्या</h3>
+        <div id="review-list"><p>Answer key will appear here after submission.</p></div>
       </div>
     </div>
   </div>
@@ -503,25 +503,72 @@
       document.getElementById("btn-next").textContent = state.currentIndex === QUESTIONS.length - 1 ? "Submit Test" : "Save & Next";
     }
 
-    document.getElementById("btn-prev").onclick = () => { if (state.currentIndex > 0) { state.currentIndex--; renderQuestion(); } };
-    document.getElementById("btn-clear").onclick = () => { delete state.answers[QUESTIONS[state.currentIndex].id]; saveProgress(); renderQuestion(); };
-    document.getElementById("btn-mark-review").onclick = () => {
-      const id = QUESTIONS[state.currentIndex].id;
-      state.reviewed[id] = !state.reviewed[id];
-      saveProgress();
-      renderQuestion();
-    };
-    document.getElementById("btn-next").onclick = () => {
-      if (state.currentIndex < QUESTIONS.length - 1) { state.currentIndex++; renderQuestion(); }
-      else submitTest();
-    };
-    document.getElementById("btn-submit").onclick = () => submitTest();
-    document.getElementById("btn-retake").onclick = () => {
-      clearProgress();
-      location.reload();
-    };
+    document.getElementById("btn-prev").onclick = () => { if (state.currentIndex > 0) { state.currentIndex--;    function formatElapsed(totalSeconds) {
+      const sec = Math.max(0, Math.floor(totalSeconds || 0));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return h > 0
+        ? String(h).padStart(2,"0") + ":" + String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0")
+        : String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0");
+    }
+
+    function renderAnswerReview(correct, wrong, skipped) {
+      const host = document.getElementById("review-list");
+      host.innerHTML = QUESTIONS.map((q, idx) => {
+        const ua = state.answers[q.id];
+        const isSkipped = ua === undefined || ua === null;
+        const isCorrect = !isSkipped && Number(ua) === Number(q.answer);
+        const status = isSkipped
+          ? '<span style="color:#64748b;font-weight:700;">SKIPPED / छोड़ा गया</span>'
+          : (isCorrect
+            ? '<span style="color:#15803d;font-weight:700;">CORRECT (+3) / सही</span>'
+            : '<span style="color:#dc2626;font-weight:700;">WRONG (-1) / गलत</span>');
+        const chosen = isSkipped
+          ? "Not attempted / उत्तर नहीं दिया"
+          : "(" + String.fromCharCode(65 + Number(ua)) + ") " + (q.options[Number(ua)]?.en || "");
+        const correctOption = "(" + String.fromCharCode(65 + Number(q.answer)) + ") " + (q.options[q.answer]?.en || "");
+        return `
+          <article style="border-bottom:1px solid #cbd5e1;padding:12px 0;font-size:13px;line-height:1.55;break-inside:avoid;">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <strong>Q${idx + 1}. [${esc(q.subject)}]</strong><span>${status}</span>
+            </div>
+            <div style="margin-top:5px;color:#0f172a;"><strong>Your Answer / आपका उत्तर:</strong> ${esc(chosen)}</div>
+            <div style="margin-top:3px;color:#166534;"><strong>Correct Answer / सही उत्तर:</strong> ${esc(correctOption)}</div>
+            <div style="margin-top:5px;"><strong>Explanation (English):</strong> ${esc(q.exp_en || "Explanation not provided.")}</div>
+            <div style="margin-top:3px;color:#475569;"><strong>व्याख्या (हिंदी):</strong> ${esc(q.exp_hi || "हिंदी व्याख्या उपलब्ध नहीं है।")}</div>
+          </article>
+        `;
+      }).join("");
+      const summary = document.createElement("p");
+      summary.style.cssText = "font-weight:700;background:#eff6ff;padding:10px;border-radius:8px;";
+      summary.textContent = `Summary: ${correct} Correct • ${wrong} Wrong • ${skipped} Skipped | कुल प्रश्न: ${QUESTIONS.length}`;
+      host.prepend(summary);
+    }
+
+    function showLeaderboardRows(rows, uidKey) {
+      rows.sort((a, b) => Number(b.score || 0) - Number(a.score || 0));
+      const rankIndex = rows.findIndex(r => r.id === uidKey);
+      document.getElementById("res-rank").textContent =
+        rankIndex >= 0 ? `#${rankIndex + 1} / ${rows.length}` : "#-";
+      document.getElementById("lb-status").textContent =
+        `Live ranking updated • ${rows.length} candidates`;
+      document.getElementById("lb-body").innerHTML = rows.slice(0, 10).map((r, i) => `
+        <tr style="${r.id === uidKey ? "background:#eff6ff;font-weight:700;" : ""}">
+          <td>#${i + 1}</td><td>${esc(r.name || "Student")}</td>
+          <td>${Number(r.score || 0)} / ${Number(r.maxScore || MAX_SCORE)}</td>
+          <td>${Number(r.percentile || 0).toFixed(2)}%</td>
+          <td>${esc(r.dateStr || "")}</td>
+        </tr>
+      `).join("");
+      if (!rows.length) {
+        document.getElementById("lb-body").innerHTML = '<tr><td colspan="5">No scores submitted yet.</td></tr>';
+        document.getElementById("lb-status").textContent = "No leaderboard entries yet.";
+      }
+    }
 
     async function submitTest() {
+      if (state.submitted) return;
       clearInterval(timer);
       state.submitted = true;
       clearProgress();
@@ -529,113 +576,98 @@
       let correct = 0, wrong = 0, skipped = 0;
       QUESTIONS.forEach(q => {
         const a = state.answers[q.id];
-        if (a === undefined) skipped++;
-        else if (a === q.answer) correct++;
+        if (a === undefined || a === null) skipped++;
+        else if (Number(a) === Number(q.answer)) correct++;
         else wrong++;
       });
 
       const score = (correct * 3) - (wrong * 1);
       const linearPct = Math.max(0, Math.min(100, (score / MAX_SCORE) * 100)).toFixed(2);
       const dateStr = new Date().toLocaleString("en-IN");
+      const timeTakenSeconds = Math.max(0, DURATION_SEC - Number(state.remainingSec || 0));
 
+      // Show the complete result immediately. Firebase must never block the answer key.
       document.getElementById("screen-test").classList.add("hidden");
       document.getElementById("header-timer").classList.add("hidden");
       document.getElementById("screen-result").classList.remove("hidden");
-
-      document.getElementById("res-name").textContent = state.name;
+      document.getElementById("res-name").textContent = state.name || "Candidate";
       document.getElementById("res-score").textContent = `${score} / ${MAX_SCORE}`;
       document.getElementById("res-pct").textContent = `${linearPct}%`;
       document.getElementById("res-cw").textContent = `${correct}C / ${wrong}W / ${skipped}S`;
+      document.getElementById("res-time").textContent = formatElapsed(timeTakenSeconds);
+      document.getElementById("res-rank").textContent = "Calculating…";
+      document.getElementById("lb-status").textContent = "Connecting to live leaderboard…";
+      renderAnswerReview(correct, wrong, skipped);
 
-      // Save first response locally in user history for Dashboard
       const histKey = `ja_history_${currentUser ? currentUser.uid : "guest"}`;
       let hist = [];
       try { hist = JSON.parse(localStorage.getItem(histKey) || "[]"); } catch {}
-      hist.unshift({ title: "UP PCS 2026 Hard GS Mock 1", score, maxScore: MAX_SCORE, percentile: linearPct, date: dateStr });
-      localStorage.setItem(histKey, JSON.stringify(hist.slice(0, 20)));
+      hist.unshift({ title: "UP PCS 2026 Hard GS Mock 1", score, maxScore: MAX_SCORE, percentile: linearPct, correct, wrong, skipped, timeTakenSeconds, date: dateStr });
+      try { localStorage.setItem(histKey, JSON.stringify(hist.slice(0, 20))); } catch {}
 
-await authReady;
-      const uidKey = currentUser ? currentUser.uid : null;
-      const resultData = {
-        testId: TEST_ID,
-        name: state.name,
-        score,
-        maxScore: MAX_SCORE,
-        correct,
-        wrong,
-        skipped,
-        percentile: Number(linearPct),
-        dateStr,
-        updatedAt: serverTimestamp()
-      };
-
-      if (!db) {
-        document.getElementById("lb-status").textContent =
-          "Leaderboard unavailable: Firebase could not initialize. Your result is shown locally only.";
-        document.getElementById("res-rank").textContent = "#-";
-        document.getElementById("lb-body").innerHTML = "";
-      } else if (!uidKey) {
-        document.getElementById("lb-status").textContent =
-          "Result NOT saved online. Firebase sign-in failed: " + (authError?.code || authError?.message || "unknown error") +
-          ". Enable Anonymous sign-in in Firebase Authentication.";
-        document.getElementById("res-rank").textContent = "#-";
-        document.getElementById("lb-body").innerHTML = "";
-      } else {
-        try {
-          const lbRef = doc(db, "leaderboards", TEST_ID, "entries", uidKey);
-          await setDoc(lbRef, resultData, { merge: true });
-
-          const uRef = doc(db, "users", uidKey, "results", TEST_ID);
-          await setDoc(uRef, {
-            ...resultData,
-            title: "UP PCS 2026 Hard GS Mock 1"
-          }, { merge: true });
-
-          document.getElementById("lb-status").textContent =
-            "Result saved. Loading live ranking…";
-          const qLb = query(
-            collection(db, "leaderboards", TEST_ID, "entries"),
-            orderBy("score", "desc"),
-            limit(50)
-          );
-
-          if (leaderboardUnsubscribe) leaderboardUnsubscribe();
-          leaderboardUnsubscribe = onSnapshot(qLb, (snap) => {
-            const rows = [];
-            snap.forEach((d) => rows.push({ id: d.id, ...d.data() }));
-            rows.sort((a, b) => Number(b.score || 0) - Number(a.score || 0));
-            const rankIndex = rows.findIndex((r) => r.id === uidKey);
-            document.getElementById("res-rank").textContent =
-              rankIndex >= 0 ? `#${rankIndex + 1} / ${rows.length}` : "#-";
-            document.getElementById("lb-status").textContent =
-              `Live ranking updated • ${rows.length} candidates`;
-            document.getElementById("lb-body").innerHTML = rows.slice(0, 10).map((r, i) => `
-              <tr style="${r.id === uidKey ? "background:#eff6ff;font-weight:700;" : ""}">
-                <td>#${i + 1}</td>
-                <td>${esc(r.name || "Student")}</td>
-                <td>${Number(r.score || 0)} / ${Number(r.maxScore || MAX_SCORE)}</td>
-                <td>${Number(r.percentile || 0).toFixed(2)}%</td>
-                <td>${esc(r.dateStr || "")}</td>
-              </tr>
-            `).join("");
-          }, (e) => {
-            console.error("LEADERBOARD_READ_ERR:", e);
-            document.getElementById("lb-status").textContent =
-              "Result saved, but leaderboard could not be read: " + (e.code || e.message) +
-              ". Check Firestore read rules.";
-          });
-        } catch (e) {
-          console.error("LEADERBOARD_SAVE_ERR:", e);
-          document.getElementById("lb-status").textContent =
-            "Result NOT saved online: " + (e.code || e.message) +
-            ". Check Firebase Authentication and Firestore write rules.";
-          document.getElementById("res-rank").textContent = "#-";
-          document.getElementById("lb-body").innerHTML = "";
-        }
+      // Wait briefly for Firebase auth; never hold the result screen while waiting.
+      let uidKey = currentUser ? currentUser.uid : null;
+      if (!uidKey) {
+        await Promise.race([
+          authReady.then(u => { uidKey = (u || currentUser)?.uid || null; }),
+          new Promise(resolve => setTimeout(resolve, 7000))
+        ]);
       }
 
-      // Detailed Answer Key
-      document.getElementById("review-list").innerHTML = QUESTIONS.map((q, idx) => {
+      if (!db) {
+        document.getElementById("res-rank").textContent = "#-";
+        document.getElementById("lb-status").textContent = "Offline: Firebase could not initialize. Answer key is available; online result was not saved.";
+        return;
+      }
+      if (!uidKey) {
+        document.getElementById("res-rank").textContent = "#-";
+        document.getElementById("lb-status").textContent =
+          "Online save failed: " + (authError?.code || authError?.message || "Authentication timed out") +
+          ". Check Firebase Anonymous sign-in is enabled for this exact Firebase project.";
+        return;
+      }
+
+      const resultData = {
+        testId: TEST_ID, name: state.name, score, maxScore: MAX_SCORE,
+        correct, wrong, skipped, timeTakenSeconds,
+        percentile: Number(linearPct), dateStr, updatedAt: serverTimestamp()
+      };
+      const lbRef = doc(db, "leaderboards", TEST_ID, "entries", uidKey);
+      const userRef = doc(db, "users", uidKey, "results", TEST_ID);
+
+      try {
+        await Promise.race([
+          Promise.all([
+            setDoc(lbRef, resultData, { merge: true }),
+            setDoc(userRef, { ...resultData, title: "UP PCS 2026 Hard GS Mock 1" }, { merge: true })
+          ]),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("Firebase save timed out after 12 seconds")), 12000))
+        ]);
+        document.getElementById("lb-status").textContent = "Result saved. Loading live leaderboard…";
+      } catch (e) {
+        console.error("LEADERBOARD_SAVE_ERR:", e);
+        document.getElementById("lb-status").textContent =
+          "Result could not be saved online: " + (e.code || e.message) + ". Check Firestore write rules.";
+      }
+
+      // Subscribe independently so read errors are visible and cannot hide the answer key.
+      try {
+        const qLb = query(collection(db, "leaderboards", TEST_ID, "entries"), limit(500));
+        if (leaderboardUnsubscribe) leaderboardUnsubscribe();
+        leaderboardUnsubscribe = onSnapshot(qLb, (snap) => {
+          const rows = [];
+          snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+          showLeaderboardRows(rows, uidKey);
+        }, (e) => {
+          console.error("LEADERBOARD_READ_ERR:", e);
+          document.getElementById("res-rank").textContent = "#-";
+          document.getElementById("lb-status").textContent =
+            "Leaderboard read failed: " + (e.code || e.message) + ". Check Firestore read rules.";
+        });
+      } catch (e) {
+        document.getElementById("lb-status").textContent = "Leaderboard error: " + (e.code || e.message);
+      }
+    }) => {
         const ua = state.answers[q.id];
         const ok = ua === q.answer;
         const badge = ua === undefined ? '<span style="color:#64748b;">Skipped</span>' : (ok ? '<span style="color:#16a34a;">Correct (+3)</span>' : '<span style="color:#dc2626;">Wrong (-1)</span>');
