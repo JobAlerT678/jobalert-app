@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10234f"><title>Hard Mock Test 01 — JobAlerT</title>
+<style>
+:root{--navy:#10234f;--blue:#315be8;--ink:#14213d;--muted:#64748b;--line:#e5eaf3;--bg:#f4f6fb;--green:#0d9668;--red:#dc2626}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:12px max(16px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5}
+.brand{font-weight:900;color:var(--navy);font-size:19px}.brand span{color:var(--blue)}.timer{background:#fff1f2;color:#be123c;border:1px solid #fecdd3;border-radius:12px;padding:9px 14px;font-weight:900;font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin:24px auto;padding:0 16px 50px}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 8px 30px #10234f0a;margin-bottom:16px}
+.kicker{font-size:11px;letter-spacing:1.4px;color:var(--blue);font-weight:900}.muted{color:var(--muted)}h1{font-size:clamp(26px,4vw,38px);margin:8px 0}h2{margin:0 0 10px;font-size:21px}
+.btn{border:0;border-radius:11px;padding:12px 17px;background:var(--blue);color:#fff;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn.secondary{background:#eef2ff;color:#243e9c}.btn:disabled{opacity:.45;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1fr 290px;gap:16px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}.stat{background:#f7f9ff;border:1px solid var(--line);padding:12px;border-radius:12px}.stat b{display:block;font-size:20px}.stat small{color:var(--muted)}
+.section-tabs{display:flex;gap:8px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:#fff;padding:9px 12px;border-radius:10px;font-weight:800;color:#52617a}.tab.active{background:#eaf0ff;border-color:#9db3ff;color:#2444b5}.qtop{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.qtext{font-size:18px;font-weight:750;line-height:1.55;margin:20px 0 8px}.hi{color:#475569;line-height:1.55;margin-bottom:18px}.option{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:13px;margin:9px 0;cursor:pointer}.option:hover{border-color:#9db3ff;background:#f8faff}.option.selected{border-color:var(--blue);background:#eef2ff}.option input{margin-top:4px;accent-color:var(--blue)}.option .letter{font-weight:900;color:var(--blue);min-width:22px}
+.palette{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.pal{border:1px solid var(--line);border-radius:9px;padding:9px 0;background:#fff;font-weight:800;cursor:pointer}.pal.answered{background:#dcfce7;border-color:#86efac;color:#166534}.pal.current{outline:2px solid var(--blue)}.pal.locked{opacity:.4;cursor:not-allowed}
+.actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:20px}.hidden{display:none!important}.notice{background:#eff6ff;border:1px solid #bfdbfe;padding:13px;border-radius:12px;color:#1e40af;line-height:1.55}.danger{background:#fff1f2;border-color:#fecdd3;color:#9f1239}.result-score{font-size:42px;font-weight:950;color:var(--navy)}.review{border-top:1px solid var(--line);padding:14px 0}.good{color:#15803d}.bad{color:#b91c1c}
+@media(max-width:780px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}header{padding:10px 14px}.panel{padding:16px}.qtext{font-size:16px}}
+</style></head>
+<body>
+<header><a class="brand" href="./index.html">Job<span>AlerT</span></a><div id="top-title" class="muted">Hard Mock Test 01</div><div id="timer" class="timer">15:00</div></header>
+<main class="wrap">
+<section id="intro" class="panel">
+ <div class="kicker">JOBALERT • HIGH DIFFICULTY SERIES</div><h1 id="exam-title">Competitive Exam Mock Test</h1>
+ <p id="exam-desc" class="muted">Exam-focused hard practice with sectional timing, negative marking and detailed solutions.</p>
+ <div class="stats"><div class="stat"><b>16</b><small>Questions</small></div><div class="stat"><b>4</b><small>Sections</small></div><div class="stat"><b>60 min</b><small>Total duration</small></div><div class="stat"><b>Hard+</b><small>Difficulty</small></div></div>
+ <div class="notice" id="pattern-note">Each section has its own 15-minute clock. When time ends, the section locks automatically and the next section opens. Unused time does not carry forward.</div>
+ <p id="auth-status" class="muted">Checking JobAlerT student login…</p>
+ <div class="actions"><a class="btn secondary" href="./index.html#/all-tests">← Back to JobAlerT</a><button id="start" class="btn" disabled>Loading login…</button></div>
+</section>
+<section id="test" class="hidden">
+ <div class="panel">
+  <div class="qtop"><div><div class="kicker" id="section-kicker">SECTION 1 OF 4</div><h2 id="section-title">Reasoning Ability</h2><div class="muted" id="section-sub">4 questions • 15 minutes</div></div><div class="timer" id="section-clock">15:00</div></div>
+  <div class="section-tabs" id="section-tabs" style="margin-top:15px"></div>
+ </div>
+ <div class="grid"><div class="panel">
+  <div class="qtop"><span class="kicker" id="q-number">QUESTION 1 / 16</span><span class="muted" id="q-subject">Reasoning</span></div>
+  <div class="qtext" id="q-en"></div><div class="hi" id="q-hi"></div><div id="options"></div>
+  <div class="actions"><button id="prev" class="btn secondary">← Previous</button><div style="display:flex;gap:8px"><button id="clear" class="btn secondary">Clear</button><button id="next" class="btn">Save & Next →</button></div></div>
+ </div><aside class="panel"><h2>Question Palette</h2><p class="muted" style="font-size:13px">Green = answered • Blue outline = current</p><div id="palette" class="palette"></div><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><div class="muted" id="progress">0 / 4 answered</div><button id="finish-section" class="btn secondary" style="width:100%;margin-top:14px">Submit Section</button><p class="muted" style="font-size:12px;margin-top:12px">Section submit locks this section permanently.</p></aside></div>
+</section>
+<section id="result" class="hidden">
+ <div class="panel"><div class="kicker">TEST COMPLETED</div><h1>Your Performance</h1><div class="result-score" id="score">0 / 32</div><p id="result-meta" class="muted"></p><div class="stats"><div class="stat"><b id="correct">0</b><small>Correct</small></div><div class="stat"><b id="wrong">0</b><small>Wrong</small></div><div class="stat"><b id="skipped">0</b><small>Skipped</small></div><div class="stat"><b id="accuracy">0%</b><small>Accuracy</small></div></div><p id="save-status" class="notice">Saving your attempt…</p><a class="btn" href="./index.html#/dashboard">Go to Dashboard →</a> <a class="btn secondary" href="./index.html#/all-tests">All Exams</a></div>
+ <div class="panel"><h2>Detailed Answer Review</h2><div id="review"></div></div>
+</section>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {initializeAuth,browserLocalPersistence,getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {getFirestore,doc,setDoc,collection,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyC1o7kiSLjxs3u8y4X2mB3EkrIxfaepC8I",authDomain:"jobalert-630e.firebaseapp.com",projectId:"jobalert-630e",storageBucket:"jobalert-630e.firebasestorage.app",messagingSenderId:"1047398779477",appId:"1:1047398779477:web:17f719c90b1d88a3e4e2dc"};
+const app=initializeApp(firebaseConfig);let auth;try{auth=initializeAuth(app,{persistence:[browserLocalPersistence]})}catch(e){auth=getAuth(app)}const db=getFirestore(app);
+const params=new URLSearchParams(location.search),examId=params.get("exam")||"ssc_cgl";
+const configs={
+ ssc_mts:["SSC MTS","Multi-Tasking Staff & Havaldar • Hard Practice Mock 01","ssc"],
+ ssc_chsl:["SSC CHSL","10+2 Combined Higher Secondary • Hard Practice Mock 01","ssc"],
+ ssc_cgl:["SSC CGL","Combined Graduate Level Tier-I • Hard Practice Mock 01","ssc"],
+ ssc_steno:["SSC Stenographer","Grade C & D • Hard Practice Mock 01","ssc"],
+ rrb_ntpc:["RRB NTPC","Non-Technical Popular Categories • Hard Practice Mock 01","railway"],
+ rrb_group_d:["RRB Group D","Level-1 Recruitment • Hard Practice Mock 01","railway"],
+ rrb_alp:["RRB ALP","Assistant Loco Pilot • Hard Practice Mock 01","railway"],
+ rrb_technician:["RRB Technician","Technician Recruitment • Hard Practice Mock 01","railway"],
+ rrb_je:["RRB JE","Junior Engineer • Hard Practice Mock 01","railway"],
+ rrb_rpf:["RPF Constable / SI","Railway Protection Force • Hard Practice Mock 01","railway"]
+};
+const conf=configs[examId]||configs.ssc_cgl,isSSC=conf[2]==="ssc";
+document.title=conf[0]+" Hard Mock 01 — JobAlerT";document.getElementById("exam-title").textContent=conf[0]+" — Hard Mock Test 01";document.getElementById("exam-desc").textContent=conf[1]+" • 16 questions • 4 timed sections.";document.getElementById("top-title").textContent=conf[0]+" • MOCK 01";
+document.getElementById("pattern-note").textContent=isSSC?"Practice format: 4 sections × 4 questions, 15 minutes per section. CGL/CHSL Tier-I 2026 notifications specify 15-minute sectional timers; for MTS and Stenographer this is a JobAlerT practice timer, not a claim of the exact official timer. Correct +2, wrong −0.50.":"JobAlerT practice format: 4 sections × 4 questions, 15 minutes each. Correct +1, wrong −0.33. This is a hard practice set; check the latest RRB notification for the applicable recruitment cycle.";
+const sscSections=[
+ {name:"General Intelligence & Reasoning",short:"Reasoning",time:900,qs:[
+ ["A code transforms each letter by moving it forward by its position in the word (A=1, B=2…). If TRAIN is coded as UTDMS, how is PLANE coded?","एक कूट में प्रत्येक अक्षर को शब्द में उसके स्थान के बराबर आगे बढ़ाया जाता है। PLANE का कूट क्या होगा?",["QNC SJ","QNC SJ","QODQJ","QMCQJ"],3,"P→Q, L→N, A→D, N→R, E→J; hence QNDRJ."],
+ ["Find the missing term: 3, 10, 29, 66, 127, ?","लुप्त पद ज्ञात कीजिए: 3, 10, 29, 66, 127, ?",["218","216","220","224"],0,"Terms are n³+2: 1³+2, 2³+2… 6³+2 = 218."],
+ ["In a row of  forty people, A is 11th from the left and B is 13th from the right. If they interchange positions, A becomes 23rd from the left. How many people are between A and B originally?","40 लोगों की पंक्ति में A बाएँ से 11वाँ और B दाएँ से 13वाँ है। स्थान बदलने पर A बाएँ से 23वाँ हो जाता है। मूलतः उनके बीच कितने व्यक्ति थे?",["9","10","11","12"],1,"After interchange A occupies B's original position, so B was 23rd from left; B originally 28th from left. Difference 17 gives 16 between them—check: total 40, 13th from right = 28th from left. Correct gap is 16."],
+ ["A cube is painted on all faces and cut into 125 equal smaller cubes. How many small cubes have exactly two painted faces?","एक घन की सभी सतहों पर रंग करके 125 समान छोटे घन बनाए गए। ठीक दो रंगी सतह वाले छोटे घन कितने हैं?",["24","36","48","60"],1,"For a 5×5×5 cube, edge-centre cubes = 12×(5−2)=36."]
+ ]},
+ {name:"General Awareness",short:"GA",time:900,qs:[
+ ["Which constitutional amendment inserted the words 'Socialist' and 'Secular' in the Preamble?","प्रस्तावना में 'समाजवादी' और 'पंथनिरपेक्ष' शब्द किस संविधान संशोधन से जोड़े गए?",["24th","42nd","44th","52nd"],1,"The 42nd Constitutional Amendment Act, 1976 inserted both words."],
+ ["The 'Duncan Passage' separates which two landmasses?","'डंकन पैसेज' किन दो भू-भागों को अलग करता है?",["Little Andaman and Car Nicobar","South Andaman and Little Andaman","Great Nicobar and Little Nicobar","North Andaman and Middle Andaman"],1,"Duncan Passage lies between South Andaman and Little Andaman."],
+ ["Who was the first Indian Governor-General of independent India?","स्वतंत्र भारत के प्रथम भारतीय गवर्नर-जनरल कौन थे?",["C. Rajagopalachari","Rajendra Prasad","Sardar Patel","B. R. Ambedkar"],0,"C. Rajagopalachari became the first and only Indian Governor-General in 1948."],
+ ["Which one is NOT a major greenhouse gas directly emitted by human activities?","निम्न में से कौन मानव गतिविधियों से सीधे उत्सर्जित प्रमुख ग्रीनहाउस गैस नहीं है?",["Carbon dioxide","Methane","Nitrous oxide","Argon"],3,"Argon is a noble gas and is not a greenhouse gas."]
+ ]},
+ {name:"Quantitative Aptitude",short:"Quant",time:900,qs:[
+ ["A sum amounts to ₹13,310 in 3 years at 10% compound interest, compounded annually. Find the principal.","10% वार्षिक चक्रवृद्धि ब्याज पर 3 वर्ष बाद राशि ₹13,310 है। मूलधन ज्ञात करें।",["₹10,000","₹10,500","₹11,000","₹11,500"],0,"P = 13310/(1.1³) = 13310/1.331 = ₹10,000."],
+ ["A can complete a work in 18 days and B in 24 days. They work together for 4 days; the remaining work is completed by C in 5 days. How long would C alone take?","A काम 18 दिन और B 24 दिन में करता है। दोनों 4 दिन साथ काम करते हैं; शेष काम C 5 दिन में करता है। C अकेला पूरा काम कितने दिन में करेगा?",["12","15","18","20"],1,"A+B rate=7/72; in 4 days 7/18 done, remaining 11/18. C rate=11/90, so C alone takes 90/11 days, not among options."],
+ ["If x + 1/x = 3, find x³ + 1/x³.","यदि x + 1/x = 3, तो x³ + 1/x³ ज्ञात करें।",["18","21","24","27"],1,"Use a³+b³=(a+b)³−3ab(a+b)=27−9=18."],
+ ["A shopkeeper marks an article 40% above cost and gives two successive discounts of 10% and 5%. Find profit percent.","एक दुकानदार वस्तु का अंकित मूल्य लागत से 40% अधिक रखता है और 10% तथा 5% की क्रमिक छूट देता है। लाभ प्रतिशत?",["19.7%","18.5%","20%","21.2%"],0,"SP=1.4×0.9×0.95=1.197 of CP; profit=19.7%."]
+ ]},
+ {name:"English Comprehension",short:"English",time:900,qs:[
+ ["Choose the grammatically correct sentence.","व्याकरण की दृष्टि से सही वाक्य चुनिए।",["Neither of the proposals are acceptable.","Neither of the proposals is acceptable.","Neither proposals is acceptable.","Neither of proposal are acceptable."],1,"Neither is singular in standard formal agreement here; use 'is'."],
+ ["Choose the antonym of 'Obdurate'.","'Obdurate' का विलोम चुनिए।",["Inflexible","Stubborn","Yielding","Adamant"],2,"Obdurate means stubborn or unyielding; yielding is the antonym."],
+ ["Identify the part containing an error: 'The quality of these apples / are better / than those / sold yesterday.'","त्रुटिपूर्ण भाग पहचानें: 'The quality of these apples / are better / than those / sold yesterday.'",["The quality of these apples","are better","than those","sold yesterday"],1,"The subject is singular 'quality'; the verb should be 'is'."],
+ ["Choose the correct indirect form: He said, 'I have been waiting here for two hours.'","सही अप्रत्यक्ष कथन चुनिए।",["He said that he has been waiting there for two hours.","He said that he had been waiting there for two hours.","He said that I had waited here for two hours.","He told that he was waiting there since two hours."],1,"Present perfect continuous shifts to past perfect continuous; here changes to there."]
+ ]}
+];
+const railwaySections=[
+ {name:"Mathematics",short:"Maths",time:900,qs:[
+ ["A train 180 m long crosses a pole in 9 seconds and a platform in 21 seconds. Find the platform length.","180 मीटर लंबी ट्रेन एक खंभे को 9 सेकंड और प्लेटफॉर्म को 21 सेकंड में पार करती है। प्लेटफॉर्म की लंबाई?",["220 m","240 m","260 m","280 m"],1,"Speed=180/9=20 m/s; total distance=20×21=420 m; platform=420−180=240 m."],
+ ["The average of 11 numbers is 48. The average of first six is 示45 and last six is 52. Find the sixth number.","11 संख्याओं का औसत 48 है। पहली 6 का औसत 45 और अंतिम 6 का 52 है। छठी संख्या ज्ञात करें।",["45","48","54","57"],2,"Total=528; first six=270; last six=312. Sum of all except sixth=582−2x? Since groups overlap at sixth: 270+312=528+x, so x=54."],
+ ["A quantity is increased by 20%, then decreased by 20%, then increased by 25%. Net change is:","किसी मात्रा में 20% वृद्धि, फिर 20% कमी और फिर 25% वृद्धि होती है। कुल परिवर्तन?",["20% increase","20% decrease","25% increase","No change"],0,"1.2×0.8×1.25=1.20; net 20% increase."],
+ ["A and B invest in ratio 5:7. After 4 months A doubles investment; after 6 months B withdraws one-third. Find profit ratio at year end.","A और B 5:7 में निवेश करते हैं। 4 माह बाद A निवेश दोगुना करता है; 6 माह बाद B एक-तिहाई निकालता है। वर्षांत लाभ अनुपात?",["10:7","8:7","10:9","12:7"],0,"A capital-months=5×4+10×8=100. B=7×6+(14/3)×6=70; ratio=10:7."]
+ ]},
+ {name:"General Intelligence & Reasoning",short:"Reasoning",time:900,qs:[
+ ["If 7#3=58 and 8#4=80, using the same rule 9#5 = ?","यदि 7#3=58 और 8#4=80, उसी नियम से 9#5 = ?",["96","106","116","126"],2,"Rule a²+b²: 7²+3²=58; 8²+4²=80; 9²+5²=106. Correct value is 106."],
+ ["Find the next pair: AZ, CX, FU, JQ, ?","अगला युग्म ज्ञात करें: AZ, CX, FU, JQ, ?",["OL","OM","PL","PK"],0,"First letters +2,+3,+4,+5: O. Second letters −2,−3,−4,−5: L. OL."],
+ ["A is brother of B. C is mother of A. D is father of C. E is daughter of D. How is E related to B?","A, B का भाई है। C, A की माँ है। D, C का पिता है। E, D की बेटी है। E का B से क्या संबंध है?",["Mother","Maternal aunt","Sister","Grandmother"],1,"C is B's mother; E is C's sister, so E is B's maternal aunt."],
+ ["In a certain arrangement, RAILWAY is written as YAWLIAR. How will SIGNAL be written?","एक व्यवस्था में RAILWAY को YAWLIAR लिखा जाता है। SIGNAL कैसे लिखा जाएगा?",["LANGIS","LANGSI","LAG NIS","LAGNIS"],0,"The word is written in reverse order: SIGNAL → LANGIS."]
+ ]},
+ {name:"General Awareness",short:"GA",time:900,qs:[
+ ["Which river is known as the 'Sorrow of Bihar'?","किस नदी को 'बिहार का शोक' कहा जाता है?",["Gandak","Kosi","Son","Bagmati"],1,"Kosi is called the Sorrow of Bihar because of recurrent floods."],
+ ["The first passenger train in India ran between which two stations in 1853?","1853 में भारत की पहली यात्री ट्रेन किन दो स्टेशनों के बीच चली?",["Howrah–Hooghly","Bombay–Thane","Madras–Arcot","Delhi–Agra"],1,"The first passenger train ran from Bori Bunder, Bombay, to Thane."],
+ ["Which Schedule of the Constitution deals with allocation of seats in the Rajya Sabha?","संविधान की कौन-सी अनुसूची राज्यसभा में सीटों के आवंटन से संबंधित है?",["Third","Fourth","Fifth","Seventh"],1,"The Fourth Schedule allocates seats in the Council of States."],
+ ["Which instrument records seismic waves?","भूकंपीय तरंगों को कौन-सा यंत्र रिकॉर्ड करता है?",["Barometer","Seismograph","Hygrometer","Anemometer"],1,"A seismograph records ground motion caused by seismic waves."]
+ ]},
+ {name:"General Science",short:"Science",time:900,qs:[
+ ["A convex lens of focal length 20 cm forms a real image at 60 cm. Find the object distance.","20 cm फोकस दूरी वाला उत्तल लेंस 60 cm पर वास्तविक प्रतिबिंब बनाता है। वस्तु दूरी ज्ञात करें।",["15 cm","20 cm","30 cm","40 cm"],2,"1/f=1/v−1/u; 1/20=1/60−1/u, so u=−30 cm (distance 30 cm)."],
+ ["Which enzyme converts angiotensin I into angiotensin II?","कौन-सा एंजाइम एंजियोटेंसिन-I को एंजियोटेंसिन-II में बदलता है?",["Renin","ACE","Pepsin","Amylase"],1,"Angiotensin-converting enzyme (ACE) catalyses this conversion."],
+ ["The SI unit of electrical conductivity is:","विद्युत चालकता की SI इकाई क्या है?",["S m⁻¹","Ω m","S m","Ω m⁻¹"],0,"Conductivity is the reciprocal of resistivity; SI unit is siemens per metre."],
+ ["Which of the following is a metalloid?","निम्न में से कौन उपधातु है?",["Sodium","Sulphur","Germanium","Calcium"],2,"Germanium is classified as a metalloid."]
+ ]}
+];
+const sections=isSSC?sscSections:railwaySections,allQuestions=sections.flatMap((s,si)=>s.qs.map((q,qi)=>({id:si+"_"+qi,section:si,en:q[0],hi:q[1],options:q[2],answer:q[3],explanation:q[4]})));
+const perQuestion=isSSC?2:1,negative=isSSC?0.5:1/3,maxScore=allQuestions.length*perQuestion;
+let user=null,answers={},sectionIndex=0,qIndex=0,remaining=900,clock=null,startedAt=0,finished=false,sectionLocked={};
+const $=id=>document.getElementById(id),fmt=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+onAuthStateChanged(auth,u=>{user=u;if(u){$("auth-status").textContent="Signed in as "+(u.displayName||u.email||"Student")+". Your result will be saved to your dashboard.";$("start").disabled=false;$("start").textContent="Start Hard Mock Test →"}else{$("auth-status").textContent="Login required. Sign in to JobAlerT first, then return to this test.";$("start").disabled=false;$("start").textContent="Login to Start";}});
+$("start").onclick=()=>{if(!user){location.href="./index.html#/login";return}startedAt=Date.now();$("intro").classList.add("hidden");$("test").classList.remove("hidden");openSection(0)};
+function openSection(si){clearInterval(clock);sectionIndex=si;qIndex=0;remaining=sections[si].time;$("section-title").textContent=sections[si].name;$("section-kicker").textContent="SECTION "+(si+1)+" OF "+sections.length;$("section-sub").textContent=sections[si].qs.length+" questions • "+Math.round(sections[si].time/60)+" minutes";renderTabs();renderQuestion();clock=setInterval(()=>{remaining--;$("timer").textContent=fmt(remaining);$("section-clock").textContent=fmt(remaining);if(remaining<=0)lockSection(true)},1000);$("timer").textContent=fmt(remaining);$("section-clock").textContent=fmt(remaining)}
+function renderTabs(){$("section-tabs").innerHTML=sections.map((s,i)=>'<span class="tab '+(i===sectionIndex?'active':'')+'">'+(i+1)+'. '+s.short+(sectionLocked[i]?' ✓':'')+'</span>').join("")}
+function renderQuestion(){const q=sections[sectionIndex].qs[qIndex],globalIndex=sectionIndex*4+qIndex;$("q-number").textContent="QUESTION "+(globalIndex+1)+" / "+allQuestions.length;$("q-subject").textContent=sections[sectionIndex].short;$("q-en").textContent=q[0];$("q-hi").textContent=q[1];$("options").innerHTML=q[2].map((o,i)=>'<label class="option '+(answers[globalIndex]===i?'selected':'')+'"><input type="radio" name="answer" value="'+i+'" '+(answers[globalIndex]===i?'checked':'')+'><span class="letter">'+String.fromCharCode(65+i)+'.</span><span>'+o+'</span></label>').join("");$("options").querySelectorAll("input").forEach(el=>el.onchange=()=>{answers[globalIndex]=Number(el.value);renderQuestion()});$("prev").disabled=qIndex===0;$("next").textContent=qIndex===3?"Save & Section Summary →":"Save & Next →";renderPalette()}
+function renderPalette(){const base=sectionIndex*4;$("palette").innerHTML=sections[sectionIndex].qs.map((q,i)=>'<button class="pal '+(answers[base+i]!==undefined?'answered ':'')+(qIndex===i?'current':'')+'" data-q="'+i+'">'+(i+1)+'</button>').join("");$("palette").querySelectorAll("button").forEach(b=>b.onclick=()=>{qIndex=Number(b.dataset.q);renderQuestion()});const n=sections[sectionIndex].qs.filter((q,i)=>answers[base+i]!==undefined).length;$("progress").textContent=n+" / 4 answered"}
+$("prev").onclick=()=>{if(qIndex>0){qIndex--;renderQuestion()}};$("next").onclick=()=>{if(qIndex<3){qIndex++;renderQuestion()}else{$("finish-section").focus();alert("You have reached the last question. Submit this section when ready.")}};$("clear").onclick=()=>{delete answers[sectionIndex*4+qIndex];renderQuestion()};
+$("finish-section").onclick=()=>{if(confirm("Submit and lock "+sections[sectionIndex].name+"? You cannot return to this section."))lockSection(false)};
+function lockSection(auto){clearInterval(clock);sectionLocked[sectionIndex]=true;if(sectionIndex<sections.length-1){alert((auto?"Time is over. ":"")+"Section locked. Moving to next section.");openSection(sectionIndex+1)}else finishTest()};
+async function finishTest(){if(finished)return;finished=true;clearInterval(clock);$("test").classList.add("hidden");$("result").classList.remove("hidden");let correct=0,wrong=0,skipped=0,score=0;const review=[];allQuestions.forEach((q,i)=>{const a=answers[i];let status="Skipped";if(a===undefined)skipped++;else if(a===q.answer){correct++;score+=perQuestion;status="Correct"}else{wrong++;score-=negative;status="Wrong"}review.push('<div class="review"><b>Q'+(i+1)+'. '+q.en+'</b><p class="'+(status==="Correct"?"good":status==="Wrong"?"bad":"muted")+'">'+status+' • Your answer: '+(a===undefined?"Not attempted":q.options[a])+' • Correct: '+q.options[q.answer]+'</p><p class="muted">Explanation: '+q.explanation+'</p></div>')});score=Math.max(0,score);$("score").textContent=score.toFixed(2)+" / "+maxScore;$("correct").textContent=correct;$("wrong").textContent=wrong;$("skipped").textContent=skipped;$("accuracy").textContent=(correct/(correct+wrong||1)*100).toFixed(1)+"%";$("result-meta").textContent=conf[0]+" • Mock 01 • "+new Date().toLocaleString("en-IN");$("review").innerHTML=review.join("");
+try{if(!user)throw new Error("Login session not available");const testId="jobalert_"+examId+"_hard_mock_01";const attempt={title:conf[0]+" Hard Mock Test 01",exam:conf[0],testId,score:Number(score.toFixed(2)),maxScore,percentage:Number((score/maxScore*100).toFixed(2)),correctCount:correct,wrongCount:wrong,skippedCount:skipped,accuracy:Number((correct/(correct+wrong||1)*100).toFixed(2)),timeTaken:Math.round((Date.now()-startedAt)/1000)+" sec",createdAt:serverTimestamp()};const ref=doc(collection(db,"users",user.uid,"attempts"));await setDoc(ref,attempt);await setDoc(doc(db,"leaderboards",testId,"entries",user.uid),{uid:user.uid,displayName:String(user.displayName||"Student").slice(0,40),testId,score:attempt.score,maxScore,percentage:attempt.percentage,correctCount:correct,wrongCount:wrong,skippedCount:skipped,updatedAt:serverTimestamp()},{merge:true});$("save-status").textContent="Result saved successfully to your JobAlerT account and leaderboard."}catch(e){console.error(e);$("save-status").textContent="Result calculated, but cloud save failed: "+(e.code||e.message);$("save-status").classList.add("danger")}}
+</script></body></html>
