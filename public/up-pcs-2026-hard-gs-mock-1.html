@@ -303,9 +303,9 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
     import {
-      getFirestore, collection, doc, setDoc, getDoc, getDocs, query, orderBy, limit, serverTimestamp
+      getFirestore, collection, doc, setDoc, query, orderBy, limit, serverTimestamp, onSnapshot
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const TEST_ID = "up-pcs-2026-hard-gs-1";
@@ -324,24 +324,46 @@
       measurementId: "G-ZB0DSLD992"
     };
 
-    let app, auth, db, currentUser = null;
+    let app, auth, db, currentUser = null, authError = null;
+    let leaderboardUnsubscribe = null;
+    let authReady = Promise.resolve(null);
     try {
       app = initializeApp(firebaseConfig);
       auth = getAuth(app);
       db = getFirestore(app);
-      onAuthStateChanged(auth, (u) => {
-        currentUser = u;
-        const st = document.getElementById("auth-status");
-        const nameInp = document.getElementById("candidate-name");
-        if (u) {
-          st.textContent = "Signed in as: " + (u.displayName || u.email) + " (Scores will sync to Firebase)";
-          if (!nameInp.value) nameInp.value = u.displayName || u.email || "";
-        } else {
-          st.textContent = "Guest mode — Score saves locally & submits to Live Leaderboard if Firestore rules allow.";
-        }
+      authReady = new Promise((resolve) => {
+        let anonymousSignInStarted = false;
+        onAuthStateChanged(auth, (u) => {
+          currentUser = u;
+          const st = document.getElementById("auth-status");
+          const nameInp = document.getElementById("candidate-name");
+          if (u) {
+            st.textContent = u.isAnonymous
+              ? "Guest securely connected — result can sync to the live leaderboard."
+              : "Signed in — result can sync to Firebase.";
+            if (!nameInp.value && !u.isAnonymous) nameInp.value = u.displayName || u.email || "";
+            resolve(u);
+          } else if (!anonymousSignInStarted) {
+            anonymousSignInStarted = true;
+            st.textContent = "Connecting securely to live leaderboard…";
+            signInAnonymously(auth).catch((e) => {
+              authError = e;
+              console.error("ANONYMOUS_AUTH_ERR:", e);
+              st.textContent = "Online sync unavailable: " + (e.code || e.message);
+              resolve(null);
+            });
+          }
+        }, (e) => {
+          authError = e;
+          console.error("AUTH_STATE_ERR:", e);
+          document.getElementById("auth-status").textContent = "Firebase authentication error: " + (e.code || e.message);
+          resolve(null);
+        });
       });
     } catch (e) {
-      document.getElementById("auth-status").textContent = "Offline/Local mode active.";
+      authError = e;
+      console.error("FIREBASE_INIT_ERR:", e);
+      document.getElementById("auth-status").textContent = "Offline/local mode: " + (e.code || e.message);
     }
 
     let state = {
@@ -532,76 +554,85 @@
       hist.unshift({ title: "UP PCS 2026 Hard GS Mock 1", score, maxScore: MAX_SCORE, percentile: linearPct, date: dateStr });
       localStorage.setItem(histKey, JSON.stringify(hist.slice(0, 20)));
 
-const uidKey = currentUser ? currentUser.uid : null;
-let lbRows = [];
-if (db) {
-  try {
-    if (uidKey) {
-    
-const resultData = {
-  testId: TEST_ID,
-  name: state.name,
-  score,
-  maxScore: MAX_SCORE,
-  correct,
-  wrong,
-  skipped,
-  percentile: Number(linearPct),
-  dateStr,
-  updatedAt: serverTimestamp()
-};
+await authReady;
+      const uidKey = currentUser ? currentUser.uid : null;
+      const resultData = {
+        testId: TEST_ID,
+        name: state.name,
+        score,
+        maxScore: MAX_SCORE,
+        correct,
+        wrong,
+        skipped,
+        percentile: Number(linearPct),
+        dateStr,
+        updatedAt: serverTimestamp()
+      };
 
-// Save/update leaderboard entry
-const lbRef = doc(
-  db, "leaderboards", TEST_ID, "entries", uidKey
-);
+      if (!db) {
+        document.getElementById("lb-status").textContent =
+          "Leaderboard unavailable: Firebase could not initialize. Your result is shown locally only.";
+        document.getElementById("res-rank").textContent = "#-";
+        document.getElementById("lb-body").innerHTML = "";
+      } else if (!uidKey) {
+        document.getElementById("lb-status").textContent =
+          "Result NOT saved online. Firebase sign-in failed: " + (authError?.code || authError?.message || "unknown error") +
+          ". Enable Anonymous sign-in in Firebase Authentication.";
+        document.getElementById("res-rank").textContent = "#-";
+        document.getElementById("lb-body").innerHTML = "";
+      } else {
+        try {
+          const lbRef = doc(db, "leaderboards", TEST_ID, "entries", uidKey);
+          await setDoc(lbRef, resultData, { merge: true });
 
-await setDoc(lbRef, resultData, { merge: true });
+          const uRef = doc(db, "users", uidKey, "results", TEST_ID);
+          await setDoc(uRef, {
+            ...resultData,
+            title: "UP PCS 2026 Hard GS Mock 1"
+          }, { merge: true });
 
-// Save/update personal result
-const uRef = doc(
-  db, "users", uidKey, "results", TEST_ID
-);
+          document.getElementById("lb-status").textContent =
+            "Result saved. Loading live ranking…";
+          const qLb = query(
+            collection(db, "leaderboards", TEST_ID, "entries"),
+            orderBy("score", "desc"),
+            limit(50)
+          );
 
-await setDoc(uRef, {
-  ...resultData,
-    title: "UP PCS 2026 Hard GS Mock 1"
-}, { merge: true });
-
-} // Close if(uidKey)
-
-const qLb = query(
-      collection(db, "leaderboards", TEST_ID, "entries"),
-      orderBy("score", "desc"),
-      limit(50)
-    );
-    const snap = await getDocs(qLb);
-    snap.forEach(d => lbRows.push({ id: d.id, ...d.data() }));
-  } catch (e) {
-    console.error("LB_ERR:", e);
-    document.getElementById("lb-status").textContent = "Leaderboard sync issue: " + (e.code || e.message);
-  }
-}
-
-
-      if (!lbRows.length) {
-        lbRows = [{ id: uidKey, name: state.name, score, percentile: Number(linearPct), dateStr }];
+          if (leaderboardUnsubscribe) leaderboardUnsubscribe();
+          leaderboardUnsubscribe = onSnapshot(qLb, (snap) => {
+            const rows = [];
+            snap.forEach((d) => rows.push({ id: d.id, ...d.data() }));
+            rows.sort((a, b) => Number(b.score || 0) - Number(a.score || 0));
+            const rankIndex = rows.findIndex((r) => r.id === uidKey);
+            document.getElementById("res-rank").textContent =
+              rankIndex >= 0 ? `#${rankIndex + 1} / ${rows.length}` : "#-";
+            document.getElementById("lb-status").textContent =
+              `Live ranking updated • ${rows.length} candidates`;
+            document.getElementById("lb-body").innerHTML = rows.slice(0, 10).map((r, i) => `
+              <tr style="${r.id === uidKey ? "background:#eff6ff;font-weight:700;" : ""}">
+                <td>#${i + 1}</td>
+                <td>${esc(r.name || "Student")}</td>
+                <td>${Number(r.score || 0)} / ${Number(r.maxScore || MAX_SCORE)}</td>
+                <td>${Number(r.percentile || 0).toFixed(2)}%</td>
+                <td>${esc(r.dateStr || "")}</td>
+              </tr>
+            `).join("");
+          }, (e) => {
+            console.error("LEADERBOARD_READ_ERR:", e);
+            document.getElementById("lb-status").textContent =
+              "Result saved, but leaderboard could not be read: " + (e.code || e.message) +
+              ". Check Firestore read rules.";
+          });
+        } catch (e) {
+          console.error("LEADERBOARD_SAVE_ERR:", e);
+          document.getElementById("lb-status").textContent =
+            "Result NOT saved online: " + (e.code || e.message) +
+            ". Check Firebase Authentication and Firestore write rules.";
+          document.getElementById("res-rank").textContent = "#-";
+          document.getElementById("lb-body").innerHTML = "";
+        }
       }
-      lbRows.sort((a, b) => b.score - a.score);
-      const myRankIdx = lbRows.findIndex(r => r.id === uidKey);
-      const myRank = myRankIdx >= 0 ? myRankIdx + 1 : 1;
-      document.getElementById("res-rank").textContent = `#${myRank} / ${lbRows.length}`;
-      document.getElementById("lb-status").textContent = `Live total candidates: ${lbRows.length} (First response saved only)`;
-
-      document.getElementById("lb-body").innerHTML = lbRows.slice(0, 10).map((r, i) => `
-        <tr style="${r.id === uidKey ? "background:#eff6ff;font-weight:700;" : ""}">
-          <td>#${i + 1}</td>
-          <td>${esc(r.name)}</td>
-          <td>${r.score} / ${MAX_SCORE}</td>
-          <td>${Number(r.percentile).toFixed(2)}%</td>
-          <td>${esc(r.dateStr || "")}</td>
-        </tr>
-      `).join("");
 
       // Detailed Answer Key
       document.getElementById("review-list").innerHTML = QUESTIONS.map((q, idx) => {
