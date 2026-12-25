@@ -503,34 +503,46 @@ import { getFirestore, doc, setDoc, getDoc, collection, query, orderBy, limit, g
 const firebaseConfig={apiKey:"AIzaSyC1o7kiSLjxs3u8y4X2mB3EkrIxfaepC8I",authDomain:"jobalert-630e.firebaseapp.com",projectId:"jobalert-630e",storageBucket:"jobalert-630e.firebasestorage.app",messagingSenderId:"1047398779477",appId:"1:1047398779477:web:17f719c90b1d88a3e4e2dc",measurementId:"G-ZB0DSLD992"};
 const TEST_PAGE_URL="./up-pcs-2026-hard-gs-mock-1.html";
 const app=initializeApp(firebaseConfig);const db=getFirestore(app);let auth;try{auth=initializeAuth(app,{persistence:[browserLocalPersistence]})}catch(e){auth=getAuth(app)}
-const googleProvider=new GoogleAuthProvider(),appView=document.getElementById("app-view"),navActions=document.getElementById("nav-actions");let currentUser=null;
+const googleProvider=new GoogleAuthProvider(),appView=document.getElementById("app-view"),navActions=document.getElementById("nav-actions");let currentUser=null,authReadyResolve;const authReady=new Promise(resolve=>{authReadyResolve=resolve;});
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function renderNav(){navActions.innerHTML=currentUser?'<a class="btn outline" href="#/dashboard">My Dashboard</a><button class="btn primary" id="nav-logout" type="button">Sign Out</button>':'<a class="btn outline" href="#/login">Login</a><a class="btn primary" href="#/login">Get Started</a>';const b=document.getElementById("nav-logout");if(b)b.onclick=()=>signOut(auth)}
 async function loadHistory(){
  window.__jaHistoryLoadError = "";
  if(!currentUser)return [];
+ let rows=[];
  try{
   const snap=await getDocs(collection(db,"users",currentUser.uid,"attempts"));
-  const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
-  // Recovery path: the test's public leaderboard entry is also a durable copy
-  // of the latest result. Use it if personal attempts are empty/unavailable.
-  if(!rows.length){
-   try{
-    const boardSnap=await getDoc(doc(db,"leaderboards","up-pcs-2026-hard-gs-1","entries",currentUser.uid));
-    if(boardSnap.exists()){
-     const d=boardSnap.data();
-     rows.push({id:"leaderboard-latest",...d,title:d.title||"UP PCS 2026 Hard GS Mock 1",exam:d.exam||"UP PCS",testId:d.testId||"up-pcs-2026-hard-gs-1"});
-    }
-   }catch(fallbackError){console.warn("Leaderboard history fallback unavailable",fallbackError);}
-  }
-  const stamp=v=>v&&typeof v.toMillis==="function"?v.toMillis():(v&&typeof v.seconds==="number"?v.seconds*1000:(Date.parse(v||"")||0));
-  rows.sort((a,b)=>stamp(b.createdAt||b.updatedAt||b.dateStr||b.date)-stamp(a.createdAt||a.updatedAt||a.dateStr||a.date));
-  return rows;
+  rows=snap.docs.map(d=>({id:d.id,...d.data()}));
  }catch(e){
   console.error("Cloud attempt history unavailable",e);
   window.__jaHistoryLoadError=(e.code||e.message||"Unknown Firebase read error");
-  return [];
  }
+ // Recover a user's latest saved result from the same durable locations used by the test.
+ if(!rows.length){
+  try{
+   const boardSnap=await getDoc(doc(db,"leaderboards","up-pcs-2026-hard-gs-1","entries",currentUser.uid));
+   if(boardSnap.exists()){
+    const d=boardSnap.data();
+    rows.push({id:"leaderboard-latest",...d,title:d.title||"UP PCS 2026 Hard GS Mock 1",exam:d.exam||"UP PCS",testId:d.testId||"up-pcs-2026-hard-gs-1"});
+   }
+  }catch(e){console.warn("Leaderboard history fallback unavailable",e);}
+ }
+ if(!rows.length){
+  try{
+   const profileSnap=await getDoc(doc(db,"users",currentUser.uid));
+   const latest=profileSnap.exists()?profileSnap.data().latestAttempt:null;
+   if(latest)rows.push({id:"profile-latest",...latest});
+  }catch(e){console.warn("Profile latest-result fallback unavailable",e);}
+ }
+ if(!rows.length){
+  try{
+   const cached=JSON.parse(localStorage.getItem("ja_history_"+currentUser.uid)||"[]");
+   if(Array.isArray(cached))rows=cached.map((r,i)=>({id:r.id||("local-"+i),...r}));
+  }catch(e){console.warn("Local result recovery unavailable",e);}
+ }
+ const stamp=v=>v&&typeof v.toMillis==="function"?v.toMillis():(v&&typeof v.seconds==="number"?v.seconds*1000:(Date.parse(v||"")||0));
+ rows.sort((a,b)=>stamp(b.createdAt||b.updatedAt||b.dateStr||b.date)-stamp(a.createdAt||a.updatedAt||a.dateStr||a.date));
+ return rows;
 }
 async function saveTestAttempt(attempt){
  if(!auth.currentUser)throw new Error("Student login required to save an attempt.");
@@ -568,6 +580,8 @@ async function loadTestLeaderboards(testIds){
 let dashboardRenderVersion=0;
 async function renderDashboard(){
  const renderVersion=++dashboardRenderVersion;
+ await Promise.race([authReady,new Promise(resolve=>setTimeout(resolve,8000))]);
+ if(auth.currentUser)currentUser=auth.currentUser;
  const name=currentUser?(currentUser.displayName||currentUser.email):"Guest Student",history=await loadHistory();
  if(renderVersion!==dashboardRenderVersion)return;
  const pct=h=>Number(h.percentage||((Number(h.maxScore)>0)?Number(h.score)/Number(h.maxScore)*100:0));
@@ -672,7 +686,7 @@ function renderTestDetails(){
  appView.innerHTML=`<div class="wrap dashboard-wrap"><a class="link" href="#/all-tests">← Back to All Tests</a><div class="section-head" style="margin:22px 0"><div><div class="kicker">JOBALERT TEST SERIES</div><h1 style="font-size:clamp(30px,5vw,42px);margin:8px 0">${t.title}</h1><p class="sub">${t.desc}</p></div><span class="cloud-badge">☁ Student Cloud History</span></div><div class="preview-stats" style="margin:20px 0"><div><b>${t.q}</b><small>Questions</small></div><div><b>${t.time}</b><small>Duration</small></div><div><b>${t.mark}</b><small>Marking Scheme</small></div></div><div class="section-head" style="margin:28px 0 16px"><div><h2 style="font-size:24px">Available Mock Tests</h2><p class="sub">Choose a test below. Only published tests can be attempted.</p></div></div><div class="exam-grid">${series}</div><div class="exam-card" style="margin-top:24px"><h3>Test Instructions</h3><ul style="color:#52617a;line-height:1.9;font-size:14px;padding-left:22px"><li>Read each question carefully and select the best answer.</li><li>Check the test duration and marking scheme before starting.</li><li>Use the question palette to navigate and review answers.</li><li>Submit before the timer ends; your result summary is saved to your JobAlerT account when signed in.</li></ul></div></div>`;
 }
 function route(){renderNav();const hash=location.hash||"#/home";if(hash==="#/login")renderLogin();else if(hash==="#/dashboard")renderDashboard();else if(hash.startsWith("#/test-details"))renderTestDetails();else if(hash==="#/all-tests")renderAllTests();else if(hash==="#/home"){location.reload()}}
-onAuthStateChanged(auth,user=>{currentUser=user;renderNav();if(user)ensureStudentProfile(user);if(location.hash==="#/dashboard")renderDashboard();else if(location.hash.startsWith("#/test-details"))renderTestDetails();else if(location.hash==="#/all-tests")renderAllTests()});
+onAuthStateChanged(auth,user=>{currentUser=user;if(authReadyResolve){authReadyResolve(user||null);authReadyResolve=null;}renderNav();if(user)ensureStudentProfile(user);if(location.hash==="#/dashboard")renderDashboard();else if(location.hash.startsWith("#/test-details"))renderTestDetails();else if(location.hash==="#/all-tests")renderAllTests()});
 window.addEventListener("hashchange",()=>{if(location.hash==="#/home"){location.reload()}else route()});
 renderNav();if(location.hash==="#/login")renderLogin();else if(location.hash==="#/dashboard")renderDashboard();else if(location.hash.startsWith("#/test-details"))renderTestDetails();else if(location.hash==="#/all-tests")renderAllTests();
 const searchBox=document.getElementById("testSearch"),categoryBox=document.getElementById("testCategory"),grid=document.getElementById("examGrid");
