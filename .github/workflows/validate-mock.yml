@@ -26,4 +26,4 @@ jobs:
           print(f"Extracted {len(scripts[0])} JavaScript characters")
           PY
       - name: Check JavaScript syntax
-        run: node --check /tmp/mock-test.mjs
+        run: node --check /tmp/mock-test.js
