@@ -779,22 +779,39 @@
       }
 
       const payload = { ...resultData, createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
+      const firestoreTimeout = (promise, ms = 12000) => Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error("Firestore request timed out after " + ms + " ms")), ms))
+      ]);
       let personalHistorySaved = false;
+      let profileSummarySaved = false;
       try {
         const userRef = doc(collection(db, "users", uidKey, "attempts"));
-        await setDoc(userRef, {
+        await firestoreTimeout(setDoc(userRef, {
           ...payload,
           title: "UP PCS 2026 GS Mock 1",
           exam: "UP PCS",
           testId: TEST_ID,
           savedAt: serverTimestamp()
-        });
+        }));
         personalHistorySaved = true;
-        await setDoc(doc(db, "users", uidKey), { uid: uidKey, name: resultData.name, latestAttempt: { ...resultData, title: "UP PCS 2026 GS Mock 1", exam: "UP PCS", testId: TEST_ID }, latestAttemptAt: serverTimestamp() }, { merge: true });
       } catch (e) {
         console.error("PERSONAL_HISTORY_SAVE_ERR:", e);
         document.getElementById("lb-status").textContent =
-          "Leaderboard will still be attempted, but personal Dashboard save failed: " + (e.code || e.message);
+          "Attempt history save failed; profile and leaderboard will still be attempted: " + (e.code || e.message);
+      }
+      try {
+        await firestoreTimeout(setDoc(doc(db, "users", uidKey), {
+          uid: uidKey,
+          name: resultData.name,
+          latestAttempt: { ...resultData, title: "UP PCS 2026 GS Mock 1", exam: "UP PCS", testId: TEST_ID },
+          latestAttemptAt: serverTimestamp()
+        }, { merge: true }));
+        profileSummarySaved = true;
+      } catch (e) {
+        console.error("PROFILE_SUMMARY_SAVE_ERR:", e);
+        document.getElementById("lb-status").textContent =
+          "Profile summary save failed; attempt history and leaderboard will still be attempted: " + (e.code || e.message);
       }
       const lbRef = doc(db, "leaderboards", TEST_ID, "entries", uidKey);
       try {
@@ -803,9 +820,13 @@
           setDoc(lbRef, payload, { merge: true }),
           new Promise((_, reject) => setTimeout(() => reject(new Error("Firestore save timed out after 12 seconds")), 12000))
         ]);
-        document.getElementById("lb-status").textContent = personalHistorySaved
+        document.getElementById("lb-status").textContent = personalHistorySaved && profileSummarySaved
           ? "Result saved to your Dashboard and live leaderboard. Fetching live ranking…"
-          : "Leaderboard result saved; personal Dashboard history needs a Firestore users/{uid}/attempts write permission.";
+          : personalHistorySaved
+            ? "Attempt history and leaderboard saved; profile summary sync needs attention. Fetching live ranking…"
+            : profileSummarySaved
+              ? "Profile summary and leaderboard saved; attempt history write needs attention. Fetching live ranking…"
+              : "Leaderboard saved; personal Dashboard history and profile summary need attention.";
       } catch (e) {
         console.error("LEADERBOARD_SAVE_ERR:", e);
         document.getElementById("lb-status").textContent =
