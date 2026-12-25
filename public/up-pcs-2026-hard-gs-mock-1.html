@@ -667,6 +667,15 @@
       } catch (e) {
         document.getElementById("lb-status").textContent = "Leaderboard error: " + (e.code || e.message);
       }
+    }
+
+    // Firebase is optional for starting the test; report slow auth without blocking the UI.
+    setTimeout(() => {
+      const st = document.getElementById("auth-status");
+      if (st && /Connecting/i.test(st.textContent)) {
+        st.textContent = "Firebase is taking too long. You can still start the test; online saving may be unavailable.";
+      }
+    }, 8000);
 
   </script>
 </body>
