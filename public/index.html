@@ -512,6 +512,17 @@ async function loadHistory(){
  try{
   const snap=await getDocs(collection(db,"users",currentUser.uid,"attempts"));
   const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
+  // Recovery path: the test's public leaderboard entry is also a durable copy
+  // of the latest result. Use it if personal attempts are empty/unavailable.
+  if(!rows.length){
+   try{
+    const boardSnap=await getDoc(doc(db,"leaderboards","up-pcs-2026-hard-gs-1","entries",currentUser.uid));
+    if(boardSnap.exists()){
+     const d=boardSnap.data();
+     rows.push({id:"leaderboard-latest",...d,title:d.title||"UP PCS 2026 Hard GS Mock 1",exam:d.exam||"UP PCS",testId:d.testId||"up-pcs-2026-hard-gs-1"});
+    }
+   }catch(fallbackError){console.warn("Leaderboard history fallback unavailable",fallbackError);}
+  }
   const stamp=v=>v&&typeof v.toMillis==="function"?v.toMillis():(v&&typeof v.seconds==="number"?v.seconds*1000:(Date.parse(v||"")||0));
   rows.sort((a,b)=>stamp(b.createdAt||b.updatedAt||b.dateStr||b.date)-stamp(a.createdAt||a.updatedAt||a.dateStr||a.date));
   return rows;
@@ -554,8 +565,11 @@ async function loadTestLeaderboards(testIds){
  }
  return blocks.join("");
 }
+let dashboardRenderVersion=0;
 async function renderDashboard(){
+ const renderVersion=++dashboardRenderVersion;
  const name=currentUser?(currentUser.displayName||currentUser.email):"Guest Student",history=await loadHistory();
+ if(renderVersion!==dashboardRenderVersion)return;
  const pct=h=>Number(h.percentage||((Number(h.maxScore)>0)?Number(h.score)/Number(h.maxScore)*100:0));
  const scores=history.map(h=>Number(h.score||0)),pcts=history.map(pct);
  const best=history.length?Math.max(...scores):0,avg=history.length?pcts.reduce((a,b)=>a+b,0)/history.length:0;
@@ -564,6 +578,7 @@ async function renderDashboard(){
  if(latest.testId){try{const board=collection(db,"leaderboards",latest.testId,"entries"),totalSnap=await getCountFromServer(board),higherSnap=await getCountFromServer(query(board,where("score",">",Number(latest.score||0))));rankLabel=totalSnap.data().count?`${higherSnap.data().count+1} / ${totalSnap.data().count}`:"No leaderboard entries";}catch(e){rankLabel="Leaderboard not available";}}
  const accuracy=Number.isFinite(Number(latest.accuracy))&&latest.accuracy!==undefined?Number(latest.accuracy):((Number(latest.correctCount||latest.correct||0)+Number(latest.wrongCount||latest.wrong||0))>0?Number(latest.correctCount||latest.correct||0)/(Number(latest.correctCount||latest.correct||0)+Number(latest.wrongCount||latest.wrong||0))*100:null);
  const boardIds=[...new Set([...(history.map(h=>h.testId).filter(Boolean)),"up-pcs-2026-hard-gs-1","GS_1"])];const leaderboardHtml=await loadTestLeaderboards(boardIds);
+ if(renderVersion!==dashboardRenderVersion)return;
  const recent=history.slice(0,8);
  const bars=recent.length?recent.slice().reverse().map((h,i)=>{const v=Math.max(0,Math.min(100,pct(h)));return `<div title="${esc(h.title)}: ${v.toFixed(1)}%" style="flex:1;min-width:18px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:150px"><small style="font-size:9px;color:#64748b;margin-bottom:5px">${v.toFixed(0)}%</small><div style="width:70%;max-width:36px;height:${Math.max(5,v)}%;background:linear-gradient(180deg,#6d8cff,#315be8);border-radius:7px 7px 2px 2px"></div><small style="font-size:9px;color:#64748b;margin-top:6px">${i+1}</small></div>`}).join(''):'<p class="sub">Your score graph will appear after your first saved test.</p>';
  const rows=history.length?recent.map(h=>`<div class="history-row"><div><b>${esc(h.title)}</b><div style="color:#64748b;margin-top:4px">${esc(h.date||'Saved to Firebase')}</div><small style="color:#64748b">${pct(h).toFixed(1)}% · ${esc(h.timeTaken||'Time not recorded')}</small></div><b style="color:#315be8;white-space:nowrap">${esc(h.score)} / ${esc(h.maxScore)}</b></div>`).join(""):'<p class="sub">Your completed mock tests will appear here.</p>';
