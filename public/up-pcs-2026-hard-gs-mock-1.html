@@ -709,12 +709,27 @@
       }
 
       const resultData = {
-        testId: TEST_ID, name: state.name, score, maxScore: MAX_SCORE,
-        correct, wrong, skipped, timeTakenSeconds,
-        percentile: Number(linearPct), dateStr, updatedAt: serverTimestamp()
+        testId: TEST_ID,
+        name: state.name,
+        displayName: state.name,
+        score,
+        maxScore: MAX_SCORE,
+        correct, wrong, skipped,
+        correctCount: correct,
+        wrongCount: wrong,
+        skippedCount: skipped,
+        timeTakenSeconds,
+        timeTaken: formatElapsed(timeTakenSeconds),
+        percentile: Number(linearPct),
+        percentage: Number(linearPct),
+        dateStr,
+        date: dateStr,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
       };
       const lbRef = doc(db, "leaderboards", TEST_ID, "entries", uidKey);
-      const userRef = doc(db, "users", uidKey, "results", TEST_ID);
+      const userAttempts = collection(db, "users", uidKey, "attempts");
+      const userRef = doc(userAttempts);
 
       try {
         await Promise.race([
@@ -722,7 +737,7 @@
           new Promise((_, reject) => setTimeout(() => reject(new Error("Firebase save timed out after 12 seconds")), 12000))
         ]);
         document.getElementById("lb-status").textContent = "Result saved. Loading live leaderboard…";
-        setDoc(userRef, { ...resultData, title: "UP PCS 2026 Hard GS Mock 1" }, { merge: true })
+        setDoc(userRef, { ...resultData, title: "UP PCS 2026 Hard GS Mock 1" })
           .catch(e => console.warn("Personal result history sync failed; public leaderboard is already saved:", e));
       } catch (e) {
         console.error("LEADERBOARD_SAVE_ERR:", e);
