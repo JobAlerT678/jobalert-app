@@ -6,6 +6,7 @@ on:
       - feature/oliveboard-style-homepage
     paths:
       - "public/up-pcs-2026-hard-gs-mock-1.html"
+      - "public/index.html"
       - ".github/workflows/validate-mock.yml"
 
 jobs:
@@ -27,3 +28,17 @@ jobs:
           PY
       - name: Check JavaScript syntax
         run: node --check /tmp/mock-test.js
+      - name: Extract dashboard JavaScript
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("public/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r'<script type="module">([\\s\\S]*?)</script>', html)
+          if len(scripts) != 1:
+              raise SystemExit(f"Expected one dashboard module script, found {len(scripts)}")
+          Path("/tmp/dashboard.js").write_text(scripts[0], encoding="utf-8")
+          print(f"Extracted {len(scripts[0])} dashboard JavaScript characters")
+          PY
+      - name: Check dashboard JavaScript syntax
+        run: node --check /tmp/dashboard.js
