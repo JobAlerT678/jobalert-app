@@ -225,7 +225,7 @@
         <button id="btn-start" class="btn btn-primary" type="button">Start Mock Test</button>
         <a href="index.html#/dashboard" class="btn btn-light">Back to Dashboard</a>
       </div>
-      <p id="auth-status" style="font-size:12px;color:#64748b;margin-top:10px;">Connecting to Firebase...</p>
+      <p id="auth-status" style="font-size:12px;color:#64748b;margin-top:10px;">TEST ENGINE v2 — UI ready; Firebase connects in background.</p>
     </div>
 
     <!-- TEST SCREEN -->
@@ -301,6 +301,34 @@
     </div>
   </div>
 
+  <script>
+    // Visible diagnostics run even if the module script fails to load or parse.
+    (function () {
+      function status(message) {
+        var el = document.getElementById("auth-status");
+        if (el) el.textContent = message;
+      }
+      window.addEventListener("error", function (event) {
+        status("Test JavaScript error: " + (event.message || "unknown error") + (event.lineno ? " (line " + event.lineno + ")" : ""));
+      });
+      window.addEventListener("unhandledrejection", function (event) {
+        var reason = event.reason && (event.reason.message || String(event.reason));
+        status("Test loading error: " + (reason || "unknown promise error"));
+      });
+      document.addEventListener("DOMContentLoaded", function () {
+        var button = document.getElementById("btn-start");
+        if (!button) return;
+        button.addEventListener("click", function () {
+          setTimeout(function () {
+            var screen = document.getElementById("screen-test");
+            if (screen && screen.classList.contains("hidden") && !window.__mockStartHandled) {
+              status("Start handler did not initialize. Please send this message to support: JS module did not bind.");
+            }
+          }, 1200);
+        }, true);
+      });
+    })();
+  </script>
   <script type="module">
     // Firebase SDK is loaded in the background AFTER the test UI handlers are ready.
     let initializeApp, getAuth, onAuthStateChanged, signInAnonymously;
@@ -441,6 +469,7 @@
     }
 
     document.getElementById("btn-start").onclick = () => {
+      window.__mockStartHandled = true;
       const nameInput = document.getElementById("candidate-name");
       const signedInName = currentUser && !currentUser.isAnonymous
         ? (currentUser.displayName || (currentUser.email ? currentUser.email.split("@")[0] : ""))
@@ -710,6 +739,8 @@
       }
     }
 
+    // Mark the UI engine ready before starting the independent Firebase connection.
+    window.__mockEngineReady = true;
     // Bind all test controls first; Firebase initializes independently and cannot block Start.
     initializeFirebaseInBackground();
 
