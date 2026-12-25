@@ -203,7 +203,7 @@
       <span class="badge">GS MOCK-01</span>
       <span class="badge">50 Questions | 50 Minutes</span>
       <span class="badge">Marking: +3 / -1</span>
-      <h2 style="margin:6px 0 8px;">Bilingual General Studies Mock Test — Set 1</h2>
+      <h2 style="margin:6px 0 8px;">द्विभाषी सामान्य अध्ययन मॉक टेस्ट — सेट 1 / Bilingual General Studies Mock Test — Set 1</h2>
       <p style="font-size:13px;color:#475569;line-height:1.6;">
         <strong>Paper Designed for:</strong> SSC / UPPSC / RAILWAYS AND ALL ONE DAY EXAMS
       </p>
@@ -751,7 +751,7 @@
       const histKey = `ja_history_${currentUser ? currentUser.uid : "guest"}`;
       let hist = [];
       try { hist = JSON.parse(localStorage.getItem(histKey) || "[]"); } catch {}
-      hist.unshift({ title: "UP PCS 2026 Hard GS Mock 1", ...resultData });
+      hist.unshift({ title: "UP PCS 2026 GS Mock 1", ...resultData });
       try { localStorage.setItem(histKey, JSON.stringify(hist.slice(0, 20))); } catch {}
       try { localStorage.setItem(`ja_last_result_${TEST_ID}`, JSON.stringify(resultData)); } catch {}
 
@@ -784,13 +784,13 @@
         const userRef = doc(collection(db, "users", uidKey, "attempts"));
         await setDoc(userRef, {
           ...payload,
-          title: "UP PCS 2026 Hard GS Mock 1",
+          title: "UP PCS 2026 GS Mock 1",
           exam: "UP PCS",
           testId: TEST_ID,
           savedAt: serverTimestamp()
         });
         personalHistorySaved = true;
-        await setDoc(doc(db, "users", uidKey), { uid: uidKey, name: resultData.name, latestAttempt: { ...resultData, title: "UP PCS 2026 Hard GS Mock 1", exam: "UP PCS", testId: TEST_ID }, latestAttemptAt: serverTimestamp() }, { merge: true });
+        await setDoc(doc(db, "users", uidKey), { uid: uidKey, name: resultData.name, latestAttempt: { ...resultData, title: "UP PCS 2026 GS Mock 1", exam: "UP PCS", testId: TEST_ID }, latestAttemptAt: serverTimestamp() }, { merge: true });
       } catch (e) {
         console.error("PERSONAL_HISTORY_SAVE_ERR:", e);
         document.getElementById("lb-status").textContent =
