@@ -1,4 +1,4 @@
-name: Validate JobAlerT mock test JavaScript
+name: Validate JobAlerT mock test JavaScript (syntax gate)
 
 on:
   push:
