@@ -566,14 +566,16 @@ async function loadTestLeaderboards(testIds){
  let blocks=[];
  for(const testId of ids){
   try{
-   const ref=collection(db,"leaderboards",testId,"entries"),snap=await getDocs(query(ref,orderBy("score","desc"),limit(10)));
-   const docs=snap.docs,own=docs.findIndex(d=>currentUser&&d.id===currentUser.uid);
-   let rankText="Rank is calculated from all entries";
-   if(currentUser){const ownSnap=await getDoc(doc(db,"leaderboards",testId,"entries",currentUser.uid));if(ownSnap.exists()){const sc=Number(ownSnap.data().score||0),higher=await getCountFromServer(query(ref,where("score",">",sc)));rankText=`Your rank: ${higher.data().count+1} · Score ${sc}`;}else rankText="Your rank appears after this test is submitted";}
-   const title=testId.toLowerCase()==="gs_1"||testId.toLowerCase()==="gs-1"?"UP PCS GS Mock Test 01":testId.replace(/[_-]/g," ").toUpperCase();
-   const table=docs.length?`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:#f4f6fb;text-align:left"><th style="padding:10px">Rank</th><th style="padding:10px">Student</th><th style="padding:10px">Score</th><th style="padding:10px">Percent</th></tr></thead><tbody>${docs.map((d,i)=>{const x=d.data();return `<tr style="border-bottom:1px solid #e5eaf3"><td style="padding:10px">${i+1}</td><td style="padding:10px">${esc(x.displayName||"Student")}${currentUser&&d.id===currentUser.uid?' <b>(You)</b>':''}</td><td style="padding:10px;font-weight:800;color:#315be8">${esc(x.score)} / ${esc(x.maxScore??'—')}</td><td style="padding:10px">${esc(x.percentage??'—')}%</td></tr>`}).join("")}</tbody></table></div>`:'<p class="sub">No public scores submitted yet.</p>';
-   blocks.push(`<section class="exam-card" style="margin:0 0 16px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3 style="margin-top:0">${esc(title)} · Leaderboard</h3><span class="category-chip">Top ${docs.length}</span></div><p class="sub" style="margin-bottom:12px">${esc(rankText)}</p>${table}<small style="display:block;color:#64748b;margin-top:10px">Ranks are test-wise by score. Public board shows display name and score only.</small></section>`);
-  }catch(e){blocks.push(`<section class="exam-card" style="margin:0 0 16px"><h3>${esc(testId)} Leaderboard</h3><p class="sub">Leaderboard unavailable. Check Firestore rules and test ID.</p></section>`);}
+   // One collection read, then client-side sorting avoids count-query/index failures.
+   const ref=collection(db,"leaderboards",testId,"entries"),snap=await getDocs(ref);
+   const docs=snap.docs.slice().sort((a,b)=>Number(b.data().score||0)-Number(a.data().score||0)||Number(a.data().timeTakenSeconds||0)-Number(b.data().timeTakenSeconds||0));
+   const mine=currentUser?docs.findIndex(d=>d.id===currentUser.uid):-1;
+   const rankText=mine>=0?`Your rank: ${mine+1} / ${docs.length} · Score ${Number(docs[mine].data().score||0)}`:currentUser?"Your rank appears after this test is submitted":"Sign in to see your rank";
+   const title=testId.toLowerCase()==="gs_1"||testId.toLowerCase()==="gs-1"?"UP PCS GS Mock Test 01":testId.toLowerCase()==="up-pcs-2026-hard-gs-1"?"UP PCS 2026 Hard GS Mock 1":testId.replace(/[_-]/g," ").toUpperCase();
+   const top=docs.slice(0,10);
+   const table=top.length?`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:#f4f6fb;text-align:left"><th style="padding:10px">Rank</th><th style="padding:10px">Student</th><th style="padding:10px">Score</th><th style="padding:10px">Percent</th></tr></thead><tbody>${top.map((d,i)=>{const x=d.data();return `<tr style="border-bottom:1px solid #e5eaf3"><td style="padding:10px">${i+1}</td><td style="padding:10px">${esc(x.displayName||x.name||"Student")}${currentUser&&d.id===currentUser.uid?' <b>(You)</b>':''}</td><td style="padding:10px;font-weight:800;color:#315be8">${esc(x.score)} / ${esc(x.maxScore??'—')}</td><td style="padding:10px">${esc(x.percentage??'—')}%</td></tr>`}).join("")}</tbody></table></div>:'<p class="sub">No public scores submitted yet.</p>';
+   blocks.push(`<section class="exam-card" style="margin:0 0 16px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3 style="margin-top:0">${esc(title)} · Leaderboard</h3><span class="category-chip">Top ${top.length}</span></div><p class="sub" style="margin-bottom:12px">${esc(rankText)}</p>${table}<small style="display:block;color:#64748b;margin-top:10px">Ranks are test-wise by score. Public board shows display name and score only.</small></section>`);
+  }catch(e){console.error("Dashboard leaderboard read failed",testId,e);blocks.push(`<section class="exam-card" style="margin:0 0 16px"><h3>${esc(testId)} Leaderboard</h3><p class="sub">Leaderboard unavailable: ${esc(e.code||e.message||"Firestore read error")}</p></section>`);}
  }
  return blocks.join("");
 }
@@ -596,7 +598,8 @@ async function renderDashboard(){
  const best=history.length?Math.max(...scores):0,avg=history.length?pcts.reduce((a,b)=>a+b,0)/history.length:0;
  const latest=history[0]||{};
  let rankLabel="Not ranked yet";
- if(latest.testId){try{const board=collection(db,"leaderboards",latest.testId,"entries"),totalSnap=await getCountFromServer(board),higherSnap=await getCountFromServer(query(board,where("score",">",Number(latest.score||0))));rankLabel=totalSnap.data().count?`${higherSnap.data().count+1} / ${totalSnap.data().count}`:"No leaderboard entries";}catch(e){rankLabel="Leaderboard not available";}}
+ const latestTestId=latest.testId||((latest.title||"").toLowerCase().includes("up pcs")?"up-pcs-2026-hard-gs-1":null);
+ if(latestTestId){try{const boardSnap=await getDocs(collection(db,"leaderboards",latestTestId,"entries"));const ranked=boardSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>Number(b.score||0)-Number(a.score||0)||Number(a.timeTakenSeconds||0)-Number(b.timeTakenSeconds||0));const mine=ranked.findIndex(x=>x.id===currentUser.uid);rankLabel=mine>=0?`${mine+1} / ${ranked.length}`:ranked.length?"Result not found on this test leaderboard":"No leaderboard entries";}catch(e){console.error("Latest test rank read failed",e);rankLabel="Leaderboard not available";}}
  const accuracy=Number.isFinite(Number(latest.accuracy))&&latest.accuracy!==undefined?Number(latest.accuracy):((Number(latest.correctCount||latest.correct||0)+Number(latest.wrongCount||latest.wrong||0))>0?Number(latest.correctCount||latest.correct||0)/(Number(latest.correctCount||latest.correct||0)+Number(latest.wrongCount||latest.wrong||0))*100:null);
  const boardIds=[...new Set([...(history.map(h=>h.testId).filter(Boolean)),"up-pcs-2026-hard-gs-1","GS_1"])];const leaderboardHtml=await loadTestLeaderboards(boardIds);
  if(renderVersion!==dashboardRenderVersion)return;
