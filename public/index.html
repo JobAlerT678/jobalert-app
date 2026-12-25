@@ -560,11 +560,17 @@ async function saveTestAttempt(attempt){
  const ref=doc(collection(db,"users",auth.currentUser.uid,"attempts"));
  await setDoc(ref,clean);
  // Public leaderboard stores only display name + score data, never email or private responses.
- const publicEntry={uid:auth.currentUser.uid,displayName:String(auth.currentUser.displayName||"Student").slice(0,40),testId,score:clean.score,maxScore:clean.maxScore,percentage:clean.percentage,updatedAt:serverTimestamp()};
+ const displayName=String(auth.currentUser.displayName||"Student").slice(0,40);
+ const publicEntry={uid:auth.currentUser.uid,displayName,name:displayName,testId,score:clean.score,maxScore:clean.maxScore,percentage:clean.percentage,timeTakenSeconds:Number(attempt.timeTakenSeconds||0),dateStr:String(attempt.dateStr||""),updatedAt:serverTimestamp()};
  if(clean.correctCount!==undefined)publicEntry.correctCount=clean.correctCount;
  if(clean.wrongCount!==undefined)publicEntry.wrongCount=clean.wrongCount;
  if(clean.skippedCount!==undefined)publicEntry.skippedCount=clean.skippedCount;
- await setDoc(doc(db,"leaderboards",testId,"entries",auth.currentUser.uid),publicEntry,{merge:true});
+ const writes=await Promise.allSettled([
+  setDoc(doc(db,"users",auth.currentUser.uid),{uid:auth.currentUser.uid,name:displayName,latestAttempt:{...clean,createdAt:serverTimestamp()},latestAttemptAt:serverTimestamp()},{merge:true}),
+  setDoc(doc(db,"leaderboards",testId,"entries",auth.currentUser.uid),publicEntry,{merge:true})
+ ]);
+ if(writes[0].status==="rejected")console.warn("Latest profile summary save failed",writes[0].reason);
+ if(writes[1].status==="rejected")console.warn("Public leaderboard save failed",writes[1].reason);
  return ref.id;
 }
 window.JobAlerTCloud={saveTestAttempt};
