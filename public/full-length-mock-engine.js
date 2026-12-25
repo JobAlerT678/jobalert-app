@@ -3,17 +3,17 @@ import{initializeAuth,browserLocalPersistence,getAuth,onAuthStateChanged}from"ht
 import{getFirestore,doc,setDoc,getDoc,collection,getDocs,serverTimestamp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const fb={apiKey:"AIzaSyC1o7kiSLjxs3u8y4X2mB3EkrIxfaepC8I",authDomain:"jobalert-630e.firebaseapp.com",projectId:"jobalert-630e",storageBucket:"jobalert-630e.firebasestorage.app",messagingSenderId:"1047398779477",appId:"1:1047398779477:web:17f719c90b1d88a3e4e2dc"},app=initializeApp(fb);let auth;try{auth=initializeAuth(app,{persistence:[browserLocalPersistence]})}catch(e){auth=getAuth(app)}const db=getFirestore(app),$=x=>document.getElementById(x),examId=new URLSearchParams(location.search).get("exam")||"ssc_cgl";
 const C={
-ssc_mts:["SSC MTS & Havaldar",3,1,5400,"mts",[["Session I · Numerical Ability + Reasoning",2700,[["Maths",20],["Reasoning",20]]],["Session II · General Awareness + English",2700,[["GA",25],["English",25]]]],
-ssc_chsl:["SSC CHSL Tier-I",2,.5,3600,"ssc",[["English Language",900,[["English",25]]],["General Intelligence",900,[["Reasoning",25]]],["Quantitative Aptitude",900,[["Maths",25]]],["General Awareness",900,[["GA",25]]]],
-ssc_cgl:["SSC CGL Tier-I",2,.5,3600,"ssc",[["General Intelligence & Reasoning",900,[["Reasoning",25]]],["General Awareness",900,[["GA",25]]],["Quantitative Aptitude",900,[["Maths",25]]],["English Comprehension",900,[["English",25]]]],
-ssc_steno:["SSC Stenographer Grade C & D",1,.25,7200,"steno",[["Part I · General Intelligence & Reasoning",1800,[["Reasoning",50]]],["Part II · General Awareness",1800,[["GA",50]]],["Part III · English Language & Comprehension",3600,[["English",100]]]],
-rrb_ntpc:["RRB NTPC CBT-1",1,1/3,5400,"rail",[["General Awareness",5400,[["GA",40]]],["Mathematics",5400,[["Maths",30]]],["General Intelligence & Reasoning",5400,[["Reasoning",30]]]],
-rrb_group_d:["RRB Group D CBT",1,1/3,5400,"rail",[["General Science",5400,[["Science",25]]],["Mathematics",5400,[["Maths",25]]],["Reasoning",5400,[["Reasoning",30]]],["General Awareness",5400,[["GA",20]]]],
-rrb_alp:["RRB ALP CBT-1",1,1/3,3600,"rail",[["Mathematics",3600,[["Maths",20]]],["Reasoning",3600,[["Reasoning",25]]],["General Science",3600,[["Science",10]]],["General Awareness",3600,[["GA",20]]]],
-rrb_technician:["RRB Technician CBT",1,1/3,5400,"rail",[["General Awareness",5400,[["GA",10]]],["Reasoning",5400,[["Reasoning",15]]],["Computer Basics",5400,[["Computer",20]]],["Mathematics",5400,[["Maths",20]]],["Basic Science & Engineering",5400,[["Engineering",35]]]],
-rrb_je:["RRB JE CBT-1",1,1/3,5400,"rail",[["Mathematics",5400,[["Maths",30]]],["Reasoning",5400,[["Reasoning",25]]],["General Awareness",5400,[["GA",15]]],["General Science",5400,[["Science",30]]]],
-rrb_rpf:["RPF Constable CBT",1,1/3,5400,"rail",[["General Awareness",5400,[["GA",50]]],["Arithmetic",5400,[["Maths",35]]],["Reasoning",5400,[["Reasoning",35]]]]
-};
+ssc_mts:["SSC MTS & Havaldar",3,1,5400,"mts",[["Session I · Numerical Ability + Reasoning",2700,[["Maths",20],["Reasoning",20]]],["Session II · General Awareness + English",2700,[["GA",25],["English",25]]]]],
+ssc_chsl:["SSC CHSL Tier-I",2,.5,3600,"ssc",[["English Language",900,[["English",25]]],["General Intelligence",900,[["Reasoning",25]]],["Quantitative Aptitude",900,[["Maths",25]]],["General Awareness",900,[["GA",25]]]]],
+ssc_cgl:["SSC CGL Tier-I",2,.5,3600,"ssc",[["General Intelligence & Reasoning",900,[["Reasoning",25]]],["General Awareness",900,[["GA",25]]],["Quantitative Aptitude",900,[["Maths",25]]],["English Comprehension",900,[["English",25]]]]],
+ssc_steno:["SSC Stenographer Grade C & D",1,.25,7200,"steno",[["Part I · General Intelligence & Reasoning",1800,[["Reasoning",50]]],["Part II · General Awareness",1800,[["GA",50]]],["Part III · English Language & Comprehension",3600,[["English",100]]]]],
+rrb_ntpc:["RRB NTPC CBT-1",1,1/3,5400,"rail",[["General Awareness",5400,[["GA",40]]],["Mathematics",5400,[["Maths",30]]],["General Intelligence & Reasoning",5400,[["Reasoning",30]]]]],
+rrb_group_d:["RRB Group D CBT",1,1/3,5400,"rail",[["General Science",5400,[["Science",25]]],["Mathematics",5400,[["Maths",25]]],["Reasoning",5400,[["Reasoning",30]]],["General Awareness",5400,[["GA",20]]]]],
+rrb_alp:["RRB ALP CBT-1",1,1/3,3600,"rail",[["Mathematics",3600,[["Maths",20]]],["Reasoning",3600,[["Reasoning",25]]],["General Science",3600,[["Science",10]]],["General Awareness",3600,[["GA",20]]]]],
+rrb_technician:["RRB Technician CBT",1,1/3,5400,"rail",[["General Awareness",5400,[["GA",10]]],["Reasoning",5400,[["Reasoning",15]]],["Computer Basics",5400,[["Computer",20]]],["Mathematics",5400,[["Maths",20]]],["Basic Science & Engineering",5400,[["Engineering",35]]]]],
+rrb_je:["RRB JE CBT-1",1,1/3,5400,"rail",[["Mathematics",5400,[["Maths",30]]],["Reasoning",5400,[["Reasoning",25]]],["General Awareness",5400,[["GA",15]]],["General Science",5400,[["Science",30]]]]],
+rrb_rpf:["RPF Constable CBT",1,1/3,5400,"rail",[["General Awareness",5400,[["GA",50]]],["Arithmetic",5400,[["Maths",35]]],["Reasoning",5400,[["Reasoning",35]]]]]
+}
 const cfg=C[examId]||C.ssc_cgl,testId="jobalert_"+examId+"_hard_mock_01",storeKey="ja_fullmock_"+examId;
 const bank={
 GA:[
