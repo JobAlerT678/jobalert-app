@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UPSSSC UP Special — Day 2 | JobAlerT</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    header {
+      background: #1a237e;
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .brand { font-weight: 800; font-size: 16px; letter-spacing: 0.3px; }
+    .timer-pill {
+      background: #ef4444;
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .container {
+      max-width: 960px;
+      margin: 18px auto;
+      padding: 0 12px 48px;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-block;
+      background: #e0e7ff;
+      color: #1e3a8a;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      margin-right: 6px;
+      margin-bottom: 6px;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-block;
+      text-decoration: none;
+    }
+    .btn-primary { background: #1a237e; color: #fff; }
+    .btn-blue { background: #2563eb; color: #fff; }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-red { background: #dc2626; color: #fff; }
+    .btn-light { background: #f8fafc; color: #0f172a; border: 1px solid #cbd5e1; }
+    .q-layout {
+      display: grid;
+      grid-template-columns: 1fr 240px;
+      gap: 16px;
+    }
+    @media (max-width: 780px) {
+      .q-layout { grid-template-columns: 1fr; }
+    }
+    .q-text { font-size: 15px; font-weight: 700; line-height: 1.5; margin-bottom: 6px; }
+    .q-hi { font-size: 14px; color: #334155; line-height: 1.55; margin-bottom: 12px; }
+    .stmt-box {
+      background: #f8fafc;
+      border-left: 4px solid #2563eb;
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .match-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .match-table th, .match-table td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .match-table th { background: #e0e7ff; color: #1e3a8a; }
+    .opt {
+      display: block;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: 0.15s;
+      font-size: 14px;
+    }
+    .opt:hover { background: #f8fafc; }
+    .opt.selected {
+      background: #eff6ff;
+      border-color: #2563eb;
+      font-weight: 700;
+    }
+    .palette {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .pal-btn {
+      padding: 7px 0;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .pal-btn.active { border: 2px solid #1a237e; }
+    .pal-btn.answered { background: #16a34a; color: #fff; border-color: #16a34a; }
+    .pal-btn.review { background: #f59e0b; color: #fff; border-color: #f59e0b; }
+    .grid-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .stat-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-val { font-size: 22px; font-weight: 800; color: #1a237e; }
+    .stat-lbl { font-size: 11px; color: #64748b; margin-top: 2px; }
+    table.lb {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+    table.lb th, table.lb td {
+      border: 1px solid #e2e8f0;
+      padding: 8px 10px;
+      text-align: left;
+    }
+    table.lb th { background: #1a237e; color: #fff; }
+    .hidden { display: none !important; }
+    .watermark-print { display: none; }
+    @media print {
+      @page { size: A4; margin: 12mm; }
+      html, body { background: #fff !important; color: #111827 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      header, .no-print, #screen-start, #screen-test { display: none !important; }
+      #screen-result { display: block !important; }
+      .container { max-width: none; margin: 0; padding: 0; }
+      .card { box-shadow: none !important; border: 1px solid #94a3b8; margin: 0 0 10px; padding: 12px; break-inside: auto; }
+      #answer-review-card { display: block !important; }
+      #review-list > div { break-inside: avoid; page-break-inside: avoid; }
+      table.lb { width: 100%; font-size: 10px; }
+      table.lb th, table.lb td { padding: 5px; }
+      .watermark-print {
+        display: block; position: fixed; top: 42%; left: 50%;
+        transform: translate(-50%, -50%) rotate(-45deg);
+        font-size: 44px; font-weight: 800; color: #64748b;
+        opacity: 0.25; pointer-events: none; white-space: nowrap; z-index: 9999;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="watermark-print">JobAlerT (@JobAlerT678)</div>
+
+  <header>
+    <div class="brand">JobAlerT — UP Special · Day 2</div>
+    <div id="header-timer" class="timer-pill hidden">10:00</div>
+  </header>
+
+  <div class="container">
+    <!-- START / RESUME SCREEN -->
+    <div id="screen-start" class="card">
+      <span class="badge">UPSSSC · UP SPECIAL · DAY 2</span>
+      <span class="badge">20 Questions | 20 Minutes</span>
+      <span class="badge">Marking: +1 / -0.25</span>
+      <h2 style="margin:6px 0 8px;">UP विशेष अभ्यास टेस्ट — दिवस 2 / UP Special Practice Test — Day 2</h2>
+      <p style="font-size:13px;color:#475569;line-height:1.6;">
+        <strong>Series:</strong> UPSSSC · UP Special · Practice Series ${day}
+      </p>
+
+      <div style="margin:14px 0;">
+        <label style="font-size:13px;font-weight:700;display:block;margin-bottom:4px;">Candidate Name (अभ्यर्थी का नाम)</label>
+        <input id="candidate-name" type="text" placeholder="Enter your full name..." style="width:100%;max-width:360px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;" />
+      </div>
+
+      <div id="resume-banner" class="hidden" style="background:#fef3c7;border:1px solid #f59e0b;padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:13px;">
+        <strong>Incomplete test found!</strong> Aapne test beech mein chhoda tha.
+        <div style="margin-top:8px;">
+          <button id="btn-resume" class="btn btn-blue" type="button">Resume Saved Test</button>
+          <button id="btn-discard" class="btn btn-light" type="button">Start Fresh</button>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <button id="btn-start" class="btn btn-primary" type="button">Start Mock Test</button>
+        <a href="./index.html#/dashboard" class="btn btn-light">Back to Dashboard</a>
+      </div>
+      <p id="auth-status" style="font-size:12px;color:#64748b;margin-top:10px;">TEST ENGINE v2 — UI ready; Firebase connects in background.</p>
+    </div>
+
+    <!-- TEST SCREEN -->
+    <div id="screen-test" class="hidden">
+      <div class="q-layout">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+            <div>
+              <span id="q-num-badge" class="badge">Q 1 / 20</span>
+              <span id="q-subj-badge" class="badge">GS</span>
+              <span id="q-type-badge" class="badge">Type</span>
+            </div>
+            <button id="btn-mark-review" class="btn btn-light" style="padding:5px 10px;font-size:12px;" type="button">Mark for Review</button>
+          </div>
+          <div id="q-body"></div>
+          <div id="q-options" style="margin-top:12px;"></div>
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:16px;">
+            <button id="btn-prev" class="btn btn-light" type="button">Previous</button>
+            <button id="btn-clear" class="btn btn-light" type="button">Clear Response</button>
+            <button id="btn-next" class="btn btn-blue" type="button">Save &amp; Next</button>
+          </div>
+        </div>
+
+        <div class="card no-print">
+          <div style="font-size:13px;font-weight:700;">Question Palette</div>
+          <div style="font-size:11px;color:#64748b;margin-top:4px;">
+            <span style="color:#16a34a;font-weight:700;">■</span> Answered &nbsp;
+            <span style="color:#f59e0b;font-weight:700;">■</span> Review &nbsp;
+            <span style="color:#94a3b8;font-weight:700;">■</span> Unanswered
+          </div>
+          <div id="palette" class="palette"></div>
+          <button id="btn-submit" class="btn btn-red" style="width:100%;margin-top:14px;" type="button">Submit Final Test</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULT & LEADERBOARD SCREEN -->
+    <div id="screen-result" class="hidden">
+      <div class="card">
+        <span class="badge">JobAlerT (@JobAlerT678) — Official Result Card</span>
+        <h2 style="margin:4px 0;">Daily Quiz — Day 2</h2>
+        <p style="font-size:13px;color:#475569;margin:0;">Candidate: <strong id="res-name"></strong></p>
+
+        <div class="grid-stats">
+          <div class="stat-card"><div id="res-score" class="stat-val">0 / 20</div><div class="stat-lbl">Final Score (+1 / -0.25)</div></div>
+          <div class="stat-card"><div id="res-rank" class="stat-val">#-</div><div class="stat-lbl">Live Rank</div></div>
+          <div class="stat-card"><div id="res-pct" class="stat-val" style="font-size:20px;">—</div><div class="stat-lbl">Live Percentile</div></div>
+          <div class="stat-card"><div id="res-cw" class="stat-val" style="font-size:16px;">0C / 0W / 0S</div><div class="stat-lbl">Correct / Wrong / Skipped</div></div>
+          <div class="stat-card"><div id="res-time" class="stat-val" style="font-size:20px;">00:00</div><div class="stat-lbl">Time Taken</div></div>
+        </div>
+
+        <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+          <button onclick="window.print()" class="btn btn-primary" type="button">Download / Print PDF Result</button>
+          <button id="btn-retake" class="btn btn-light" type="button">Retake Test</button>
+          <a href="./index.html#/dashboard" class="btn btn-blue">Back to Dashboard</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:16px;">Top 10 Live Student Leaderboard</h3>
+        <div id="lb-status" style="font-size:12px;color:#64748b;">Loading live ranking...</div>
+        <table class="lb">
+          <thead>
+            <tr><th>Rank</th><th>Student Name</th><th>Score</th><th>Percentile</th><th>Date</th></tr>
+          </thead>
+          <tbody id="lb-body"></tbody>
+        </table>
+      </div>
+
+      <div class="card" id="answer-review-card">
+        <h3 style="margin:0 0 10px;font-size:16px;">Detailed Answer Key &amp; Explanations / विस्तृत उत्तरमाला एवं व्याख्या</h3>
+        <div id="review-list"><p>Answer key will appear here after submission.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Visible diagnostics run even if the module script fails to load or parse.
+    (function () {
+      function status(message) {
+        var el = document.getElementById("auth-status");
+        if (el) el.textContent = message;
+      }
+      window.addEventListener("error", function (event) {
+        status("Test JavaScript error: " + (event.message || "unknown error") + (event.lineno ? " (line " + event.lineno + ")" : ""));
+      });
+      window.addEventListener("unhandledrejection", function (event) {
+        var reason = event.reason && (event.reason.message || String(event.reason));
+        status("Test loading error: " + (reason || "unknown promise error"));
+      });
+      document.addEventListener("DOMContentLoaded", function () {
+        var button = document.getElementById("btn-start");
+        if (!button) return;
+        button.addEventListener("click", function () {
+          setTimeout(function () {
+            var screen = document.getElementById("screen-test");
+            if (screen && screen.classList.contains("hidden") && !window.__mockStartHandled) {
+              status("Start handler did not initialize. Please send this message to support: JS module did not bind.");
+            }
+          }, 1200);
+        }, true);
+      });
+    })();
+  </script>
+  <script data-mock-engine>
+    // Firebase SDK is loaded in the background AFTER the test UI handlers are ready.
+    let initializeApp, initializeAuth, browserLocalPersistence, getAuth, onAuthStateChanged;
+    let getFirestore, getDoc, collection, doc, setDoc, query, orderBy, limit, serverTimestamp, onSnapshot;
+    let firebaseModuleAvailable = false;
+
+    const TEST_ID = "jobalert_upsssc_up_special_day_2";
+    const STORAGE_KEY = "ja_resume_" + TEST_ID;
+    const QUESTIONS = [{"id":"ups2q1","type":"standard","subject":"UP Special","en_q":"Which evidence was recovered from the Mesolithic site of Sarai Nahar Rai in Pratapgarh?","hi_q":"प्रतापगढ़ के सराय नाहर राय मध्यपाषाण स्थल से कौन-से साक्ष्य मिले हैं?","options":[{"en":"14 कब्रें, सिर पूर्व की ओर / 14 burials with heads towards the east","hi":"14 कब्रें, सिर पूर्व की ओर / 14 burials with heads towards the east"},{"en":"केवल मृद्भांड / Only pottery remains","hi":"केवल मृद्भांड / Only pottery remains"},{"en":"14 कब्रें, सिर पश्चिम की ओर तथा 8 गर्त-चूल्हे / 14 burials with heads towards the west and 8 pit-hearths","hi":"14 कब्रें, सिर पश्चिम की ओर तथा 8 गर्त-चूल्हे / 14 burials with heads towards the west and 8 pit-hearths"},{"en":"केवल ताम्र उपकरण / Only copper tools","hi":"केवल ताम्र उपकरण / Only copper tools"},{"en":"इनमें से कोई नहीं / None of these","hi":"इनमें से कोई नहीं / None of these"}],"answer":2,"exp_hi":"स्रोत की उत्तर-कुंजी के अनुसार यहाँ 14 कब्रें मिलीं जिनमें सिर पश्चिम की ओर था तथा 8 गर्त-चूल्हे मिले।","exp_en":"The supplied key records 14 burials with heads towards the west and eight pit-hearths."},{"id":"ups2q2","type":"standard","subject":"UP Special","en_q":"Which statement about Ashoka's works in Uttar Pradesh is incorrect?","hi_q":"अशोक के उत्तर प्रदेश में निर्माण कार्यों के संबंध में कौन-सा कथन असत्य है?","options":[{"en":"सारनाथ का सिंह स्तंभ अशोक से संबंधित है / The Sarnath Lion Capital is associated with Ashoka","hi":"सारनाथ का सिंह स्तंभ अशोक से संबंधित है / The Sarnath Lion Capital is associated with Ashoka"},{"en":"अशोक ने सारनाथ में स्तूप और मठ बनवाए / Ashoka commissioned stupas and monasteries at Sarnath","hi":"अशोक ने सारनाथ में स्तूप और मठ बनवाए / Ashoka commissioned stupas and monasteries at Sarnath"},{"en":"कलिंग युद्ध के बाद अशोक ने युद्ध नीति को और बढ़ावा दिया / After the Kalinga War, Ashoka further promoted a policy of war","hi":"कलिंग युद्ध के बाद अशोक ने युद्ध नीति को और बढ़ावा दिया / After the Kalinga War, Ashoka further promoted a policy of war"},{"en":"धर्मराजिका स्तूप सारनाथ के बौद्ध स्मारकों में है / Dharmarajika Stupa is among Sarnath's Buddhist monuments","hi":"धर्मराजिका स्तूप सारनाथ के बौद्ध स्मारकों में है / Dharmarajika Stupa is among Sarnath's Buddhist monuments"},{"en":"इनमें से कोई नहीं / None of these","hi":"इनमें से कोई नहीं / None of these"}],"answer":2,"exp_hi":"कलिंग युद्ध के बाद अशोक ने हिंसा पर पश्चाताप व्यक्त किया और धम्म को बढ़ावा दिया; युद्ध नीति को बढ़ावा देने वाला कथन गलत है।","exp_en":"After the Kalinga War, Ashoka expressed remorse and promoted Dhamma; the statement that he promoted warfare is incorrect."},{"id":"ups2q3","type":"standard","subject":"UP Special","en_q":"Which option is correct about the Kampilya Fair?","hi_q":"काम्पिल्य मेले के संबंध में कौन-सा विकल्प सही है?","options":[{"en":"यह केवल कृषि मेला है / It is only an agricultural fair","hi":"यह केवल कृषि मेला है / It is only an agricultural fair"},{"en":"यह जैन मेला है, विमलनाथ से जुड़ा है और द्रुपद की राजधानी से संबंधित है / It is a Jain fair, associated with Vimalnath and linked to King Drupada's capital","hi":"यह जैन मेला है, विमलनाथ से जुड़ा है और द्रुपद की राजधानी से संबंधित है / It is a Jain fair, associated with Vimalnath and linked to King Drupada's capital"},{"en":"यह बौद्ध मेला है / It is a Buddhist fair","hi":"यह बौद्ध मेला है / It is a Buddhist fair"},{"en":"यह केवल पशु मेला है / It is only a cattle fair","hi":"यह केवल पशु मेला है / It is only a cattle fair"},{"en":"इनमें से कोई नहीं / None of these","hi":"इनमें से कोई नहीं / None of these"}],"answer":1,"exp_hi":"काम्पिल्य जैन परंपरा में विमलनाथ की जन्मस्थली तथा महाभारत में राजा द्रुपद की राजधानी के रूप में महत्वपूर्ण है।","exp_en":"Kampilya is significant as Vimalnath's birthplace in Jain tradition and King Drupada's capital in the Mahabharata."},{"id":"ups2q4","type":"standard","subject":"UP Special","en_q":"Which statement about the Khayal style of Hindustani classical music is correct?","hi_q":"हिन्दुस्तानी शास्त्रीय संगीत की ख्याल शैली के संबंध में कौन-सा कथन सही है?","options":[{"en":"इसका श्रेय केवल तानसेन को है / It is attributed only to Tansen","hi":"इसका श्रेय केवल तानसेन को है / It is attributed only to Tansen"},{"en":"मोहम्मद शाह के दरबार में सदारंग-अदारंग ने इसे लोकप्रिय बनाया / Sadarang and Adarang popularised it at Muhammad Shah's court","hi":"मोहम्मद शाह के दरबार में सदारंग-अदारंग ने इसे लोकप्रिय बनाया / Sadarang and Adarang popularised it at Muhammad Shah's court"},{"en":"ग्वालियर और किराना घराने इससे संबंधित नहीं हैं / Gwalior and Kirana gharanas are unrelated","hi":"ग्वालियर और किराना घराने इससे संबंधित नहीं हैं / Gwalior and Kirana gharanas are unrelated"},{"en":"यह केवल लोक संगीत शैली है / It is only a folk style","hi":"यह केवल लोक संगीत शैली है / It is only a folk style"},{"en":"इनमें से कोई नहीं / None of these","hi":"इनमें से कोई नहीं / None of these"}],"answer":1,"exp_hi":"ख्याल शैली को सदारंग और अदारंग ने लोकप्रिय बनाया; ग्वालियर, किराना, पटियाला और आगरा प्रमुख घराने हैं।","exp_en":"Sadarang and Adarang popularised Khayal; Gwalior, Kirana, Patiala and Agra are major gharanas."},{"id":"ups2q5","type":"standard","subject":"UP Special","en_q":"Which is the correct matching of fairs and locations?","hi_q":"निम्नलिखित मेलों और स्थानों का सही मिलान कौन-सा है?","options":[{"en":"बटेश्वर–आगरा; देवा शरीफ–बाराबंकी; गंगा महोत्सव–वाराणसी; बरसाना होली–मथुरा / Bateshwar–Agra; Deva Sharif–Barabanki; Ganga Mahotsav–Varanasi; Barsana Holi–Mathura","hi":"बटेश्वर–आगरा; देवा शरीफ–बाराबंकी; गंगा महोत्सव–वाराणसी; बरसाना होली–मथुरा / Bateshwar–Agra; Deva Sharif–Barabanki; Ganga Mahotsav–Varanasi; Barsana Holi–Mathura"},{"en":"बटेश्वर–बाराबंकी; देवा शरीफ–आगरा; गंगा महोत्सव–मथुरा; बरसाना–वाराणसी / Bateshwar–Barabanki; Deva Sharif–Agra; Ganga Mahotsav–Mathura; Barsana–Varanasi","hi":"बटेश्वर–बाराबंकी; देवा शरीफ–आगरा; गंगा महोत्सव–मथुरा; बरसाना–वाराणसी / Bateshwar–Barabanki; Deva Sharif–Agra; Ganga Mahotsav–Mathura; Barsana–Varanasi"},{"en":"सभी मेले लखनऊ में / All fairs in Lucknow","hi":"सभी मेले लखनऊ में / All fairs in Lucknow"},{"en":"बटेश्वर–वाराणसी; देवा–मथुरा; गंगा महोत्सव–आगरा / Bateshwar–Varanasi; Deva–Mathura; Ganga Mahotsav–Agra","hi":"बटेश्वर–वाराणसी; देवा–मथुरा; गंगा महोत्सव–आगरा / Bateshwar–Varanasi; Deva–Mathura; Ganga Mahotsav–Agra"},{"en":"इनमें से कोई नहीं / None of these","hi":"इनमें से कोई नहीं / None of these"}],"answer":0,"exp_hi":"बटेश्वर मेला आगरा, देवा शरीफ मेला बाराबंकी, गंगा महोत्सव वाराणसी और बरसाना होली मथुरा में होती है।","exp_en":"Bateshwar Fair is in Agra, Deva Sharif Fair in Barabanki, Ganga Mahotsav in Varanasi and Barsana Holi in Mathura."},{"id":"ups2q6","type":"standard","subject":"UP Special","en_q":"Which statements about the Uttar Pradesh State Employees Welfare Corporation are correct?","hi_q":"उत्तर प्रदेश राज्य कर्मचारी कल्याण निगम के संबंध में कौन-से कथन सही हैं?","options":[{"en":"वर्ष 1965 में सोसायटी पंजीकरण अधिनियम के अधीन स्थापना / Established in 1965 under the Societies Registration Act","hi":"वर्ष 1965 में सोसायटी पंजीकरण अधिनियम के अधीन स्थापना / Established in 1965 under the Societies Registration Act"},{"en":"कर्मचारियों को बाजार से महंगी वस्तुएँ देना / Supplies goods to employees at higher-than-market prices","hi":"कर्मचारियों को बाजार से महंगी वस्तुएँ देना / Supplies goods to employees at higher-than-market prices"},{"en":"कार्यालय परिसर में सस्ते जलपान गृह चलाना / Runs affordable canteens in office premises","hi":"कार्यालय परिसर में सस्ते जलपान गृह चलाना / Runs affordable canteens in office premises"},{"en":"केवल 2 और 3 / Only 2 and 3","hi":"केवल 2 और 3 / Only 2 and 3"},{"en":"केवल 1 और 3 / Only 1 and 3","hi":"केवल 1 और 3 / Only 1 and 3"}],"answer":4,"exp_hi":"कथन 1 और 3 सही हैं; निगम का उद्देश्य सस्ती दरों पर वस्तुएँ और जलपान उपलब्ध कराना है।","exp_en":"Statements 1 and 3 are correct; the corporation aims to provide goods and refreshments at affordable rates."},{"id":"ups2q7","type":"standard","subject":"UP Special","en_q":"Who among the following is not a noted hockey player from Uttar Pradesh?","hi_q":"निम्नलिखित में से कौन उत्तर प्रदेश का प्रसिद्ध हॉकी खिलाड़ी नहीं है?","options":[{"en":"ध्यानचंद / Dhyan Chand","hi":"ध्यानचंद / Dhyan Chand"},{"en":"के. डी. सिंह / K. D. Singh","hi":"के. डी. सिंह / K. D. Singh"},{"en":"मोहम्मद शरीद / Mohammad Shahid","hi":"मोहम्मद शरीद / Mohammad Shahid"},{"en":"जसपाल राणा / Jaspal Rana","hi":"जसपाल राणा / Jaspal Rana"},{"en":"जफर इकबाल / Zafar Iqbal","hi":"जफर इकबाल / Zafar Iqbal"}],"answer":3,"exp_hi":"जसपाल राणा निशानेबाजी से संबंधित हैं, हॉकी से नहीं।","exp_en":"Jaspal Rana is associated with shooting, not hockey."},{"id":"ups2q8","type":"standard","subject":"UP Special","en_q":"The Northern Black Polished Ware (NBPW) found in Uttar Pradesh is mainly associated with which cultural period?","hi_q":"उत्तर प्रदेश में नर्दर्न ब्लैक पॉलिश्ड वेयर (NBPW) का संबंध मुख्यतः किस संस्कृति/काल से है?","options":[{"en":"पूर्व-पाषाण काल / Palaeolithic","hi":"पूर्व-पाषाण काल / Palaeolithic"},{"en":"उत्तर-वैदिक संस्कृति / Later Vedic culture","hi":"उत्तर-वैदिक संस्कृति / Later Vedic culture"},{"en":"मध्य-पाषाण काल / Mesolithic","hi":"मध्य-पाषाण काल / Mesolithic"},{"en":"नव-पाषाण काल / Neolithic","hi":"नव-पाषाण काल / Neolithic"},{"en":"ताम्रपाषाण काल / Chalcolithic","hi":"ताम्रपाषाण काल / Chalcolithic"}],"answer":1,"exp_hi":"स्रोत की उत्तर-कुंजी NBPW को उत्तर-वैदिक संस्कृति के अवशेषों से जोड़ती है।","exp_en":"The supplied key associates NBPW with the Later Vedic culture."},{"id":"ups2q9","type":"standard","subject":"UP Special","en_q":"According to the 2011 Census, which option is correct about the Scheduled Tribe population of Uttar Pradesh?","hi_q":"2011 की जनगणना के अनुसार उत्तर प्रदेश की अनुसूचित जनजाति आबादी के बारे में कौन-सा विकल्प सही है?","options":[{"en":"कुल जनसंख्या में हिस्सा 10.9% / Share in state population is 10.9%","hi":"कुल जनसंख्या में हिस्सा 10.9% / Share in state population is 10.9%"},{"en":"भारत की कुल ST आबादी में हिस्सा 0.6% / Share in India's total ST population is 0.6%","hi":"भारत की कुल ST आबादी में हिस्सा 0.6% / Share in India's total ST population is 0.6%"},{"en":"राज्य में ST जनसंख्या 11,34,273 / State ST population is 1,134,273","hi":"राज्य में ST जनसंख्या 11,34,273 / State ST population is 1,134,273"},{"en":"B और C दोनों / Both B and C","hi":"B और C दोनों / Both B and C"},{"en":"इनमें से कोई नहीं / None of these","hi":"इनमें से कोई नहीं / None of these"}],"answer":3,"exp_hi":"दिए गए उत्तर के अनुसार राज्य की ST जनसंख्या 11,34,273 है और यह भारत की कुल ST आबादी का लगभग 0.6% है।","exp_en":"The supplied key gives 1,134,273 people and about 0.6% of India's total ST population."},{"id":"ups2q10","type":"standard","subject":"UP Special","en_q":"In which year was Shahjahanpur Municipal Corporation constituted?","hi_q":"शाहजहाँपुर नगर निगम का गठन किस वर्ष हुआ?","options":[{"en":"2014","hi":"2014"},{"en":"2017","hi":"2017"},{"en":"2018","hi":"2018"},{"en":"2002","hi":"2002"},{"en":"2020","hi":"2020"}],"answer":2,"exp_hi":"दिए गए उत्तर-कुंजी के अनुसार शाहजहाँपुर नगर निगम का गठन 2018 में हुआ।","exp_en":"The supplied key states that Shahjahanpur Municipal Corporation was constituted in 2018."},{"id":"ups2q11","type":"standard","subject":"UP Special","en_q":"Who chairs the Uttar Pradesh Disaster Management Authority?","hi_q":"उत्तर प्रदेश आपदा प्रबंधन प्राधिकरण का अध्यक्ष कौन होता है?","options":[{"en":"राज्यपाल / Governor","hi":"राज्यपाल / Governor"},{"en":"मुख्य सचिव / Chief Secretary","hi":"मुख्य सचिव / Chief Secretary"},{"en":"मुख्यमंत्री / Chief Minister","hi":"मुख्यमंत्री / Chief Minister"},{"en":"गृह मंत्री / Home Minister","hi":"गृह मंत्री / Home Minister"},{"en":"राजस्व मंत्री / Revenue Minister","hi":"राजस्व मंत्री / Revenue Minister"}],"answer":2,"exp_hi":"उत्तर प्रदेश के मुख्यमंत्री राज्य आपदा प्रबंधन प्राधिकरण के अध्यक्ष होते हैं।","exp_en":"The Chief Minister of Uttar Pradesh chairs the State Disaster Management Authority."},{"id":"ups2q12","type":"standard","subject":"UP Special","en_q":"Which handicraft is Nizamabad in Azamgarh famous for?","hi_q":"आजमगढ़ का निजामाबाद किस हस्तशिल्प के लिए प्रसिद्ध है?","options":[{"en":"नीले-हरे रंग के सफेद बर्तन / White pottery with blue-green colours","hi":"नीले-हरे रंग के सफेद बर्तन / White pottery with blue-green colours"},{"en":"चुनार की लाल पॉटरी / Red pottery of Chunar","hi":"चुनार की लाल पॉटरी / Red pottery of Chunar"},{"en":"चावल की भूसी/मिट्टी के काबिज से चमकदार काली मिट्टी के बर्तन / Glossy black pottery using kabiz made from paddy-field clay","hi":"चावल की भूसी/मिट्टी के काबिज से चमकदार काली मिट्टी के बर्तन / Glossy black pottery using kabiz made from paddy-field clay"},{"en":"लकड़ी की नक्काशी / Wood carving","hi":"लकड़ी की नक्काशी / Wood carving"},{"en":"पीतल के बर्तन / Brassware","hi":"पीतल के बर्तन / Brassware"}],"answer":2,"exp_hi":"निजामाबाद की ब्लैक पॉटरी में काबिज पाउडर से विशिष्ट चमकदार काली सतह बनाई जाती है।","exp_en":"Nizamabad black pottery uses kabiz powder to create its distinctive glossy black finish."},{"id":"ups2q13","type":"standard","subject":"UP Special","en_q":"Which statements about forest cover in Uttar Pradesh are correct?","hi_q":"उत्तर प्रदेश के वन क्षेत्र संबंधी दिए गए कथनों में कौन-से सही हैं?","options":[{"en":"लखीमपुर खीरी में अत्यधिक सघन वन क्षेत्र अधिक है / Lakhimpur Kheri has a large very-dense forest area","hi":"लखीमपुर खीरी में अत्यधिक सघन वन क्षेत्र अधिक है / Lakhimpur Kheri has a large very-dense forest area"},{"en":"सोनभद्र में मध्यम और खुले वन क्षेत्र अधिक हैं / Sonbhadra has extensive moderately dense and open forest","hi":"सोनभद्र में मध्यम और खुले वन क्षेत्र अधिक हैं / Sonbhadra has extensive moderately dense and open forest"},{"en":"गंगा के मैदान में कोई आर्द्रभूमि नहीं है / There are no wetlands in the Ganga plains","hi":"गंगा के मैदान में कोई आर्द्रभूमि नहीं है / There are no wetlands in the Ganga plains"},{"en":"केवल 1 और 2 / Only 1 and 2","hi":"केवल 1 और 2 / Only 1 and 2"},{"en":"1, 2 और 3 / 1, 2 and 3","hi":"1, 2 और 3 / 1, 2 and 3"}],"answer":3,"exp_hi":"कथन 1 और 2 सही हैं; गंगा के मैदानी भागों में भी अनेक आर्द्रभूमियाँ हैं, इसलिए कथन 3 गलत है।","exp_en":"Statements 1 and 2 are correct; wetlands do occur in the Ganga plains, making statement 3 incorrect."},{"id":"ups2q14","type":"standard","subject":"UP Special","en_q":"Which Uttar Pradesh corporation was established in 1947?","hi_q":"वर्ष 1947 में किस उत्तर प्रदेश निगम की स्थापना की गई थी?","options":[{"en":"राज्य कर्मचारी कल्याण निगम / State Employees Welfare Corporation","hi":"राज्य कर्मचारी कल्याण निगम / State Employees Welfare Corporation"},{"en":"राज्य खाद्य एवं आवश्यक वस्तु निगम / State Food and Essential Commodities Corporation","hi":"राज्य खाद्य एवं आवश्यक वस्तु निगम / State Food and Essential Commodities Corporation"},{"en":"कृषि विपणन बोर्ड / Agricultural Marketing Board","hi":"कृषि विपणन बोर्ड / Agricultural Marketing Board"},{"en":"उपभोक्ता संरक्षण परिषद / Consumer Protection Council","hi":"उपभोक्ता संरक्षण परिषद / Consumer Protection Council"},{"en":"आवास विकास परिषद / Housing Development Council","hi":"आवास विकास परिषद / Housing Development Council"}],"answer":1,"exp_hi":"उत्तर प्रदेश राज्य खाद्य एवं आवश्यक वस्तु निगम की स्थापना 1947 में बताई गई है।","exp_en":"The Uttar Pradesh State Food and Essential Commodities Corporation is stated to have been established in 1947."},{"id":"ups2q15","type":"standard","subject":"UP Special","en_q":"Hastinapur Wildlife Sanctuary is mainly spread across which districts?","hi_q":"हस्तिनापुर वन्यजीव अभयारण्य मुख्यतः किन जिलों में फैला है?","options":[{"en":"झाँसी और ललितपुर / Jhansi and Lalitpur","hi":"झाँसी और ललितपुर / Jhansi and Lalitpur"},{"en":"मेरठ और बिजनौर / Meerut and Bijnor","hi":"मेरठ और बिजनौर / Meerut and Bijnor"},{"en":"मिर्जापुर और सोनभद्र / Mirzapur and Sonbhadra","hi":"मिर्जापुर और सोनभद्र / Mirzapur and Sonbhadra"},{"en":"महाराजगंज और बहराइच / Maharajganj and Bahraich","hi":"महाराजगंज और बहराइच / Maharajganj and Bahraich"},{"en":"आगरा और मथुरा / Agra and Mathura","hi":"आगरा और मथुरा / Agra and Mathura"}],"answer":1,"exp_hi":"हस्तिनापुर वन्यजीव अभयारण्य मेरठ और बिजनौर सहित पश्चिमी उत्तर प्रदेश के क्षेत्रों में फैला है।","exp_en":"Hastinapur Wildlife Sanctuary extends across areas including Meerut and Bijnor."},{"id":"ups2q16","type":"standard","subject":"UP Special","en_q":"Which river forms a natural boundary between Uttar Pradesh and Bihar?","hi_q":"उत्तर प्रदेश और बिहार के बीच प्राकृतिक सीमा बनाने वाली नदी कौन-सी है?","options":[{"en":"रामगंगा / Ramganga","hi":"रामगंगा / Ramganga"},{"en":"कर्मनाशा / Karmanasa","hi":"कर्मनाशा / Karmanasa"},{"en":"गंडक / Gandak","hi":"गंडक / Gandak"},{"en":"कोसी / Kosi","hi":"कोसी / Kosi"},{"en":"सोन / Son","hi":"सोन / Son"}],"answer":1,"exp_hi":"कर्मनाशा नदी उत्तर प्रदेश और बिहार के बीच कुछ दूरी तक प्राकृतिक सीमा बनाती है।","exp_en":"The Karmanasa forms a natural boundary between Uttar Pradesh and Bihar for a stretch."},{"id":"ups2q17","type":"standard","subject":"UP Special","en_q":"In which district is the Indira Gandhi Memorial Botanical Garden located?","hi_q":"इंदिरा गांधी स्मारक वानस्पतिक उद्यान किस जिले में है?","options":[{"en":"लखनऊ / Lucknow","hi":"लखनऊ / Lucknow"},{"en":"कानपुर / Kanpur","hi":"कानपुर / Kanpur"},{"en":"हरदोई / Hardoi","hi":"हरदोई / Hardoi"},{"en":"रायबरेली / Rae Bareli","hi":"रायबरेली / Rae Bareli"},{"en":"सीतापुर / Sitapur","hi":"सीतापुर / Sitapur"}],"answer":3,"exp_hi":"इंदिरा गांधी स्मारक वानस्पतिक उद्यान रायबरेली में स्थित है।","exp_en":"The Indira Gandhi Memorial Botanical Garden is in Rae Bareli."},{"id":"ups2q18","type":"standard","subject":"UP Special","en_q":"Which two districts lie to the west of Lakhimpur Kheri?","hi_q":"लखीमपुर खीरी के पश्चिम में कौन-से दो जिले स्थित हैं?","options":[{"en":"पीलीभीत और शाहजहाँपुर / Pilibhit and Shahjahanpur","hi":"पीलीभीत और शाहजहाँपुर / Pilibhit and Shahjahanpur"},{"en":"मुरादाबाद और रामपुर / Moradabad and Rampur","hi":"मुरादाबाद और रामपुर / Moradabad and Rampur"},{"en":"बिजनौर और मेरठ / Bijnor and Meerut","hi":"बिजनौर और मेरठ / Bijnor and Meerut"},{"en":"बहराइच और श्रावस्ती / Bahraich and Shravasti","hi":"बहराइच और श्रावस्ती / Bahraich and Shravasti"},{"en":"सीतापुर और हरदोई / Sitapur and Hardoi","hi":"सीतापुर और हरदोई / Sitapur and Hardoi"}],"answer":0,"exp_hi":"लखीमपुर खीरी के पश्चिम में पीलीभीत और शाहजहाँपुर स्थित हैं।","exp_en":"Pilibhit and Shahjahanpur lie to the west of Lakhimpur Kheri."},{"id":"ups2q19","type":"standard","subject":"UP Special","en_q":"Where did Gautama Buddha deliver his first sermon?","hi_q":"गौतम बुद्ध ने अपना प्रथम उपदेश कहाँ दिया था?","options":[{"en":"बोधगया / Bodh Gaya","hi":"बोधगया / Bodh Gaya"},{"en":"सारनाथ के मृगदाव में / Deer Park at Sarnath","hi":"सारनाथ के मृगदाव में / Deer Park at Sarnath"},{"en":"कुशीनगर / Kushinagar","hi":"कुशीनगर / Kushinagar"},{"en":"श्रावस्ती / Shravasti","hi":"श्रावस्ती / Shravasti"},{"en":"राजगीर / Rajgir","hi":"राजगीर / Rajgir"}],"answer":1,"exp_hi":"बुद्ध ने सारनाथ के मृगदाव में पाँच भिक्षुओं को प्रथम उपदेश दिया, जिसे धर्मचक्र प्रवर्तन कहा जाता है; धमेख स्तूप इसकी स्मृति से जुड़ा है।","exp_en":"Buddha preached to five monks at Sarnath's Deer Park; this is called Dharmachakra Pravartana, commemorated by the Dhamek Stupa."},{"id":"ups2q20","type":"standard","subject":"UP Special","en_q":"Which date is stated in the supplied source for the One District–One Cuisine scheme?","hi_q":"एक जनपद–एक व्यंजन योजना के संबंध में दिए गए स्रोत में किस तिथि का उल्लेख है?","options":[{"en":"22 जनवरी 2026 / 22 January 2026","hi":"22 जनवरी 2026 / 22 January 2026"},{"en":"23 दिसंबर 2025 / 23 December 2025","hi":"23 दिसंबर 2025 / 23 December 2025"},{"en":"24 जनवरी 2026 / 24 January 2026","hi":"24 जनवरी 2026 / 24 January 2026"},{"en":"26 जनवरी 2026 / 26 January 2026","hi":"26 जनवरी 2026 / 26 January 2026"},{"en":"इनमें से कोई नहीं / None of these","hi":"इनमें से कोई नहीं / None of these"}],"answer":2,"exp_hi":"आपके दिए गए उत्तर-कुंजी में योजना के शुभारंभ की तिथि 24 जनवरी 2026 (उत्तर प्रदेश दिवस) दी गई है।","exp_en":"Your supplied key gives 24 January 2026 (Uttar Pradesh Day) as the launch date."}];
+    const DURATION_SEC = 20 * 60;
+    const MAX_SCORE = QUESTIONS.length;
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC1o7kiSLjxs3u8y4X2mB3EkrIxfaepC8I",
+      authDomain: "jobalert-630e0.firebaseapp.com",
+      projectId: "jobalert-630e0",
+      storageBucket: "jobalert-630e0.firebasestorage.app",
+      messagingSenderId: "1047398779477",
+      appId: "1:1047398779477:web:17f719c90b1d88a3e4e2dc",
+      measurementId: "G-ZB0DSLD992"
+    };
+
+    let app, auth, db, currentUser = null, authError = null;
+    let leaderboardUnsubscribe = null;
+    let authReady = Promise.resolve(null);
+    let firebaseInitStarted = false;
+
+    async function initializeFirebaseInBackground() {
+      if (firebaseInitStarted) return;
+      firebaseInitStarted = true;
+      const statusEl = document.getElementById("auth-status");
+      if (statusEl) statusEl.textContent = "Loading secure sign-in…";
+      try {
+        const sdkPromise = Promise.all([
+          import("https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js")
+        ]);
+        const [appSdk, authSdk, firestoreSdk] = await Promise.race([
+          sdkPromise,
+          new Promise((_, reject) => setTimeout(() => reject(new Error("Firebase SDK timed out")), 7000))
+        ]);
+        ({ initializeApp } = appSdk);
+        ({ initializeAuth, browserLocalPersistence, getAuth, onAuthStateChanged } = authSdk);
+        ({ getFirestore, getDoc, collection, doc, setDoc, query, orderBy, limit, serverTimestamp, onSnapshot } = firestoreSdk);
+        firebaseModuleAvailable = true;
+
+        app = initializeApp(firebaseConfig);
+        try { auth = initializeAuth(app, { persistence: [browserLocalPersistence] }); } catch (authInitError) { auth = getAuth(app); }
+        db = getFirestore(app);
+
+        authReady = new Promise((resolve) => {
+          let authResolved = false;
+          const finish = (u) => {
+            if (!authResolved) { authResolved = true; resolve(u || null); }
+          };
+          onAuthStateChanged(auth, async (u) => {
+            currentUser = u;
+            const nameInp = document.getElementById("candidate-name");
+            if (u) {
+              if (statusEl) statusEl.textContent = u.isAnonymous
+                ? "Guest connected — online result sync is available."
+                : "Firebase account connected — loading your student name…";
+              if (!u.isAnonymous && nameInp && !nameInp.value.trim()) {
+                let profileName = u.displayName || "";
+                try {
+                  const profileSnap = await getDoc(doc(db, "users", u.uid));
+                  if (profileSnap.exists()) profileName = profileSnap.data().name || profileName;
+                } catch (profileError) {
+                  console.warn("Student name profile lookup:", profileError);
+                }
+                nameInp.value = profileName || (u.email ? u.email.split("@")[0] : "Student");
+              }
+              if (statusEl && !u.isAnonymous) statusEl.textContent = "Firebase account connected — you can start the test.";
+              finish(u);
+            } else {
+              if (statusEl) statusEl.textContent = "Please sign in to your JobAlerT account from the Dashboard before starting, so your result is saved to your personal history.";
+              finish(null);
+            }
+          }, (e) => {
+            authError = e;
+            console.error("AUTH_STATE_ERR:", e);
+            if (statusEl) statusEl.textContent = "Firebase authentication error: " + (e.code || e.message);
+            finish(null);
+          });
+          setTimeout(() => {
+            if (!authResolved) {
+              if (statusEl) statusEl.textContent = "Firebase sign-in is slow. Test is ready; online sync will retry in the background.";
+              finish(currentUser);
+            }
+          }, 10000);
+        });
+      } catch (e) {
+        authError = e;
+        console.error("FIREBASE_BACKGROUND_INIT_ERR:", e);
+        if (statusEl) statusEl.textContent = "Offline mode — test works; Firebase sync unavailable: " + (e.code || e.message);
+        authReady = Promise.resolve(null);
+      }
+    }
+
+    let state = {
+      name: "",
+      currentIndex: 0,
+      remainingSec: DURATION_SEC,
+      answers: {},
+      reviewed: {},
+      submitted: false
+    };
+    let timer = null;
+
+    function esc(s) {
+      return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    }
+    function fmtTime(sec) {
+      const m = Math.floor(sec / 60), s = sec % 60;
+      return String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0");
+    }
+    function saveProgress() {
+      if (state.submitted) return;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+    function clearProgress() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+    }
+
+    // Check resume
+    const saved = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch { return null; } })();
+    if (saved && !saved.submitted && saved.remainingSec > 0) {
+      document.getElementById("resume-banner").classList.remove("hidden");
+      document.getElementById("btn-resume").onclick = () => {
+        state = saved;
+        document.getElementById("candidate-name").value = state.name || "";
+        beginTestUI();
+      };
+      document.getElementById("btn-discard").onclick = () => {
+        clearProgress();
+        document.getElementById("resume-banner").classList.add("hidden");
+      };
+    }
+
+    document.getElementById("btn-start").onclick = async () => {
+      window.__mockStartHandled = true;
+      const nameInput = document.getElementById("candidate-name");
+      if (!nameInput.value.trim() && !currentUser) {
+        await Promise.race([authReady, new Promise(resolve => setTimeout(resolve, 3500))]);
+      }
+      if (!currentUser || currentUser.isAnonymous) {
+        const msg = "Please sign in to your JobAlerT account first. Tap Back to Dashboard → Login, then open this test again.";
+        const status = document.getElementById("auth-status");
+        if (status) status.textContent = msg;
+        alert(msg);
+        return;
+      }
+      const signedInName = currentUser.displayName || (currentUser.email ? currentUser.email.split("@")[0] : "");
+      const nm = (nameInput.value || signedInName).trim();
+      if (!nm) {
+        alert("Please enter Candidate Name or sign in to your JobAlerT account first.");
+        return;
+      }
+      nameInput.value = nm;
+      state = { name: nm, currentIndex: 0, remainingSec: DURATION_SEC, startedAt: Date.now(), answers: {}, reviewed: {}, submitted: false };
+      saveProgress();
+      beginTestUI();
+    };
+    function beginTestUI() {
+      if (!state.startedAt) {
+        state.startedAt = Date.now() - Math.max(0, DURATION_SEC - Number(state.remainingSec || DURATION_SEC)) * 1000;
+      }
+      document.getElementById("screen-start").classList.add("hidden");
+      document.getElementById("screen-result").classList.add("hidden");
+      document.getElementById("screen-test").classList.remove("hidden");
+      document.getElementById("header-timer").classList.remove("hidden");
+      renderQuestion();
+      startTimer();
+    }
+
+    function startTimer() {
+      clearInterval(timer);
+      document.getElementById("header-timer").textContent = fmtTime(state.remainingSec);
+      timer = setInterval(() => {
+        state.remainingSec--;
+        document.getElementById("header-timer").textContent = fmtTime(Math.max(0, state.remainingSec));
+        if (state.remainingSec % 5 === 0) saveProgress();
+        if (state.remainingSec <= 0) submitTest();
+      }, 1000);
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[state.currentIndex];
+      document.getElementById("q-num-badge").textContent = `Q ${state.currentIndex + 1} / ${QUESTIONS.length}`;
+      document.getElementById("q-subj-badge").textContent = q.subject;
+      document.getElementById("q-type-badge").textContent =
+        q.type === "statement" ? "Statement Based" : (q.type === "match" ? "Match the Following" : "Multiple Choice");
+
+      const bodyEl = document.getElementById("q-body");
+      if (q.type === "statement") {
+        const stmtsHtml = q.statements.map(s => `<div style="margin-bottom:6px;"><strong>${esc(s.en)}</strong><br><span style="color:#475569;">${esc(s.hi)}</span></div>`).join("");
+        bodyEl.innerHTML = `
+          <div class="q-text">${esc(q.en_intro)}</div>
+          <div class="q-hi">${esc(q.hi_intro)}</div>
+          <div class="stmt-box">${stmtsHtml}</div>
+          <div class="q-text">${esc(q.en_q)}</div>
+          <div class="q-hi">${esc(q.hi_q)}</div>
+        `;
+      } else if (q.type === "match") {
+        const rows = q.pairs.map(p => `<tr><td>${esc(p.l1)}</td><td>${esc(p.l2)}</td></tr>`).join("");
+        bodyEl.innerHTML = `
+          <div class="q-text">${esc(q.en_intro)}</div>
+          <div class="q-hi">${esc(q.hi_intro)}</div>
+          <table class="match-table">
+            <thead><tr><th>${esc(q.list1_title.en)} / ${esc(q.list1_title.hi)}</th><th>${esc(q.list2_title.en)} / ${esc(q.list2_title.hi)}</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      } else if (q.type === "assertion") {
+        bodyEl.innerHTML = `
+          <div class="stmt-box">
+            <div style="margin-bottom:6px;"><strong>${esc(q.en_a)}</strong><br><span style="color:#475569;">${esc(q.hi_a)}</span></div>
+            <div><strong>${esc(q.en_r)}</strong><br><span style="color:#475569;">${esc(q.hi_r)}</span></div>
+          </div>
+          <div class="q-text">Select the correct option: / सही विकल्प चुनिए:</div>
+        `;
+      }
+
+      } else {
+        bodyEl.innerHTML = `<div class="q-text">${esc(q.en_q)}</div><div class="q-hi">${esc(q.hi_q)}</div>`;
+      }
+
+      const sel = state.answers[q.id];
+      document.getElementById("q-options").innerHTML = q.options.map((o, idx) => `
+        <label class="opt ${sel === idx ? "selected" : ""}">
+          <input type="radio" name="opt" value="${idx}" ${sel === idx ? "checked" : ""} style="margin-right:8px;" />
+          <strong>(${String.fromCharCode(65 + idx)})</strong> ${esc(o.en)} <span style="color:#475569;">/ ${esc(o.hi)}</span>
+        </label>
+      `).join("");
+
+      document.querySelectorAll('input[name="opt"]').forEach(el => {
+        el.onchange = () => {
+          state.answers[q.id] = Number(el.value);
+          saveProgress();
+          renderQuestion();
+        };
+      });
+
+      document.getElementById("palette").innerHTML = QUESTIONS.map((item, idx) => {
+        let cls = "pal-btn";
+        if (state.reviewed[item.id]) cls += " review";
+        else if (state.answers[item.id] !== undefined) cls += " answered";
+        if (idx === state.currentIndex) cls += " active";
+        return `<button class="${cls}" data-idx="${idx}" type="button">${idx + 1}</button>`;
+      }).join("");
+
+      document.querySelectorAll(".pal-btn").forEach(b => {
+        b.onclick = () => { state.currentIndex = Number(b.dataset.idx); renderQuestion(); };
+      });
+
+      document.getElementById("btn-prev").disabled = state.currentIndex === 0;
+      document.getElementById("btn-next").textContent = state.currentIndex === QUESTIONS.length - 1 ? "Submit Test" : "Save & Next";
+    }
+
+    document.getElementById("btn-prev").onclick = () => {
+      if (state.currentIndex > 0) { state.currentIndex--; renderQuestion(); }
+    };
+    document.getElementById("btn-clear").onclick = () => {
+      delete state.answers[QUESTIONS[state.currentIndex].id];
+      saveProgress();
+      renderQuestion();
+    };
+    document.getElementById("btn-mark-review").onclick = () => {
+      const id = QUESTIONS[state.currentIndex].id;
+      state.reviewed[id] = !state.reviewed[id];
+      saveProgress();
+      renderQuestion();
+    };
+    document.getElementById("btn-next").onclick = () => {
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+      } else {
+        submitTest();
+      }
+    };
+    document.getElementById("btn-submit").onclick = () => submitTest();
+    document.getElementById("btn-retake").onclick = () => {
+      clearProgress();
+      location.reload();
+    };
+
+    function formatElapsed(totalSeconds) {
+      const sec = Math.max(0, Math.floor(totalSeconds || 0));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return h > 0
+        ? String(h).padStart(2,"0") + ":" + String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0")
+        : String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0");
+    }
+
+    function calculateResultCounts() {
+      const answers = state.answers && typeof state.answers === "object" ? state.answers : {};
+      let correct = 0, wrong = 0, skipped = 0;
+      QUESTIONS.forEach(q => {
+        const raw = answers[q.id];
+        if (raw === undefined || raw === null || raw === "") {
+          skipped++;
+          return;
+        }
+        const chosen = Number(raw);
+        if (!Number.isInteger(chosen) || chosen < 0 || chosen >= q.options.length) {
+          skipped++;
+        } else if (chosen === Number(q.answer)) {
+          correct++;
+        } else {
+          wrong++;
+        }
+      });
+      return { correct, wrong, skipped, score: correct - wrong * 0.25 };
+    }
+
+    function renderAnswerReview(correct, wrong, skipped) {
+      const host = document.getElementById("review-list");
+      if (!host) return;
+      const answers = state.answers && typeof state.answers === "object" ? state.answers : {};
+      host.innerHTML = QUESTIONS.map((q, idx) => {
+        const raw = answers[q.id];
+        const hasAnswer = raw !== undefined && raw !== null && raw !== "";
+        const ua = hasAnswer ? Number(raw) : -1;
+        const isCorrect = hasAnswer && Number.isInteger(ua) && ua === Number(q.answer);
+        const isSkipped = !hasAnswer || !Number.isInteger(ua) || ua < 0 || ua >= q.options.length;
+        const status = isSkipped
+          ? '<span style="color:#64748b;font-weight:700;">SKIPPED / छोड़ा गया</span>'
+          : (isCorrect
+            ? '<span style="color:#15803d;font-weight:700;">CORRECT (+1) / सही</span>'
+            : '<span style="color:#dc2626;font-weight:700;">WRONG (-0.25) / गलत</span>');
+        const chosen = isSkipped
+          ? "Not attempted / उत्तर नहीं दिया"
+          : "(" + String.fromCharCode(65 + ua) + ") " + (q.options[ua]?.en || "");
+        const correctOption = "(" + String.fromCharCode(65 + Number(q.answer)) + ") " + (q.options[Number(q.answer)]?.en || "");
+        return `
+          <article style="border-bottom:1px solid #cbd5e1;padding:12px 0;font-size:13px;line-height:1.55;break-inside:avoid;">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <strong>Q${idx + 1}. [${esc(q.subject)}]</strong><span>${status}</span>
+            </div>
+            <div style="margin-top:5px;color:#0f172a;"><strong>Your Answer / आपका उत्तर:</strong> ${esc(chosen)}</div>
+            <div style="margin-top:3px;color:#166534;"><strong>Correct Answer / सही उत्तर:</strong> ${esc(correctOption)}</div>
+            <div style="margin-top:5px;"><strong>Explanation (English):</strong> ${esc(q.exp_en || "Explanation not provided.")}</div>
+            <div style="margin-top:3px;color:#475569;"><strong>व्याख्या (हिंदी):</strong> ${esc(q.exp_hi || "हिंदी व्याख्या उपलब्ध नहीं है।")}</div>
+          </article>
+        `;
+      }).join("");
+      const summary = document.createElement("p");
+      summary.style.cssText = "font-weight:700;background:#eff6ff;padding:10px;border-radius:8px;";
+      summary.textContent = `Summary: ${correct} Correct • ${wrong} Wrong • ${skipped} Skipped | Total: ${QUESTIONS.length}`;
+      host.prepend(summary);
+    }
+
+    function showLeaderboardRows(rows, uidKey) {
+      // Rank by score, then by faster completion time. The listener receives
+      // the complete collection so ranks and percentiles update for everyone.
+      rows.sort((a, b) => Number(b.score || 0) - Number(a.score || 0) ||
+        Number(a.timeTakenSeconds || 0) - Number(b.timeTakenSeconds || 0));
+      const rankIndex = rows.findIndex(r => r.id === uidKey);
+      const rankEl = document.getElementById("res-rank");
+      const pctEl = document.getElementById("res-pct");
+      const statusEl = document.getElementById("lb-status");
+      const bodyEl = document.getElementById("lb-body");
+      const myPercentile = rankIndex >= 0 && rows.length
+        ? ((rows.length - rankIndex) / rows.length) * 100 : null;
+      if (rankEl) rankEl.textContent = rankIndex >= 0 ? `#${rankIndex + 1} / ${rows.length}` : "#-";
+      if (pctEl) pctEl.textContent = myPercentile === null ? "—" : myPercentile.toFixed(2) + "%";
+      if (statusEl) statusEl.textContent = `Live ranking active • ${rows.length} candidates • updates automatically`;
+      if (bodyEl) {
+        bodyEl.innerHTML = rows.slice(0, 10).map((r, i) => {
+          const percentile = rows.length ? ((rows.length - i) / rows.length) * 100 : 0;
+          return `
+            <tr style="${r.id === uidKey ? "background:#eff6ff;font-weight:700;" : ""}">
+              <td>#${i + 1}</td><td>${esc(r.name || r.displayName || "Student")}</td>
+              <td>${Number(r.score || 0)} / ${Number(r.maxScore || MAX_SCORE)}</td>
+              <td>${percentile.toFixed(2)}%</td>
+              <td>${esc(r.dateStr || r.date || "")}</td>
+            </tr>
+          `;
+        }).join("");
+        if (!rows.length) bodyEl.innerHTML = '<tr><td colspan="5">No scores submitted yet.</td></tr>';
+      }
+    }
+
+    async function submitTest() {
+      if (state.submitted) return;
+      clearInterval(timer);
+      state.submitted = true;
+      clearProgress();
+
+      const { correct, wrong, skipped, score } = calculateResultCounts();
+      const linearPct = Math.max(0, Math.min(100, (score / MAX_SCORE) * 100)).toFixed(2);
+      const dateStr = new Date().toLocaleString("en-IN");
+      const elapsedByClock = state.startedAt ? Math.floor((Date.now() - Number(state.startedAt)) / 1000) : 0;
+      const elapsedByTimer = DURATION_SEC - Number(state.remainingSec ?? DURATION_SEC);
+      const timeTakenSeconds = Math.max(0, Math.min(DURATION_SEC, Math.max(elapsedByClock, elapsedByTimer)));
+
+      document.getElementById("screen-test").classList.add("hidden");
+      document.getElementById("header-timer").classList.add("hidden");
+      document.getElementById("screen-result").classList.remove("hidden");
+      document.getElementById("res-name").textContent = state.name || "Candidate";
+      document.getElementById("res-score").textContent = `${score} / ${MAX_SCORE}`;
+      document.getElementById("res-pct").textContent = `${linearPct}%`;
+      document.getElementById("res-cw").textContent = `${correct}C / ${wrong}W / ${skipped}S`;
+      document.getElementById("res-time").textContent = formatElapsed(timeTakenSeconds);
+      document.getElementById("res-rank").textContent = "#-";
+      document.getElementById("lb-status").textContent = "Result calculated. Saving to live leaderboard…";
+      const pctEl = document.getElementById("res-pct");
+      if (pctEl) pctEl.textContent = "Waiting…";
+      renderAnswerReview(correct, wrong, skipped);
+
+      const resultData = {
+        testId: TEST_ID, name: state.name || "Candidate", displayName: state.name || "Candidate",
+        score: Number(score.toFixed(2)), maxScore: MAX_SCORE, correct, wrong, skipped,
+        correctCount: correct, wrongCount: wrong, skippedCount: skipped,
+        timeTakenSeconds, timeTaken: formatElapsed(timeTakenSeconds),
+        percentile: 0, percentage: Number(linearPct),
+        dateStr, date: dateStr
+      };
+      const histKey = `ja_history_${currentUser ? currentUser.uid : "guest"}`;
+      let hist = [];
+      try { hist = JSON.parse(localStorage.getItem(histKey) || "[]"); } catch {}
+      hist.unshift({ title: "UPSSSC UP Special — Day 2", ...resultData });
+      try { localStorage.setItem(histKey, JSON.stringify(hist.slice(0, 20))); } catch {}
+      try { localStorage.setItem(`ja_last_result_${TEST_ID}`, JSON.stringify(resultData)); } catch {}
+
+      let uidKey = currentUser?.uid || null;
+      if (!uidKey) {
+        try {
+          uidKey = (await Promise.race([
+            authReady.then(u => (u || currentUser)?.uid || null),
+            new Promise(resolve => setTimeout(() => resolve(null), 5000))
+          ])) || null;
+        } catch (e) { console.warn("Auth wait failed:", e); }
+      }
+
+      if (!db) {
+        document.getElementById("lb-status").textContent =
+          "Offline result saved on this device only. Firebase connection failed: " +
+          (authError?.code || authError?.message || "not initialized");
+        return;
+      }
+      if (!uidKey) {
+        document.getElementById("lb-status").textContent =
+          "Result shown on this device; online save needs sign-in. " +
+          (authError?.code || authError?.message || "Authentication timed out");
+        return;
+      }
+
+      const payload = { ...resultData, createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
+      const firestoreTimeout = (promise, ms = 12000) => Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error("Firestore request timed out after " + ms + " ms")), ms))
+      ]);
+      let personalHistorySaved = false;
+      let profileSummarySaved = false;
+      try {
+        const userRef = doc(collection(db, "users", uidKey, "attempts"));
+        await firestoreTimeout(setDoc(userRef, {
+          ...payload,
+          title: "Daily Quiz Day 2 · 26 Dec 2026",
+          exam: "UPSSSC UP Special",
+          testId: TEST_ID,
+          savedAt: serverTimestamp()
+        }));
+        personalHistorySaved = true;
+      } catch (e) {
+        console.error("PERSONAL_HISTORY_SAVE_ERR:", e);
+        document.getElementById("lb-status").textContent =
+          "Attempt history save failed; profile and leaderboard will still be attempted: " + (e.code || e.message);
+      }
+      try {
+        await firestoreTimeout(setDoc(doc(db, "users", uidKey), {
+          uid: uidKey,
+          name: resultData.name,
+          latestAttempt: { ...resultData, title: "Daily Quiz Day 2 · 26 Dec 2026", exam: "Daily Quiz", testId: TEST_ID },
+          latestAttemptAt: serverTimestamp()
+        }, { merge: true }));
+        profileSummarySaved = true;
+      } catch (e) {
+        console.error("PROFILE_SUMMARY_SAVE_ERR:", e);
+        document.getElementById("lb-status").textContent =
+          "Profile summary save failed; attempt history and leaderboard will still be attempted: " + (e.code || e.message);
+      }
+      const lbRef = doc(db, "leaderboards", TEST_ID, "entries", uidKey);
+      try {
+        document.getElementById("lb-status").textContent = "Saving your result to Firebase…";
+        await Promise.race([
+          setDoc(lbRef, payload, { merge: true }),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("Firestore save timed out after 12 seconds")), 12000))
+        ]);
+        document.getElementById("lb-status").textContent = personalHistorySaved && profileSummarySaved
+          ? "Result saved to your Dashboard and live leaderboard. Fetching live ranking…"
+          : personalHistorySaved
+            ? "Attempt history and leaderboard saved; profile summary sync needs attention. Fetching live ranking…"
+            : profileSummarySaved
+              ? "Profile summary and leaderboard saved; attempt history write needs attention. Fetching live ranking…"
+              : "Leaderboard saved; personal Dashboard history and profile summary need attention.";
+      } catch (e) {
+        console.error("LEADERBOARD_SAVE_ERR:", e);
+        document.getElementById("lb-status").textContent =
+          "Online save failed: " + (e.code || e.message) + ". Check Firestore rules for leaderboards.";
+        return;
+      }
+
+      let receivedSnapshot = false;
+      try {
+        const entriesRef = collection(db, "leaderboards", TEST_ID, "entries");
+        if (leaderboardUnsubscribe) leaderboardUnsubscribe();
+        // Subscribe to the whole test collection: Firestore pushes every new
+        // score/update in real time; client sorting keeps score/time tie-breaks consistent.
+        leaderboardUnsubscribe = onSnapshot(entriesRef, (snap) => {
+          receivedSnapshot = true;
+          const rows = [];
+          snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+          showLeaderboardRows(rows, uidKey);
+        }, (e) => {
+          console.error("LEADERBOARD_READ_ERR:", e);
+          document.getElementById("res-rank").textContent = "#-";
+          document.getElementById("lb-status").textContent =
+            "Saved, but leaderboard read failed: " + (e.code || e.message) + ". Check Firestore read rules.";
+        });
+        setTimeout(() => {
+          if (!receivedSnapshot) {
+            document.getElementById("lb-status").textContent =
+              "Result saved. Leaderboard response is delayed; refresh this result page later.";
+          }
+        }, 10000);
+      } catch (e) {
+        document.getElementById("lb-status").textContent =
+          "Result saved, but leaderboard could not load: " + (e.code || e.message);
+      }
+
+    }
+
+    // Mark the UI engine ready before starting the independent Firebase connection.
+    window.__mockEngineReady = true;
+    // Bind all test controls first; Firebase initializes independently and cannot block Start.
+    initializeFirebaseInBackground();
+
+    // Firebase is optional for starting the test; report slow auth without blocking the UI.
+    setTimeout(() => {
+      const st = document.getElementById("auth-status");
+      if (st && /Connecting/i.test(st.textContent)) {
+        st.textContent = "Firebase is taking too long. You can still start the test; online saving may be unavailable.";
+      }
+    }, 8000);
+
+  </script>
+</body>
+</html>
