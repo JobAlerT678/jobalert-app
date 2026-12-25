@@ -590,7 +590,7 @@ async function loadTestLeaderboards(testIds){
  return blocks.join("");
 }
 let dashboardRenderVersion=0;
-async async function renderDashboard(){
+async function renderDashboard(){
  const renderVersion=++dashboardRenderVersion;
  // Never render a Guest dashboard while Firebase is still restoring the saved session.
  await authReady;
