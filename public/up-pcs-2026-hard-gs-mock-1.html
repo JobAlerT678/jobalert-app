@@ -332,7 +332,7 @@
   </script>
   <script data-mock-engine>
     // Firebase SDK is loaded in the background AFTER the test UI handlers are ready.
-    let initializeApp, getAuth, onAuthStateChanged;
+    let initializeApp, initializeAuth, browserLocalPersistence, getAuth, onAuthStateChanged;
     let getFirestore, getDoc, collection, doc, setDoc, query, orderBy, limit, serverTimestamp, onSnapshot;
     let firebaseModuleAvailable = false;
 
@@ -373,12 +373,12 @@
           new Promise((_, reject) => setTimeout(() => reject(new Error("Firebase SDK timed out")), 7000))
         ]);
         ({ initializeApp } = appSdk);
-        ({ getAuth, onAuthStateChanged } = authSdk);
+        ({ initializeAuth, browserLocalPersistence, getAuth, onAuthStateChanged } = authSdk);
         ({ getFirestore, getDoc, collection, doc, setDoc, query, orderBy, limit, serverTimestamp, onSnapshot } = firestoreSdk);
         firebaseModuleAvailable = true;
 
         app = initializeApp(firebaseConfig);
-        auth = getAuth(app);
+        try { auth = initializeAuth(app, { persistence: [browserLocalPersistence] }); } catch (authInitError) { auth = getAuth(app); }
         db = getFirestore(app);
 
         authReady = new Promise((resolve) => {
@@ -790,6 +790,7 @@
           savedAt: serverTimestamp()
         });
         personalHistorySaved = true;
+        await setDoc(doc(db, "users", uidKey), { uid: uidKey, name: resultData.name, latestAttempt: { ...resultData, title: "UP PCS 2026 Hard GS Mock 1", exam: "UP PCS", testId: TEST_ID }, latestAttemptAt: serverTimestamp() }, { merge: true });
       } catch (e) {
         console.error("PERSONAL_HISTORY_SAVE_ERR:", e);
         document.getElementById("lb-status").textContent =
