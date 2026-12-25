@@ -302,11 +302,25 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-    import {
-      getFirestore, collection, doc, setDoc, query, orderBy, limit, serverTimestamp, onSnapshot
-    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    // Load Firebase dynamically: a blocked Firebase CDN must not stop the mock-test UI.
+    let initializeApp, getAuth, onAuthStateChanged, signInAnonymously;
+    let getFirestore, collection, doc, setDoc, query, orderBy, limit, serverTimestamp, onSnapshot;
+    let firebaseModuleAvailable = false;
+    try {
+      const [appSdk, authSdk, firestoreSdk] = await Promise.all([
+        import("https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js"),
+        import("https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js")
+      ]);
+      ({ initializeApp } = appSdk);
+      ({ getAuth, onAuthStateChanged, signInAnonymously } = authSdk);
+      ({ getFirestore, collection, doc, setDoc, query, orderBy, limit, serverTimestamp, onSnapshot } = firestoreSdk);
+      firebaseModuleAvailable = true;
+    } catch (firebaseLoadError) {
+      console.warn("Firebase SDK unavailable; test will run in local mode:", firebaseLoadError);
+      const status = document.getElementById("auth-status");
+      if (status) status.textContent = "Offline mode: Firebase could not connect. You can still take the test; online leaderboard sync is paused.";
+    }
 
     const TEST_ID = "up-pcs-2026-hard-gs-1";
     const STORAGE_KEY = "ja_resume_" + TEST_ID;
@@ -328,6 +342,7 @@
     let leaderboardUnsubscribe = null;
     let authReady = Promise.resolve(null);
     try {
+      if (!firebaseModuleAvailable) throw new Error("Firebase SDK could not be loaded");
       app = initializeApp(firebaseConfig);
       auth = getAuth(app);
       db = getFirestore(app);
