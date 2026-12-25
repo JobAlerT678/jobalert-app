@@ -332,7 +332,7 @@
   <script type="module">
     // Firebase SDK is loaded in the background AFTER the test UI handlers are ready.
     let initializeApp, getAuth, onAuthStateChanged, signInAnonymously;
-    let getFirestore, collection, doc, setDoc, query, orderBy, limit, serverTimestamp, onSnapshot;
+    let getFirestore, getDoc, collection, doc, setDoc, query, orderBy, limit, serverTimestamp, onSnapshot;
     let firebaseModuleAvailable = false;
 
     const TEST_ID = "up-pcs-2026-hard-gs-1";
@@ -373,7 +373,7 @@
         ]);
         ({ initializeApp } = appSdk);
         ({ getAuth, onAuthStateChanged, signInAnonymously } = authSdk);
-        ({ getFirestore, collection, doc, setDoc, query, orderBy, limit, serverTimestamp, onSnapshot } = firestoreSdk);
+        ({ getFirestore, getDoc, collection, doc, setDoc, query, orderBy, limit, serverTimestamp, onSnapshot } = firestoreSdk);
         firebaseModuleAvailable = true;
 
         app = initializeApp(firebaseConfig);
@@ -386,16 +386,24 @@
           const finish = (u) => {
             if (!authResolved) { authResolved = true; resolve(u || null); }
           };
-          onAuthStateChanged(auth, (u) => {
+          onAuthStateChanged(auth, async (u) => {
             currentUser = u;
             const nameInp = document.getElementById("candidate-name");
             if (u) {
               if (statusEl) statusEl.textContent = u.isAnonymous
                 ? "Guest connected — online result sync is available."
-                : "Firebase account connected — your name is loaded.";
+                : "Firebase account connected — loading your student name…";
               if (!u.isAnonymous && nameInp && !nameInp.value.trim()) {
-                nameInp.value = u.displayName || (u.email ? u.email.split("@")[0] : "");
+                let profileName = u.displayName || "";
+                try {
+                  const profileSnap = await getDoc(doc(db, "users", u.uid));
+                  if (profileSnap.exists()) profileName = profileSnap.data().name || profileName;
+                } catch (profileError) {
+                  console.warn("Student name profile lookup:", profileError);
+                }
+                nameInp.value = profileName || (u.email ? u.email.split("@")[0] : "Student");
               }
+              if (statusEl && !u.isAnonymous) statusEl.textContent = "Firebase account connected — you can start the test.";
               finish(u);
             } else if (!anonymousSignInStarted) {
               anonymousSignInStarted = true;
@@ -468,9 +476,12 @@
       };
     }
 
-    document.getElementById("btn-start").onclick = () => {
+    document.getElementById("btn-start").onclick = async () => {
       window.__mockStartHandled = true;
       const nameInput = document.getElementById("candidate-name");
+      if (!nameInput.value.trim() && !currentUser) {
+        await Promise.race([authReady, new Promise(resolve => setTimeout(resolve, 3500))]);
+      }
       const signedInName = currentUser && !currentUser.isAnonymous
         ? (currentUser.displayName || (currentUser.email ? currentUser.email.split("@")[0] : ""))
         : "";
@@ -707,13 +718,12 @@
 
       try {
         await Promise.race([
-          Promise.all([
-            setDoc(lbRef, resultData, { merge: true }),
-            setDoc(userRef, { ...resultData, title: "UP PCS 2026 Hard GS Mock 1" }, { merge: true })
-          ]),
+          setDoc(lbRef, resultData, { merge: true }),
           new Promise((_, reject) => setTimeout(() => reject(new Error("Firebase save timed out after 12 seconds")), 12000))
         ]);
         document.getElementById("lb-status").textContent = "Result saved. Loading live leaderboard…";
+        setDoc(userRef, { ...resultData, title: "UP PCS 2026 Hard GS Mock 1" }, { merge: true })
+          .catch(e => console.warn("Personal result history sync failed; public leaderboard is already saved:", e));
       } catch (e) {
         console.error("LEADERBOARD_SAVE_ERR:", e);
         document.getElementById("lb-status").textContent =
