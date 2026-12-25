@@ -584,7 +584,35 @@
       document.getElementById("btn-next").textContent = state.currentIndex === QUESTIONS.length - 1 ? "Submit Test" : "Save & Next";
     }
 
-    document.getElementById("btn-prev").onclick = () => { if (state.currentIndex > 0) { state.currentIndex--;    function formatElapsed(totalSeconds) {
+    document.getElementById("btn-prev").onclick = () => {
+      if (state.currentIndex > 0) { state.currentIndex--; renderQuestion(); }
+    };
+    document.getElementById("btn-clear").onclick = () => {
+      delete state.answers[QUESTIONS[state.currentIndex].id];
+      saveProgress();
+      renderQuestion();
+    };
+    document.getElementById("btn-mark-review").onclick = () => {
+      const id = QUESTIONS[state.currentIndex].id;
+      state.reviewed[id] = !state.reviewed[id];
+      saveProgress();
+      renderQuestion();
+    };
+    document.getElementById("btn-next").onclick = () => {
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+      } else {
+        submitTest();
+      }
+    };
+    document.getElementById("btn-submit").onclick = () => submitTest();
+    document.getElementById("btn-retake").onclick = () => {
+      clearProgress();
+      location.reload();
+    };
+
+    function formatElapsed(totalSeconds) {
       const sec = Math.max(0, Math.floor(totalSeconds || 0));
       const h = Math.floor(sec / 3600);
       const m = Math.floor((sec % 3600) / 60);
