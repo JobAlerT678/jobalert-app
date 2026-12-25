@@ -332,7 +332,7 @@
   </script>
   <script data-mock-engine>
     // Firebase SDK is loaded in the background AFTER the test UI handlers are ready.
-    let initializeApp, getAuth, onAuthStateChanged, signInAnonymously;
+    let initializeApp, getAuth, onAuthStateChanged;
     let getFirestore, getDoc, collection, doc, setDoc, query, orderBy, limit, serverTimestamp, onSnapshot;
     let firebaseModuleAvailable = false;
 
@@ -373,7 +373,7 @@
           new Promise((_, reject) => setTimeout(() => reject(new Error("Firebase SDK timed out")), 7000))
         ]);
         ({ initializeApp } = appSdk);
-        ({ getAuth, onAuthStateChanged, signInAnonymously } = authSdk);
+        ({ getAuth, onAuthStateChanged } = authSdk);
         ({ getFirestore, getDoc, collection, doc, setDoc, query, orderBy, limit, serverTimestamp, onSnapshot } = firestoreSdk);
         firebaseModuleAvailable = true;
 
@@ -382,7 +382,6 @@
         db = getFirestore(app);
 
         authReady = new Promise((resolve) => {
-          let anonymousSignInStarted = false;
           let authResolved = false;
           const finish = (u) => {
             if (!authResolved) { authResolved = true; resolve(u || null); }
@@ -406,15 +405,9 @@
               }
               if (statusEl && !u.isAnonymous) statusEl.textContent = "Firebase account connected — you can start the test.";
               finish(u);
-            } else if (!anonymousSignInStarted) {
-              anonymousSignInStarted = true;
-              if (statusEl) statusEl.textContent = "Connecting to secure leaderboard…";
-              signInAnonymously(auth).catch((e) => {
-                authError = e;
-                console.error("ANONYMOUS_AUTH_ERR:", e);
-                if (statusEl) statusEl.textContent = "Online sync unavailable: " + (e.code || e.message);
-                finish(null);
-              });
+            } else {
+              if (statusEl) statusEl.textContent = "Please sign in to your JobAlerT account from the Dashboard before starting, so your result is saved to your personal history.";
+              finish(null);
             }
           }, (e) => {
             authError = e;
@@ -483,9 +476,14 @@
       if (!nameInput.value.trim() && !currentUser) {
         await Promise.race([authReady, new Promise(resolve => setTimeout(resolve, 3500))]);
       }
-      const signedInName = currentUser && !currentUser.isAnonymous
-        ? (currentUser.displayName || (currentUser.email ? currentUser.email.split("@")[0] : ""))
-        : "";
+      if (!currentUser || currentUser.isAnonymous) {
+        const msg = "Please sign in to your JobAlerT account first. Tap Back to Dashboard → Login, then open this test again.";
+        const status = document.getElementById("auth-status");
+        if (status) status.textContent = msg;
+        alert(msg);
+        return;
+      }
+      const signedInName = currentUser.displayName || (currentUser.email ? currentUser.email.split("@")[0] : "");
       const nm = (nameInput.value || signedInName).trim();
       if (!nm) {
         alert("Please enter Candidate Name or sign in to your JobAlerT account first.");
@@ -781,6 +779,22 @@
       }
 
       const payload = { ...resultData, createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
+      let personalHistorySaved = false;
+      try {
+        const userRef = doc(collection(db, "users", uidKey, "attempts"));
+        await setDoc(userRef, {
+          ...payload,
+          title: "UP PCS 2026 Hard GS Mock 1",
+          exam: "UP PCS",
+          testId: TEST_ID,
+          savedAt: serverTimestamp()
+        });
+        personalHistorySaved = true;
+      } catch (e) {
+        console.error("PERSONAL_HISTORY_SAVE_ERR:", e);
+        document.getElementById("lb-status").textContent =
+          "Leaderboard will still be attempted, but personal Dashboard save failed: " + (e.code || e.message);
+      }
       const lbRef = doc(db, "leaderboards", TEST_ID, "entries", uidKey);
       try {
         document.getElementById("lb-status").textContent = "Saving your result to Firebase…";
@@ -788,7 +802,9 @@
           setDoc(lbRef, payload, { merge: true }),
           new Promise((_, reject) => setTimeout(() => reject(new Error("Firestore save timed out after 12 seconds")), 12000))
         ]);
-        document.getElementById("lb-status").textContent = "Result saved. Fetching live leaderboard…";
+        document.getElementById("lb-status").textContent = personalHistorySaved
+          ? "Result saved to your Dashboard and live leaderboard. Fetching live ranking…"
+          : "Leaderboard result saved; personal Dashboard history needs a Firestore users/{uid}/attempts write permission.";
       } catch (e) {
         console.error("LEADERBOARD_SAVE_ERR:", e);
         document.getElementById("lb-status").textContent =
@@ -824,12 +840,6 @@
           "Result saved, but leaderboard could not load: " + (e.code || e.message);
       }
 
-      // Save the user's personal attempt history independently.
-      try {
-        const userRef = doc(collection(db, "users", uidKey, "attempts"));
-        setDoc(userRef, { ...payload, title: "UP PCS 2026 Hard GS Mock 1" })
-          .catch(e => console.warn("Personal attempt history sync failed:", e));
-      } catch (e) { console.warn("Personal attempt history sync failed:", e); }
     }
 
     // Mark the UI engine ready before starting the independent Firebase connection.
