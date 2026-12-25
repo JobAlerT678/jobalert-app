@@ -307,10 +307,15 @@
     let getFirestore, collection, doc, setDoc, query, orderBy, limit, serverTimestamp, onSnapshot;
     let firebaseModuleAvailable = false;
     try {
-      const [appSdk, authSdk, firestoreSdk] = await Promise.all([
+      const firebaseSdkPromise = Promise.all([
         import("https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js"),
         import("https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js"),
         import("https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js")
+      ]);
+      // Never let a slow/unreachable Firebase CDN freeze module execution and leave buttons unbound.
+      const [appSdk, authSdk, firestoreSdk] = await Promise.race([
+        firebaseSdkPromise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error("Firebase SDK load timed out after 4 seconds")), 4000))
       ]);
       ({ initializeApp } = appSdk);
       ({ getAuth, onAuthStateChanged, signInAnonymously } = authSdk);
