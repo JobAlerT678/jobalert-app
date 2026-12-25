@@ -1,7 +1,7 @@
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import{initializeAuth,browserLocalPersistence,getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import{getFirestore,doc,setDoc,getDoc,collection,getDocs,serverTimestamp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-const fb={apiKey:"AIzaSyC1o7kiSLjxs3u8y4X2mB3EkrIxfaepC8I",authDomain:"jobalert-630e0.firebaseapp.com",projectId:"jobalert-630e0",storageBucket:"jobalert-630e0.firebasestorage.app",messagingSenderId:"1047398779477",appId:"1:1047398779477:web:17f719c90b1d88a3e4e2dc"},app=initializeApp(fb);let auth;try{auth=initializeAuth(app,{persistence:[browserLocalPersistence]})}catch(e){auth=getAuth(app)}const db=getFirestore(app),$=x=>document.getElementById(x),examId=new URLSearchParams(location.search).get("exam")||"ssc_cgl";
+import{getFirestore,doc,setDoc,getDoc,collection,getDocs,onSnapshot,serverTimestamp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+const fb={apiKey:"AIzaSyC1o7kiSLjxs3u8y4X2mB3EkrIxfaepC8I",authDomain:"jobalert-630e0.firebaseapp.com",projectId:"jobalert-630e0",storageBucket:"jobalert-630e0.firebasestorage.app",messagingSenderId:"1047398779477",appId:"1:1047398779477:web:17f719c90b1d88a3e4e2dc"},app=initializeApp(fb);let auth;try{auth=initializeAuth(app,{persistence:[browserLocalPersistence]})}catch(e){auth=getAuth(app)}const db=getFirestore(app),$=x=>document.getElementById(x),withTimeout=(p,ms=12000)=>Promise.race([p,new Promise((_,reject)=>setTimeout(()=>reject(new Error("Firebase request timed out after "+ms+" ms")),ms))]),examId=new URLSearchParams(location.search).get("exam")||"ssc_cgl";
 const C={
 ssc_mts:["SSC MTS & Havaldar",3,1,5400,"mts",[["Session I · Numerical Ability + Reasoning",2700,[["Maths",20],["Reasoning",20]]],["Session II · General Awareness + English",2700,[["GA",25],["English",25]]]]],
 ssc_chsl:["SSC CHSL Tier-I",2,.5,3600,"ssc",[["English Language",900,[["English",25]]],["General Intelligence",900,[["Reasoning",25]]],["Quantitative Aptitude",900,[["Maths",25]]],["General Awareness",900,[["GA",25]]]]],
@@ -66,8 +66,8 @@ const sections=cfg[5].map((s,si)=>({name:s[0],seconds:s[1],questions:s[2].flatMa
 document.title=cfg[0]+" Full Mock 01 — JobAlerT";$("exam-title").textContent=cfg[0]+" · Full Mock Test 01";$("exam-desc").textContent=total+" questions · "+cfg[3]/60+" minutes · full pattern practice";$("top-title").textContent=cfg[0]+" · FULL MOCK 01";$("stats").innerHTML="<div class=stat><b>"+total+"</b><small>Questions</small></div><div class=stat><b>"+sections.length+"</b><small>Parts / sections</small></div><div class=stat><b>"+cfg[3]/60+" min</b><small>Duration</small></div><div class=stat><b>Practice</b><small>Difficulty</small></div>";$("pattern-note").textContent="Marking: +"+cfg[1]+" correct / −"+cfg[2]+" wrong. "+(cfg[4]==="ssc"?"15-minute sectional timers.":cfg[4]==="mts"?"Two 45-minute sessions; Session I has no negative marking, Session II has negative marking.":cfg[4]==="steno"?"Part timers: 30 / 30 / 60 minutes.":"One continuous overall timer; subject split follows the exam practice blueprint.");
 let user=null,state={answers:{},section:0,index:0,locked:{},startedAt:0,deadline:0,sectionDeadline:0,active:false},timer=null,saving=false;
 function snap(){return JSON.parse(JSON.stringify(state))}
-async function save(){if(!state.active)return;let s=snap();s.updatedAt=Date.now();try{localStorage.setItem(storeKey,JSON.stringify(s))}catch(e){}if(user&&!saving){saving=true;try{await setDoc(doc(db,"users",user.uid,"mockProgress",examId),{...s,status:"in_progress",testId,examId,savedAt:serverTimestamp()},{merge:true})}catch(e){console.warn(e)}saving=false}}
-async function restore(){let p=null;try{p=JSON.parse(localStorage.getItem(storeKey)||"null")}catch(e){}if(user)try{let d=await getDoc(doc(db,"users",user.uid,"mockProgress",examId));if(d.exists()&&d.data().status==="in_progress"&&(!p||Number(d.data().updatedAt||0)>Number(p.updatedAt||0)))p=d.data()}catch(e){}if(p&&p.active&&p.answers){state={...state,...p};$("resume-note").textContent="Saved test found · answers and timer will be restored.";$("resume").classList.remove("hidden");$("start").textContent="Resume Test →"}else $("start").textContent="Start Full Mock Test →"}
+async function save(){if(!state.active)return;let s=snap();s.updatedAt=Date.now();try{localStorage.setItem(storeKey,JSON.stringify(s))}catch(e){}if(user&&!saving){saving=true;try{await withTimeout(setDoc(doc(db,"users",user.uid,"mockProgress",examId),{...s,status:"in_progress",testId,examId,savedAt:serverTimestamp()},{merge:true}),10000)}catch(e){console.warn(e)}saving=false}}
+async function restore(){let p=null;try{p=JSON.parse(localStorage.getItem(storeKey)||"null")}catch(e){}if(user)try{let d=await withTimeout(getDoc(doc(db,"users",user.uid,"mockProgress",examId)),7000);if(d.exists()&&d.data().status==="in_progress"&&(!p||Number(d.data().updatedAt||0)>Number(p.updatedAt||0)))p=d.data()}catch(e){}if(p&&p.active&&p.answers){state={...state,...p};$("resume-note").textContent="Saved test found · answers and timer will be restored.";$("resume").classList.remove("hidden");$("start").textContent="Resume Test →"}else $("start").textContent="Start Full Mock Test →"}
 onAuthStateChanged(auth,async u=>{user=u;if(u){$("auth-status").textContent="Signed in · answers sync to your student account automatically.";$("start").textContent="Start Full Mock Test →";$("start").disabled=false;try{await Promise.race([restore(),new Promise(resolve=>setTimeout(resolve,2500))])}catch(e){console.warn("Progress restore skipped",e)}if(!$("resume").classList.contains("hidden"))$("start").textContent="Resume Test →"}else{$("auth-status").textContent="Login required for cloud resume, result saving and rank.";$("start").textContent="Login to Start";$("start").disabled=false}});
 function start(resume){if(!user){location.href="./index.html#/login";return}if(!resume)state={answers:{},section:0,index:0,locked:{},startedAt:Date.now(),deadline:Date.now()+cfg[3]*1000,sectionDeadline:Date.now()+sections[0].seconds*1000,active:true};else{state.active=true;if(remaining()<=0){if(cfg[4]==="rail"){submit()}else advanceSection();return}}$("intro").classList.add("hidden");$("test").classList.remove("hidden");draw();save();clearInterval(timer);timer=setInterval(tick,1000)}
 $("start").onclick=()=>start(!$("resume").classList.contains("hidden"));
@@ -107,27 +107,30 @@ async function submit(){
  const errors=[];
  try{
   const attemptRef=doc(collection(db,"users",activeUser.uid,"attempts"));
-  await setDoc(attemptRef,payload);
+  await withTimeout(setDoc(attemptRef,payload),12000);
   $("save-status").textContent="Attempt saved to your student dashboard.";
  }catch(e){console.error("Attempt save failed",e);errors.push("attempt: "+(e.code||e.message));}
  try{
-  await setDoc(doc(db,"users",activeUser.uid),{uid:activeUser.uid,name:activeUser.displayName||activeUser.email||"Student",latestAttempt:{...data},latestAttemptAt:serverTimestamp()},{merge:true});
+  await withTimeout(setDoc(doc(db,"users",activeUser.uid),{uid:activeUser.uid,name:activeUser.displayName||activeUser.email||"Student",latestAttempt:{...data},latestAttemptAt:serverTimestamp()},{merge:true}),12000);
  }catch(e){console.warn("Profile summary save failed",e);errors.push("profile: "+(e.code||e.message));}
  try{
-  await setDoc(doc(db,"leaderboards",testId,"entries",activeUser.uid),payload,{merge:true});
+  await withTimeout(setDoc(doc(db,"leaderboards",testId,"entries",activeUser.uid),payload,{merge:true}),12000);
   $("save-status").textContent="Attempt and leaderboard entry saved. Loading live rank…";
  }catch(e){console.error("Leaderboard write failed",e);errors.push("leaderboard: "+(e.code||e.message));}
  try{
-  await setDoc(doc(db,"users",activeUser.uid,"mockProgress",examId),{status:"completed",testId,examId,completedAt:serverTimestamp()},{merge:true});
+  await withTimeout(setDoc(doc(db,"users",activeUser.uid,"mockProgress",examId),{status:"completed",testId,examId,completedAt:serverTimestamp()},{merge:true}),10000);
  }catch(e){console.warn("Progress completion update failed",e);errors.push("progress: "+(e.code||e.message));}
  try{
-  const snap=await getDocs(collection(db,"leaderboards",testId,"entries"));
-  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(Number(b.score)||0)-(Number(a.score)||0)||(Number(a.timeTakenSeconds)||999999)-(Number(b.timeTakenSeconds)||999999));
-  const rank=rows.findIndex(x=>x.id===activeUser.uid);
-  $("rank-line").textContent=rank>=0?"Your live rank: "+(rank+1)+" / "+rows.length+" candidates":"Your result is saved; rank will appear after leaderboard refresh.";
-  const host=$("leaderboard-box");
-  if(host){const top=rows.slice(0,10);host.innerHTML=top.length?'<h2>Top 10 Live Leaderboard</h2><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th>Rank</th><th>Student</th><th>Score</th><th>Percent</th></tr></thead><tbody>'+top.map((x,i)=>'<tr style="background:'+(x.id===activeUser.uid?'#eff6ff':'transparent')+'"><td>'+(i+1)+'</td><td>'+(String(x.displayName||x.name||"Student").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])))+(x.id===activeUser.uid?' (You)':'')+'</td><td>'+Number(x.score||0)+' / '+Number(x.maxScore||0)+'</td><td>'+Number(x.percentage||0).toFixed(2)+'%</td></tr>').join("")+'</tbody></table></div>':'<p>No leaderboard entries yet.</p>'}
- }catch(e){console.error("Leaderboard read failed",e);$("rank-line").textContent="Result saved. Live rank could not be loaded: "+(e.code||e.message);errors.push("rank: "+(e.code||e.message));}
- $("save-status").textContent=errors.length?"Some cloud operations need attention — "+errors.join(" | "):"Saved to dashboard and live leaderboard successfully.";
+  const entriesRef=collection(db,"leaderboards",testId,"entries");
+  if(window.__jaFullMockLeaderboardUnsub)window.__jaFullMockLeaderboardUnsub();
+  window.__jaFullMockLeaderboardUnsub=onSnapshot(entriesRef,(snap)=>{
+   const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(Number(b.score)||0)-(Number(a.score)||0)||(Number(a.timeTakenSeconds)||999999)-(Number(b.timeTakenSeconds)||999999));
+   const rank=rows.findIndex(x=>x.id===activeUser.uid);
+   $("rank-line").textContent=rank>=0?"Your live rank: "+(rank+1)+" / "+rows.length+" candidates":"Your result is saved; rank will appear after leaderboard refresh.";
+   const host=$("leaderboard-box");
+   if(host){const top=rows.slice(0,10);host.innerHTML=top.length?'<h2>Top 10 Live Leaderboard</h2><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th>Rank</th><th>Student</th><th>Score</th><th>Percent</th></tr></thead><tbody>'+top.map((x,i)=>'<tr style="background:'+(x.id===activeUser.uid?'#eff6ff':'transparent')+'"><td>'+(i+1)+'</td><td>'+(String(x.displayName||x.name||"Student").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])))+(x.id===activeUser.uid?' (You)':'')+'</td><td>'+Number(x.score||0)+' / '+Number(x.maxScore||0)+'</td><td>'+Number(x.percentage||0).toFixed(2)+'%</td></tr>').join("")+'</tbody></table></div>':'<p>No leaderboard entries yet.</p>'}
+  },e=>{console.error("Leaderboard read failed",e);$("rank-line").textContent="Result saved. Live rank could not be loaded: "+(e.code||e.message);});
+ }catch(e){console.error("Leaderboard listener failed",e);$("rank-line").textContent="Result saved. Live rank could not be loaded: "+(e.code||e.message);errors.push("rank: "+(e.code||e.message));}
+ $("save-status").textContent=errors.length?"Some cloud operations need attention — "+errors.join(" | "):"Saved to dashboard and live leaderboard successfully. Live updates are on.";
  if(errors.length)$("save-status").classList.add("danger");
 }
