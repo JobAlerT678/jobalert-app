@@ -7,7 +7,7 @@ on:
     paths:
       - "public/up-pcs-2026-hard-gs-mock-1.html"
       - "public/index.html"
-      - "public/ssc-railway-hard-mock-01.html"
+      - "public/ssc-railway-hard-mock-01.html"\n      - "public/full-length-mock-engine.js"
       - ".github/workflows/validate-mock.yml"
 
 jobs:
