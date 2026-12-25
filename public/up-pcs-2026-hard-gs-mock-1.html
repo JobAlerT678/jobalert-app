@@ -302,30 +302,10 @@
   </div>
 
   <script type="module">
-    // Load Firebase dynamically: a blocked Firebase CDN must not stop the mock-test UI.
+    // Firebase SDK is loaded in the background AFTER the test UI handlers are ready.
     let initializeApp, getAuth, onAuthStateChanged, signInAnonymously;
     let getFirestore, collection, doc, setDoc, query, orderBy, limit, serverTimestamp, onSnapshot;
     let firebaseModuleAvailable = false;
-    try {
-      const firebaseSdkPromise = Promise.all([
-        import("https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js"),
-        import("https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js"),
-        import("https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js")
-      ]);
-      // Never let a slow/unreachable Firebase CDN freeze module execution and leave buttons unbound.
-      const [appSdk, authSdk, firestoreSdk] = await Promise.race([
-        firebaseSdkPromise,
-        new Promise((_, reject) => setTimeout(() => reject(new Error("Firebase SDK load timed out after 4 seconds")), 4000))
-      ]);
-      ({ initializeApp } = appSdk);
-      ({ getAuth, onAuthStateChanged, signInAnonymously } = authSdk);
-      ({ getFirestore, collection, doc, setDoc, query, orderBy, limit, serverTimestamp, onSnapshot } = firestoreSdk);
-      firebaseModuleAvailable = true;
-    } catch (firebaseLoadError) {
-      console.warn("Firebase SDK unavailable; test will run in local mode:", firebaseLoadError);
-      const status = document.getElementById("auth-status");
-      if (status) status.textContent = "Offline mode: Firebase could not connect. You can still take the test; online leaderboard sync is paused.";
-    }
 
     const TEST_ID = "up-pcs-2026-hard-gs-1";
     const STORAGE_KEY = "ja_resume_" + TEST_ID;
@@ -346,44 +326,78 @@
     let app, auth, db, currentUser = null, authError = null;
     let leaderboardUnsubscribe = null;
     let authReady = Promise.resolve(null);
-    try {
-      if (!firebaseModuleAvailable) throw new Error("Firebase SDK could not be loaded");
-      app = initializeApp(firebaseConfig);
-      auth = getAuth(app);
-      db = getFirestore(app);
-      authReady = new Promise((resolve) => {
-        let anonymousSignInStarted = false;
-        onAuthStateChanged(auth, (u) => {
-          currentUser = u;
-          const st = document.getElementById("auth-status");
-          const nameInp = document.getElementById("candidate-name");
-          if (u) {
-            st.textContent = u.isAnonymous
-              ? "Guest securely connected — result can sync to the live leaderboard."
-              : "Signed in — result can sync to Firebase.";
-            if (!nameInp.value && !u.isAnonymous) nameInp.value = u.displayName || u.email || "";
-            resolve(u);
-          } else if (!anonymousSignInStarted) {
-            anonymousSignInStarted = true;
-            st.textContent = "Connecting securely to live leaderboard…";
-            signInAnonymously(auth).catch((e) => {
-              authError = e;
-              console.error("ANONYMOUS_AUTH_ERR:", e);
-              st.textContent = "Online sync unavailable: " + (e.code || e.message);
-              resolve(null);
-            });
-          }
-        }, (e) => {
-          authError = e;
-          console.error("AUTH_STATE_ERR:", e);
-          document.getElementById("auth-status").textContent = "Firebase authentication error: " + (e.code || e.message);
-          resolve(null);
+    let firebaseInitStarted = false;
+
+    async function initializeFirebaseInBackground() {
+      if (firebaseInitStarted) return;
+      firebaseInitStarted = true;
+      const statusEl = document.getElementById("auth-status");
+      if (statusEl) statusEl.textContent = "Loading secure sign-in…";
+      try {
+        const sdkPromise = Promise.all([
+          import("https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js")
+        ]);
+        const [appSdk, authSdk, firestoreSdk] = await Promise.race([
+          sdkPromise,
+          new Promise((_, reject) => setTimeout(() => reject(new Error("Firebase SDK timed out")), 7000))
+        ]);
+        ({ initializeApp } = appSdk);
+        ({ getAuth, onAuthStateChanged, signInAnonymously } = authSdk);
+        ({ getFirestore, collection, doc, setDoc, query, orderBy, limit, serverTimestamp, onSnapshot } = firestoreSdk);
+        firebaseModuleAvailable = true;
+
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        authReady = new Promise((resolve) => {
+          let anonymousSignInStarted = false;
+          let authResolved = false;
+          const finish = (u) => {
+            if (!authResolved) { authResolved = true; resolve(u || null); }
+          };
+          onAuthStateChanged(auth, (u) => {
+            currentUser = u;
+            const nameInp = document.getElementById("candidate-name");
+            if (u) {
+              if (statusEl) statusEl.textContent = u.isAnonymous
+                ? "Guest connected — online result sync is available."
+                : "Firebase account connected — your name is loaded.";
+              if (!u.isAnonymous && nameInp && !nameInp.value.trim()) {
+                nameInp.value = u.displayName || (u.email ? u.email.split("@")[0] : "");
+              }
+              finish(u);
+            } else if (!anonymousSignInStarted) {
+              anonymousSignInStarted = true;
+              if (statusEl) statusEl.textContent = "Connecting to secure leaderboard…";
+              signInAnonymously(auth).catch((e) => {
+                authError = e;
+                console.error("ANONYMOUS_AUTH_ERR:", e);
+                if (statusEl) statusEl.textContent = "Online sync unavailable: " + (e.code || e.message);
+                finish(null);
+              });
+            }
+          }, (e) => {
+            authError = e;
+            console.error("AUTH_STATE_ERR:", e);
+            if (statusEl) statusEl.textContent = "Firebase authentication error: " + (e.code || e.message);
+            finish(null);
+          });
+          setTimeout(() => {
+            if (!authResolved) {
+              if (statusEl) statusEl.textContent = "Firebase sign-in is slow. Test is ready; online sync will retry in the background.";
+              finish(currentUser);
+            }
+          }, 10000);
         });
-      });
-    } catch (e) {
-      authError = e;
-      console.error("FIREBASE_INIT_ERR:", e);
-      document.getElementById("auth-status").textContent = "Offline/local mode: " + (e.code || e.message);
+      } catch (e) {
+        authError = e;
+        console.error("FIREBASE_BACKGROUND_INIT_ERR:", e);
+        if (statusEl) statusEl.textContent = "Offline mode — test works; Firebase sync unavailable: " + (e.code || e.message);
+        authReady = Promise.resolve(null);
+      }
     }
 
     let state = {
@@ -427,13 +441,20 @@
     }
 
     document.getElementById("btn-start").onclick = () => {
-      const nm = document.getElementById("candidate-name").value.trim();
-      if (!nm) { alert("Please enter Candidate Name!"); return; }
+      const nameInput = document.getElementById("candidate-name");
+      const signedInName = currentUser && !currentUser.isAnonymous
+        ? (currentUser.displayName || (currentUser.email ? currentUser.email.split("@")[0] : ""))
+        : "";
+      const nm = (nameInput.value || signedInName).trim();
+      if (!nm) {
+        alert("Please enter Candidate Name or sign in to your JobAlerT account first.");
+        return;
+      }
+      nameInput.value = nm;
       state = { name: nm, currentIndex: 0, remainingSec: DURATION_SEC, answers: {}, reviewed: {}, submitted: false };
       saveProgress();
       beginTestUI();
     };
-
     function beginTestUI() {
       document.getElementById("screen-start").classList.add("hidden");
       document.getElementById("screen-result").classList.add("hidden");
@@ -688,6 +709,9 @@
         document.getElementById("lb-status").textContent = "Leaderboard error: " + (e.code || e.message);
       }
     }
+
+    // Bind all test controls first; Firebase initializes independently and cannot block Start.
+    initializeFirebaseInBackground();
 
     // Firebase is optional for starting the test; report slow auth without blocking the UI.
     setTimeout(() => {
