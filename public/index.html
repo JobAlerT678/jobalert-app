@@ -506,7 +506,7 @@ const TEST_PAGE_URL="./up-pcs-2026-hard-gs-mock-1.html";
 const app=initializeApp(firebaseConfig);const db=getFirestore(app);let auth;try{auth=initializeAuth(app,{persistence:[browserLocalPersistence]})}catch(e){auth=getAuth(app)}
 const googleProvider=new GoogleAuthProvider(),appView=document.getElementById("app-view"),navActions=document.getElementById("nav-actions");let currentUser=null,authReadyResolve;const authReady=new Promise(resolve=>{authReadyResolve=resolve;});
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function firestoreWithTimeout(promise,ms=9000){return Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error("Firebase request timed out")),ms))])}
+function firestoreWithTimeout(promise,ms=9000){return new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error("Firebase request timed out")),ms);Promise.resolve(promise).then(value=>{clearTimeout(timer);resolve(value)},error=>{clearTimeout(timer);reject(error)})})}
 function renderNav(){navActions.innerHTML=currentUser?'<a class="btn outline" id="nav-dashboard" href="#/dashboard">My Dashboard</a><button class="btn primary" id="nav-logout" type="button">Sign Out</button>':'<a class="btn outline" href="#/login">Login</a><a class="btn primary" href="#/login">Get Started</a>';const d=document.getElementById("nav-dashboard");if(d)d.onclick=async e=>{e.preventDefault();d.setAttribute("aria-busy","true");try{await authReady;const u=auth.currentUser||currentUser;if(!u||u.isAnonymous){location.hash="#/login";renderLogin();return}currentUser=u;if(location.hash!=="#/dashboard")location.hash="#/dashboard";else await renderDashboard()}catch(err){console.error("Dashboard navigation failed:",err);appView.innerHTML='<div class="wrap"><section class="auth-card"><h2>Dashboard could not open</h2><p>Please refresh and sign in again.</p><button class="btn primary" type="button" onclick="location.reload()">Refresh</button></section></div>'}finally{d.removeAttribute("aria-busy")}};const b=document.getElementById("nav-logout");if(b)b.onclick=()=>signOut(auth)}
 async function loadHistory(){
  window.__jaHistoryLoadError = "";
@@ -521,20 +521,18 @@ async function loadHistory(){
  }
  // Recover a user's latest saved result from the same durable locations used by the test.
  if(!rows.length){
-  try{
-   const boardSnap=await firestoreWithTimeout(getDoc(doc(db,"leaderboards","up-pcs-2026-hard-gs-1","entries",currentUser.uid)));
-   if(boardSnap.exists()){
-    const d=boardSnap.data();
-    rows.push({id:"leaderboard-latest",...d,title:d.title||"UP PCS 2026 GS Mock 1",exam:d.exam||"UP PCS",testId:d.testId||"up-pcs-2026-hard-gs-1"});
-   }
-  }catch(e){console.warn("Leaderboard history fallback unavailable",e);}
- }
- if(!rows.length){
-  try{
-   const profileSnap=await firestoreWithTimeout(getDoc(doc(db,"users",currentUser.uid)));
-   const latest=profileSnap.exists()?profileSnap.data().latestAttempt:null;
+  const [boardResult,profileResult]=await Promise.allSettled([
+   firestoreWithTimeout(getDoc(doc(db,"leaderboards","up-pcs-2026-hard-gs-1","entries",currentUser.uid))),
+   firestoreWithTimeout(getDoc(doc(db,"users",currentUser.uid)))
+  ]);
+  if(boardResult.status==="fulfilled"&&boardResult.value.exists()){
+   const d=boardResult.value.data();
+   rows.push({id:"leaderboard-latest",...d,title:d.title||"UP PCS 2026 GS Mock 1",exam:d.exam||"UP PCS",testId:d.testId||"up-pcs-2026-hard-gs-1"});
+  }else if(boardResult.status==="rejected")console.warn("Leaderboard history fallback unavailable",boardResult.reason);
+  if(!rows.length&&profileResult.status==="fulfilled"){
+   const latest=profileResult.value.exists()?profileResult.value.data().latestAttempt:null;
    if(latest)rows.push({id:"profile-latest",...latest});
-  }catch(e){console.warn("Profile latest-result fallback unavailable",e);}
+  }else if(profileResult.status==="rejected")console.warn("Profile latest-result fallback unavailable",profileResult.reason);
  }
  if(!rows.length){
   try{
@@ -596,6 +594,7 @@ async function loadTestLeaderboards(testIds){
 let dashboardRenderVersion=0;
 async function renderDashboard(){
  const renderVersion=++dashboardRenderVersion;
+ appView.innerHTML='<div class="wrap dashboard-wrap"><p class="sub">Loading your student dashboard and saved results…</p></div>';
  // Never render a Guest dashboard while Firebase is still restoring the saved session.
  await authReady;
  const signedInUser=auth.currentUser||currentUser;
