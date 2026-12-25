@@ -667,19 +667,7 @@
       } catch (e) {
         document.getElementById("lb-status").textContent = "Leaderboard error: " + (e.code || e.message);
       }
-    }) => {
-        const ua = state.answers[q.id];
-        const ok = ua === q.answer;
-        const badge = ua === undefined ? '<span style="color:#64748b;">Skipped</span>' : (ok ? '<span style="color:#16a34a;">Correct (+3)</span>' : '<span style="color:#dc2626;">Wrong (-1)</span>');
-        return `
-          <div style="border-bottom:1px solid #e2e8f0;padding:10px 0;font-size:13px;">
-            <div><strong>Q${idx + 1}.</strong> [${esc(q.subject)}] — ${badge}</div>
-            <div style="margin:4px 0;color:#334155;">Correct Option: <strong>(${String.fromCharCode(65 + q.answer)})</strong> ${esc(q.options[q.answer].en)}</div>
-            <div style="color:#475569;">${esc(q.exp_en)}<br>${esc(q.exp_hi)}</div>
-          </div>
-        `;
-      }).join("");
-    }
+
   </script>
 </body>
 </html>
