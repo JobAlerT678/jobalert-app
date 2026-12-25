@@ -1,4 +1,4 @@
-name: Validate JobAlerT mock test JavaScript (syntax gate)
+name: Validate JobAlerT mock test JavaScript (syntax gate) # result-ui-fix
 
 on:
   push:
