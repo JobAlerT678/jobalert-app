@@ -272,6 +272,7 @@
         <div class="grid-stats">
           <div class="stat-card"><div id="res-score" class="stat-val">0 / 150</div><div class="stat-lbl">Final Score (+3 / -1)</div></div>
           <div class="stat-card"><div id="res-rank" class="stat-val">#-</div><div class="stat-lbl">Live Rank</div></div>
+          <div class="stat-card"><div id="res-pct" class="stat-val" style="font-size:20px;">—</div><div class="stat-lbl">Live Percentile</div></div>
           <div class="stat-card"><div id="res-cw" class="stat-val" style="font-size:16px;">0C / 0W / 0S</div><div class="stat-lbl">Correct / Wrong / Skipped</div></div>
           <div class="stat-card"><div id="res-time" class="stat-val" style="font-size:20px;">00:00</div><div class="stat-lbl">Time Taken</div></div>
         </div>
@@ -684,23 +685,32 @@
     }
 
     function showLeaderboardRows(rows, uidKey) {
+      // Rank by score, then by faster completion time. The listener receives
+      // the complete collection so ranks and percentiles update for everyone.
       rows.sort((a, b) => Number(b.score || 0) - Number(a.score || 0) ||
         Number(a.timeTakenSeconds || 0) - Number(b.timeTakenSeconds || 0));
       const rankIndex = rows.findIndex(r => r.id === uidKey);
       const rankEl = document.getElementById("res-rank");
+      const pctEl = document.getElementById("res-pct");
       const statusEl = document.getElementById("lb-status");
       const bodyEl = document.getElementById("lb-body");
+      const myPercentile = rankIndex >= 0 && rows.length
+        ? ((rows.length - rankIndex) / rows.length) * 100 : null;
       if (rankEl) rankEl.textContent = rankIndex >= 0 ? `#${rankIndex + 1} / ${rows.length}` : "#-";
-      if (statusEl) statusEl.textContent = `Live ranking updated • ${rows.length} candidates`;
+      if (pctEl) pctEl.textContent = myPercentile === null ? "—" : myPercentile.toFixed(2) + "%";
+      if (statusEl) statusEl.textContent = `Live ranking active • ${rows.length} candidates • updates automatically`;
       if (bodyEl) {
-        bodyEl.innerHTML = rows.slice(0, 10).map((r, i) => `
-          <tr style="${r.id === uidKey ? "background:#eff6ff;font-weight:700;" : ""}">
-            <td>#${i + 1}</td><td>${esc(r.name || r.displayName || "Student")}</td>
-            <td>${Number(r.score || 0)} / ${Number(r.maxScore || MAX_SCORE)}</td>
-            <td>${Number(r.percentile || 0).toFixed(2)}%</td>
-            <td>${esc(r.dateStr || r.date || "")}</td>
-          </tr>
-        `).join("");
+        bodyEl.innerHTML = rows.slice(0, 10).map((r, i) => {
+          const percentile = rows.length ? ((rows.length - i) / rows.length) * 100 : 0;
+          return `
+            <tr style="${r.id === uidKey ? "background:#eff6ff;font-weight:700;" : ""}">
+              <td>#${i + 1}</td><td>${esc(r.name || r.displayName || "Student")}</td>
+              <td>${Number(r.score || 0)} / ${Number(r.maxScore || MAX_SCORE)}</td>
+              <td>${percentile.toFixed(2)}%</td>
+              <td>${esc(r.dateStr || r.date || "")}</td>
+            </tr>
+          `;
+        }).join("");
         if (!rows.length) bodyEl.innerHTML = '<tr><td colspan="5">No scores submitted yet.</td></tr>';
       }
     }
@@ -727,7 +737,9 @@
       document.getElementById("res-cw").textContent = `${correct}C / ${wrong}W / ${skipped}S`;
       document.getElementById("res-time").textContent = formatElapsed(timeTakenSeconds);
       document.getElementById("res-rank").textContent = "#-";
-      document.getElementById("lb-status").textContent = "Result calculated. Preparing online leaderboard…";
+      document.getElementById("lb-status").textContent = "Result calculated. Saving to live leaderboard…";
+      const pctEl = document.getElementById("res-pct");
+      if (pctEl) pctEl.textContent = "Waiting…";
       renderAnswerReview(correct, wrong, skipped);
 
       const resultData = {
@@ -735,7 +747,7 @@
         score, maxScore: MAX_SCORE, correct, wrong, skipped,
         correctCount: correct, wrongCount: wrong, skippedCount: skipped,
         timeTakenSeconds, timeTaken: formatElapsed(timeTakenSeconds),
-        percentile: Number(linearPct), percentage: Number(linearPct),
+        percentile: 0, percentage: Number(linearPct),
         dateStr, date: dateStr
       };
       const histKey = `ja_history_${currentUser ? currentUser.uid : "guest"}`;
@@ -786,9 +798,11 @@
 
       let receivedSnapshot = false;
       try {
-        const qLb = query(collection(db, "leaderboards", TEST_ID, "entries"), limit(500));
+        const entriesRef = collection(db, "leaderboards", TEST_ID, "entries");
         if (leaderboardUnsubscribe) leaderboardUnsubscribe();
-        leaderboardUnsubscribe = onSnapshot(qLb, (snap) => {
+        // Subscribe to the whole test collection: Firestore pushes every new
+        // score/update in real time; client sorting keeps score/time tie-breaks consistent.
+        leaderboardUnsubscribe = onSnapshot(entriesRef, (snap) => {
           receivedSnapshot = true;
           const rows = [];
           snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
