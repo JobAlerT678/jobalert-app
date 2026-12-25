@@ -565,8 +565,9 @@ async function ensureStudentProfile(user){try{const ref=doc(db,"users",user.uid)
 async function loadTestLeaderboards(testIds){
  const ids=[...new Set(testIds.filter(Boolean))];
  if(!ids.length)return '<p class="sub">No test leaderboard data yet. Complete a signed-in test attempt to appear here.</p>';
- const blocks=[];
- for(const testId of ids){
+ // Read test boards concurrently so one slow collection cannot keep the entire
+ // student dashboard on a blank/loading screen for every test in sequence.
+ const blocks=await Promise.all(ids.map(async testId=>{
   try{
    const snap=await firestoreWithTimeout(getDocs(collection(db,"leaderboards",testId,"entries")));
    const docs=snap.docs.slice().sort((a,b)=>Number(b.data().score||0)-Number(a.data().score||0)||Number(a.data().timeTakenSeconds||0)-Number(b.data().timeTakenSeconds||0));
@@ -583,12 +584,12 @@ async function loadTestLeaderboards(testIds){
     }).join("");
     table='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:#f4f6fb;text-align:left"><th style="padding:10px">Rank</th><th style="padding:10px">Student</th><th style="padding:10px">Score</th><th style="padding:10px">Percent</th></tr></thead><tbody>'+rowHtml+'</tbody></table></div>';
    }
-   blocks.push('<section class="exam-card" style="margin:0 0 16px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3 style="margin-top:0">'+esc(title)+' · Leaderboard</h3><span class="category-chip">Top '+top.length+'</span></div><p class="sub" style="margin-bottom:12px">'+esc(rankText)+'</p>'+table+'<small style="display:block;color:#64748b;margin-top:10px">Ranks are test-wise by score. Public board shows display name and score only.</small></section>');
+   return '<section class="exam-card" style="margin:0 0 16px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3 style="margin-top:0">'+esc(title)+' · Leaderboard</h3><span class="category-chip">Top '+top.length+'</span></div><p class="sub" style="margin-bottom:12px">'+esc(rankText)+'</p>'+table+'<small style="display:block;color:#64748b;margin-top:10px">Ranks are test-wise by score. Public board shows display name and score only.</small></section>';
   }catch(e){
    console.error("Dashboard leaderboard read failed",testId,e);
-   blocks.push('<section class="exam-card" style="margin:0 0 16px"><h3>'+esc(testId)+' Leaderboard</h3><p class="sub">Leaderboard unavailable: '+esc(e.code||e.message||"Firestore read error")+'</p></section>');
+   return '<section class="exam-card" style="margin:0 0 16px"><h3>'+esc(testId)+' Leaderboard</h3><p class="sub">Leaderboard unavailable: '+esc(e.code||e.message||"Firestore read error")+'</p></section>';
   }
- }
+ }));
  return blocks.join("");
 }
 let dashboardRenderVersion=0;
