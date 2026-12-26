@@ -122,6 +122,16 @@
       border-color: #2563eb;
       font-weight: 700;
     }
+    .palette-section-title { font-size:12px; font-weight:800; color:#1e293b; margin:12px 0 6px; }
+    .palette-sections { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:7px; margin-bottom:10px; }
+    .pal-section-btn { border:1px solid #cbd5e1; border-radius:7px; background:#f8fafc; color:#1e293b; padding:8px; text-align:left; font-size:11px; line-height:1.4; cursor:pointer; }
+    .pal-section-btn strong { display:block; font-size:12px; color:#1a237e; margin-bottom:2px; }
+    .pal-section-btn:hover { background:#eff6ff; border-color:#2563eb; }
+    .di-table-wrap { margin:10px 0 14px; overflow-x:auto; border:1px solid #cbd5e1; border-radius:9px; padding:10px; background:#f8fafc; }
+    .di-table-title { font-size:13px; font-weight:800; margin-bottom:8px; color:#1e293b; }
+    .di-table { width:100%; border-collapse:collapse; font-size:13px; text-align:center; background:#fff; }
+    .di-table th,.di-table td { border:1px solid #cbd5e1; padding:8px 6px; }
+    .di-table th { background:#e2e8f0; font-weight:800; }
     .palette {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -256,6 +266,8 @@
             <span style="color:#f59e0b;font-weight:700;">■</span> Review &nbsp;
             <span style="color:#94a3b8;font-weight:700;">■</span> Unanswered
           </div>
+          <div class="palette-section-title">Subject-wise Question Navigation / विषयवार प्रश्न नेविगेशन</div>
+          <div id="palette-sections" class="palette-sections"></div>
           <div id="palette" class="palette"></div>
           <button id="btn-submit" class="btn btn-red" style="width:100%;margin-top:14px;" type="button">Submit Final Test</button>
         </div>
@@ -553,14 +565,32 @@
           <div class="q-text">Select the correct option: / सही विकल्प चुनिए:</div>
         `;
       } else {
-        bodyEl.innerHTML = `<div class="q-text">${esc(q.en_q)}</div><div class="q-hi">${esc(q.hi_q)}</div>`;
+        bodyEl.innerHTML = q.subject === "General Hindi"
+          ? `<div class="q-hi">${esc(q.hi_q)}</div>`
+          : `<div class="q-text">${esc(q.en_q)}</div><div class="q-hi">${esc(q.hi_q)}</div>`;
+      }
+
+      if (q.subject === "Data Interpretation") {
+        const diTable = `
+          <div class="di-table-wrap">
+            <div class="di-table-title">Data Table / आँकड़ा तालिका (Output in lakh tonnes / उत्पादन लाख टन में)</div>
+            <table class="di-table">
+              <thead><tr><th>Year / वर्ष</th><th>Wheat / गेहूँ</th><th>Rice / चावल</th><th>Pulses / दालें</th></tr></thead>
+              <tbody>
+                <tr><td>2020–21</td><td>40</td><td>35</td><td>12</td></tr>
+                <tr><td>2021–22</td><td>45</td><td>38</td><td>14</td></tr>
+                <tr><td>2022–23</td><td>50</td><td>43</td><td>16</td></tr>
+              </tbody>
+            </table>
+          </div>`;
+        bodyEl.innerHTML = diTable + bodyEl.innerHTML;
       }
 
       const sel = state.answers[q.id];
       document.getElementById("q-options").innerHTML = q.options.map((o, idx) => `
         <label class="opt ${sel === idx ? "selected" : ""}">
           <input type="radio" name="opt" value="${idx}" ${sel === idx ? "checked" : ""} style="margin-right:8px;" />
-          <strong>(${String.fromCharCode(65 + idx)})</strong> ${esc(o.en)} <span style="color:#475569;">/ ${esc(o.hi)}</span>
+          <strong>(${String.fromCharCode(65 + idx)})</strong> ${q.subject === "General Hindi" ? esc(o.hi) : esc(o.en) + ` <span style="color:#475569;">/ ${esc(o.hi)}</span>`}
         </label>
       `).join("");
 
@@ -570,6 +600,20 @@
           saveProgress();
           renderQuestion();
         };
+      });
+
+      const paletteGroups = [
+        { label: "Part 1 · General Studies", range: "Q1–50 · Mixed subjects", start: 0 },
+        { label: "General Hindi", range: "Q51–60", start: 50 },
+        { label: "Data Interpretation", range: "Q61–65", start: 60 },
+        { label: "Computer & IT", range: "Q66–80", start: 65 },
+        { label: "Uttar Pradesh Special", range: "Q81–100", start: 80 }
+      ];
+      document.getElementById("palette-sections").innerHTML = paletteGroups.map(g =>
+        `<button type="button" class="pal-section-btn" data-start="${g.start}"><strong>${g.label}</strong>${g.range}</button>`
+      ).join("");
+      document.querySelectorAll(".pal-section-btn").forEach(b => {
+        b.onclick = () => { state.currentIndex = Number(b.dataset.start); renderQuestion(); };
       });
 
       document.getElementById("palette").innerHTML = QUESTIONS.map((item, idx) => {
