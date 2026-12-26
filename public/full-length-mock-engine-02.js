@@ -243,7 +243,7 @@ const qs=[
 ["Choose the correct passive form: 'They believe that the records were deliberately altered.'","The records are believed to have been deliberately altered.","The records are believed that they deliberately altered.","The records were believed to deliberately alter.","The records have believed to be altered deliberately."],
 ["Choose the correct preposition: 'The findings are not amenable ___ a simple explanation.'","to","for","with","by"],
 ["Choose the meaning of the idiom 'to split hairs'.","To argue over insignificant distinctions","To divide responsibilities equally","To reveal a secret","To avoid a difficult task"],
-["Choose the correctly spelt word.","Idiosyncrasy","Idiosyncracy","Idiosyncrasy","Idiosyncracie"],
+["Choose the correctly spelt word.","Idiosyncrasy","Idiosyncracy","Idiosyncrasie","Idiosyncracie"],
 ["Select the one-word substitute for 'a person who deliberately sets fire to property'.","Arsonist","Agnostic","Anarchist","Arbitrator"],
 ["Choose the correct completion: 'No sooner ___ than objections began to arrive.'","had the department issued the circular","the department had issued the circular","did the department issue the circular","has the department issued the circular"],
 ["Choose the sentence with correct subject–verb agreement.","A series of procedural objections has delayed the hearing.","A series of procedural objections have delayed the hearing.","A series of procedural objections are delaying the hearing.","A series of procedural objections were delays the hearing."],
