@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UPSSSC Combined Intermediate Level Examination 2026 — Mock Test 01 | JobAlerT</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    header {
+      background: #1a237e;
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .brand { font-weight: 800; font-size: 16px; letter-spacing: 0.3px; }
+    .timer-pill {
+      background: #ef4444;
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .container {
+      max-width: 960px;
+      margin: 18px auto;
+      padding: 0 12px 48px;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-block;
+      background: #e0e7ff;
+      color: #1e3a8a;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      margin-right: 6px;
+      margin-bottom: 6px;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-block;
+      text-decoration: none;
+    }
+    .btn-primary { background: #1a237e; color: #fff; }
+    .btn-blue { background: #2563eb; color: #fff; }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-red { background: #dc2626; color: #fff; }
+    .btn-light { background: #f8fafc; color: #0f172a; border: 1px solid #cbd5e1; }
+    .q-layout {
+      display: grid;
+      grid-template-columns: 1fr 240px;
+      gap: 16px;
+    }
+    @media (max-width: 780px) {
+      .q-layout { grid-template-columns: 1fr; }
+    }
+    .q-text { font-size: 15px; font-weight: 700; line-height: 1.5; margin-bottom: 6px; }
+    .q-hi { font-size: 14px; color: #334155; line-height: 1.55; margin-bottom: 12px; }
+    .stmt-box {
+      background: #f8fafc;
+      border-left: 4px solid #2563eb;
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .match-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .match-table th, .match-table td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .match-table th { background: #e0e7ff; color: #1e3a8a; }
+    .opt {
+      display: block;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: 0.15s;
+      font-size: 14px;
+    }
+    .opt:hover { background: #f8fafc; }
+    .opt.selected {
+      background: #eff6ff;
+      border-color: #2563eb;
+      font-weight: 700;
+    }
+    .palette {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .pal-btn {
+      padding: 7px 0;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .pal-btn.active { border: 2px solid #1a237e; }
+    .pal-btn.answered { background: #16a34a; color: #fff; border-color: #16a34a; }
+    .pal-btn.review { background: #f59e0b; color: #fff; border-color: #f59e0b; }
+    .grid-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .stat-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-val { font-size: 22px; font-weight: 800; color: #1a237e; }
+    .stat-lbl { font-size: 11px; color: #64748b; margin-top: 2px; }
+    table.lb {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+    table.lb th, table.lb td {
+      border: 1px solid #e2e8f0;
+      padding: 8px 10px;
+      text-align: left;
+    }
+    table.lb th { background: #1a237e; color: #fff; }
+    .hidden { display: none !important; }
+    .watermark-print { display: none; }
+    @media print {
+      @page { size: A4; margin: 12mm; }
+      html, body { background: #fff !important; color: #111827 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      header, .no-print, #screen-start, #screen-test { display: none !important; }
+      #screen-result { display: block !important; }
+      .container { max-width: none; margin: 0; padding: 0; }
+      .card { box-shadow: none !important; border: 1px solid #94a3b8; margin: 0 0 10px; padding: 12px; break-inside: auto; }
+      #answer-review-card { display: block !important; }
+      #review-list > div { break-inside: avoid; page-break-inside: avoid; }
+      table.lb { width: 100%; font-size: 10px; }
+      table.lb th, table.lb td { padding: 5px; }
+      .watermark-print {
+        display: block; position: fixed; top: 42%; left: 50%;
+        transform: translate(-50%, -50%) rotate(-45deg);
+        font-size: 44px; font-weight: 800; color: #64748b;
+        opacity: 0.25; pointer-events: none; white-space: nowrap; z-index: 9999;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="watermark-print">JobAlerT (@JobAlerT678)</div>
+
+  <header>
+    <div class="brand">JobAlerT — UPSSSC Combined Intermediate Level · Mock 01</div>
+    <div id="header-timer" class="timer-pill hidden">10:00</div>
+  </header>
+
+  <div class="container">
+    <!-- START / RESUME SCREEN -->
+    <div id="screen-start" class="card">
+      <span class="badge">UPSSSC · COMBINED INTERMEDIATE LEVEL · MOCK 01</span>
+      <span class="badge">100 Questions | 1120 Minutes</span>
+      <span class="badge">Marking: +1 / -0.25</span>
+      <h2 style="margin:6px 0 8px;">UPSSSC Combined Intermediate Level Examination 2026 — Mock Test 01</h2>
+      <p style="font-size:13px;color:#475569;line-height:1.6;">
+        <strong>Series:</strong> UPSSSC · UP Special · Practice Series ${day}
+      </p>
+
+      <div style="margin:14px 0;">
+        <label style="font-size:13px;font-weight:700;display:block;margin-bottom:4px;">Candidate Name (अभ्यर्थी का नाम)</label>
+        <input id="candidate-name" type="text" placeholder="Enter your full name..." style="width:100%;max-width:360px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;" />
+      </div>
+
+      <div id="resume-banner" class="hidden" style="background:#fef3c7;border:1px solid #f59e0b;padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:13px;">
+        <strong>Incomplete test found!</strong> Aapne test beech mein chhoda tha.
+        <div style="margin-top:8px;">
+          <button id="btn-resume" class="btn btn-blue" type="button">Resume Saved Test</button>
+          <button id="btn-discard" class="btn btn-light" type="button">Start Fresh</button>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <button id="btn-start" class="btn btn-primary" type="button">Start Mock Test</button>
+        <a href="./index.html#/dashboard" class="btn btn-light">Back to Dashboard</a>
+      </div>
+      <p id="auth-status" style="font-size:12px;color:#64748b;margin-top:10px;">TEST ENGINE v2 — UI ready; Firebase connects in background.</p>
+    </div>
+
+    <!-- TEST SCREEN -->
+    <div id="screen-test" class="hidden">
+      <div class="q-layout">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+            <div>
+              <span id="q-num-badge" class="badge">Q 1 / 20</span>
+              <span id="q-subj-badge" class="badge">GS</span>
+              <span id="q-type-badge" class="badge">Type</span>
+            </div>
+            <button id="btn-mark-review" class="btn btn-light" style="padding:5px 10px;font-size:12px;" type="button">Mark for Review</button>
+          </div>
+          <div id="q-body"></div>
+          <div id="q-options" style="margin-top:12px;"></div>
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:16px;">
+            <button id="btn-prev" class="btn btn-light" type="button">Previous</button>
+            <button id="btn-clear" class="btn btn-light" type="button">Clear Response</button>
+            <button id="btn-next" class="btn btn-blue" type="button">Save &amp; Next</button>
+          </div>
+        </div>
+
+        <div class="card no-print">
+          <div style="font-size:13px;font-weight:700;">Question Palette</div>
+          <div style="font-size:11px;color:#64748b;margin-top:4px;">
+            <span style="color:#16a34a;font-weight:700;">■</span> Answered &nbsp;
+            <span style="color:#f59e0b;font-weight:700;">■</span> Review &nbsp;
+            <span style="color:#94a3b8;font-weight:700;">■</span> Unanswered
+          </div>
+          <div id="palette" class="palette"></div>
+          <button id="btn-submit" class="btn btn-red" style="width:100%;margin-top:14px;" type="button">Submit Final Test</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULT & LEADERBOARD SCREEN -->
+    <div id="screen-result" class="hidden">
+      <div class="card">
+        <span class="badge">JobAlerT (@JobAlerT678) — Official Result Card</span>
+        <h2 style="margin:4px 0;">Daily Quiz — Day 2</h2>
+        <p style="font-size:13px;color:#475569;margin:0;">Candidate: <strong id="res-name"></strong></p>
+
+        <div class="grid-stats">
+          <div class="stat-card"><div id="res-score" class="stat-val">0 / 20</div><div class="stat-lbl">Final Score (+1 / -0.25)</div></div>
+          <div class="stat-card"><div id="res-rank" class="stat-val">#-</div><div class="stat-lbl">Live Rank</div></div>
+          <div class="stat-card"><div id="res-pct" class="stat-val" style="font-size:20px;">—</div><div class="stat-lbl">Live Percentile</div></div>
+          <div class="stat-card"><div id="res-cw" class="stat-val" style="font-size:16px;">0C / 0W / 0S</div><div class="stat-lbl">Correct / Wrong / Skipped</div></div>
+          <div class="stat-card"><div id="res-time" class="stat-val" style="font-size:20px;">00:00</div><div class="stat-lbl">Time Taken</div></div>
+        </div>
+
+        <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+          <button onclick="window.print()" class="btn btn-primary" type="button">Download / Print PDF Result</button>
+          <button id="btn-retake" class="btn btn-light" type="button">Retake Test</button>
+          <a href="./index.html#/dashboard" class="btn btn-blue">Back to Dashboard</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:16px;">Top 10 Live Student Leaderboard</h3>
+        <div id="lb-status" style="font-size:12px;color:#64748b;">Loading live ranking...</div>
+        <table class="lb">
+          <thead>
+            <tr><th>Rank</th><th>Student Name</th><th>Score</th><th>Percentile</th><th>Date</th></tr>
+          </thead>
+          <tbody id="lb-body"></tbody>
+        </table>
+      </div>
+
+      <div class="card" id="answer-review-card">
+        <h3 style="margin:0 0 10px;font-size:16px;">Detailed Answer Key &amp; Explanations / विस्तृत उत्तरमाला एवं व्याख्या</h3>
+        <div id="review-list"><p>Answer key will appear here after submission.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Visible diagnostics run even if the module script fails to load or parse.
+    (function () {
+      function status(message) {
+        var el = document.getElementById("auth-status");
+        if (el) el.textContent = message;
+      }
+      window.addEventListener("error", function (event) {
+        status("Test JavaScript error: " + (event.message || "unknown error") + (event.lineno ? " (line " + event.lineno + ")" : ""));
+      });
+      window.addEventListener("unhandledrejection", function (event) {
+        var reason = event.reason && (event.reason.message || String(event.reason));
+        status("Test loading error: " + (reason || "unknown promise error"));
+      });
+      document.addEventListener("DOMContentLoaded", function () {
+        var button = document.getElementById("btn-start");
+        if (!button) return;
+        button.addEventListener("click", function () {
+          setTimeout(function () {
+            var screen = document.getElementById("screen-test");
+            if (screen && screen.classList.contains("hidden") && !window.__mockStartHandled) {
+              status("Start handler did not initialize. Please send this message to support: JS module did not bind.");
+            }
+          }, 1200);
+        }, true);
+      });
+    })();
+  </script>
+  <script data-mock-engine>
+    // Firebase SDK is loaded in the background AFTER the test UI handlers are ready.
+    let initializeApp, initializeAuth, browserLocalPersistence, getAuth, onAuthStateChanged;
+    let getFirestore, getDoc, collection, doc, setDoc, query, orderBy, limit, serverTimestamp, onSnapshot;
+    let firebaseModuleAvailable = false;
+
+    const TEST_ID = "jobalert_upsssc_combined_intermediate_mock_01";
+    const STORAGE_KEY = "ja_resume_" + TEST_ID;
+    const QUESTIONS = [{"id":"upssccm1q001","type":"match","subject":"UP Special","en_intro":"Match List-I with List-II (ODOP Districts):","hi_intro":"सूची-I को सूची-II से सुमेलित कीजिए (एक जिला एक उत्पाद (ODOP)):","list1_title":{"en":"List-I","hi":"सूची-I"},"list2_title":{"en":"List-II","hi":"सूची-II"},"pairs":[{"l1":"A. Bhadohi / भदोही","l2":"1. Brassware / पीतल के बर्तन"},{"l1":"B. Moradabad / मुरादाबाद","l2":"2. Carpets / कालीन"},{"l1":"C. Firozabad / फिरोजाबाद","l2":"3. Glassware / कांच के उत्पाद"},{"l1":"D. Aligarh / अलीगढ़","l2":"4. Locks & Hardware / ताले और हार्डवेयर"}],"options":[{"en":"A-1, B-2, C-3, D-4","hi":"A-1, B-2, C-3, D-4"},{"en":"A-2, B-3, C-1, D-4","hi":"A-2, B-3, C-1, D-4"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"A-4, B-1, C-3, D-2","hi":"A-4, B-1, C-3, D-2"},{"en":"A-2, B-1, C-3, D-4","hi":"A-2, B-1, C-3, D-4"}],"answer":4,"exp_en":"Bhadohi=Carpets; Moradabad=Brassware; Firozabad=Glassware; Aligarh=Locks.","exp_hi":"भदोही=कालीन; मुरादाबाद=पीतल; फिरोजाबाद=कांच; अलीगढ़=ताले।"},{"id":"upssccm1q002","type":"statement","subject":"Geography","en_intro":"Consider the following statements regarding Laterite Soils in India:","hi_intro":"भारत में लैटेराइट मिट्टी के संदर्भ में निम्नलिखित कथनों पर विचार कीजिए:","statements":[{"en":"1. They develop in areas with high temperature and high rainfall.","hi":"1. ये उच्च तापमान और उच्च वर्षा वाले क्षेत्रों में विकसित होती हैं।"},{"en":"2. Intense leaching removes lime and silica, leaving iron oxide and aluminium compounds.","hi":"2. तीव्र निक्षालन से चूना और सिलिका बह जाते हैं और लौह ऑक्साइड तथा एल्यूमीनियम रह जाते हैं।"},{"en":"3. They are extremely rich in humus and nitrogen.","hi":"3. ये ह्यूमस और नाइट्रोजन से अत्यधिक समृद्ध होती हैं।"},{"en":"4. They are suitable for cashew nut, tea and coffee cultivation with proper manuring.","hi":"4. उचित खाद के साथ ये काजू, चाय और कॉफी की खेती के लिए उपयुक्त हैं।"}],"en_q":"Which of the statements given above are correct?","hi_q":"उपर्युक्त में से कौन-से कथन सही हैं?","options":[{"en":"2, 3 and 4 only","hi":"केवल 2, 3 और 4"},{"en":"1 and 4 only","hi":"केवल 1 और 4"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"1, 2, 3 and 4","hi":"1, 2, 3 और 4"},{"en":"1, 2 and 3 only","hi":"केवल 1, 2 और 3"}],"answer":4,"exp_en":"Laterite soils are poor in humus and nitrogen due to rapid bacterial degradation and leaching.","exp_hi":"लैटेराइट मिट्टी में ह्यूमस और नाइट्रोजन की कमी होती है।"},{"id":"upssccm1q003","type":"statement","subject":"Current Affairs / Policy","en_intro":"Consider the following statements regarding Digital Personal Data Protection (DPDP) Act, 2023:","hi_intro":"डिजिटल व्यक्तिगत डेटा संरक्षण अधिनियम, 2023 के संदर्भ में निम्नलिखित कथनों पर विचार कीजिए:","statements":[{"en":"1. It applies to processing of digital personal data within India.","hi":"1. यह भारत के भीतर डिजिटल व्यक्तिगत डेटा के प्रसंस्करण पर लागू होता है।"},{"en":"2. It establishes the Data Protection Board of India.","hi":"2. यह भारतीय डेटा संरक्षण बोर्ड की स्थापना करता है।"},{"en":"3. It recognizes the rights of 'Data Principals' including correction and erasure.","hi":"3. यह सुधार और मिटाने सहित 'डेटा प्रिंसिपल' के अधिकारों को मान्यता देता है।"},{"en":"4. It covers offline non-digitized physical records stored in filing cabinets.","hi":"4. यह फाइलिंग कैबिनेट में रखे गए ऑफ़लाइन गैर-डिजिटल भौतिक रिकॉर्ड को भी कवर करता है।"}],"en_q":"Which of the statements given above are correct?","hi_q":"उपर्युक्त में से कौन-से कथन सही हैं?","options":[{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"2, 3 and 4 only","hi":"केवल 2, 3 और 4"},{"en":"1, 2, 3 and 4","hi":"1, 2, 3 और 4"},{"en":"1 and 4 only","hi":"केवल 1 और 4"},{"en":"1, 2 and 3 only","hi":"केवल 1, 2 और 3"}],"answer":4,"exp_en":"It applies only to digital personal data (or digitized offline data).","exp_hi":"यह केवल डिजिटल व्यक्तिगत डेटा पर लागू होता है।"},{"id":"upssccm1q004","type":"statement","subject":"Science","en_intro":"Consider the following statements regarding Hydrogen Fuel Cells:","hi_intro":"हाइड्रोजन ईंधन सेल के संदर्भ में निम्नलिखित कथनों पर विचार कीजिए:","statements":[{"en":"1. They convert chemical energy directly into electrical energy.","hi":"1. ये रासायनिक ऊर्जा को सीधे विद्युत ऊर्जा में परिवर्तित करते हैं।"},{"en":"2. Water vapour is the primary byproduct of pure hydrogen fuel cells.","hi":"2. शुद्ध हाइड्रोजन ईंधन सेल का प्राथमिक उपोत्पाद जलवाष्प है।"},{"en":"3. They produce direct current (DC) electricity.","hi":"3. ये दिष्ट धारा (DC) बिजली उत्पन्न करते हैं।"},{"en":"4. They emit large amounts of SOx and NOx during operation.","hi":"4. वे संचालन के दौरान बड़ी मात्रा में SOx और NOx उत्सर्जित करते हैं।"}],"en_q":"Which of the statements given above are correct?","hi_q":"उपर्युक्त में से कौन-से कथन सही हैं?","options":[{"en":"1 and 4 only","hi":"केवल 1 और 4"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"1, 2, 3 and 4","hi":"1, 2, 3 और 4"},{"en":"2, 3 and 4 only","hi":"केवल 2, 3 और 4"},{"en":"1, 2 and 3 only","hi":"केवल 1, 2 और 3"}],"answer":4,"exp_en":"Pure hydrogen fuel cells do not emit SOx or NOx.","exp_hi":"शुद्ध हाइड्रोजन ईंधन सेल SOx या NOx उत्सर्जित नहीं करते।"},{"id":"upssccm1q005","type":"statement","subject":"Polity","en_intro":"Consider the following statements regarding Writs under Article 32 and Article 226:","hi_intro":"अनुच्छेद 32 और अनुच्छेद 226 के तहत रिट के संदर्भ में निम्नलिखित कथनों पर विचार कीजिए:","statements":[{"en":"1. Habeas Corpus can be issued against both public authorities and private individuals.","hi":"1. बंदी प्रत्यक्षीकरण सार्वजनिक प्राधिकारियों और निजी व्यक्तियों दोनों के खिलाफ जारी किया जा सकता है।"},{"en":"2. Mandamus can be issued against the President of India or State Governors.","hi":"2. परमादेश भारत के राष्ट्रपति या राज्य के राज्यपालों के खिलाफ जारी किया जा सकता है।"},{"en":"3. Prohibition is issued by a higher court to a lower court to prevent it from exceeding its jurisdiction.","hi":"3. प्रतिषेध एक उच्च न्यायालय द्वारा निचली अदालत को अपने अधिकार क्षेत्र से बाहर जाने से रोकने के लिए जारी किया जाता है।"},{"en":"4. High Court's writ jurisdiction under Article 226 is wider than the Supreme Court's under Article 32.","hi":"4. अनुच्छेद 226 के तहत उच्च न्यायालय का रिट अधिकार क्षेत्र अनुच्छेद 32 के तहत सर्वोच्च न्यायालय से व्यापक है।"}],"en_q":"Which of the statements given above are correct?","hi_q":"उपर्युक्त में से कौन-से कथन सही हैं?","options":[{"en":"2, 3 and 4 only","hi":"केवल 2, 3 और 4"},{"en":"1 and 4 only","hi":"केवल 1 और 4"},{"en":"1, 2, 3 and 4","hi":"1, 2, 3 और 4"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"1, 2 and 3 only","hi":"केवल 1, 2 और 3"}],"answer":4,"exp_en":"Mandamus cannot be issued against the President or Governors.","exp_hi":"राष्ट्रपति या राज्यपाल के विरुद्ध परमादेश जारी नहीं किया जा सकता।"},{"id":"upssccm1q006","type":"statement","subject":"Economy","en_intro":"Consider the following statements regarding India's Balance of Payments (BoP):","hi_intro":"भारत के भुगतान संतुलन (BoP) के संदर्भ में निम्नलिखित कथनों पर विचार कीजिए:","statements":[{"en":"1. Current Account records trade in goods, services, and unilateral transfers.","hi":"1. चालू खाते में वस्तुओं, सेवाओं के व्यापार और एकपक्षीय हस्तांतरण दर्ज होते हैं।"},{"en":"2. Foreign Direct Investment (FDI) is recorded under the Current Account.","hi":"2. प्रत्यक्ष विदेशी निवेश (FDI) को चालू खाते के अंतर्गत दर्ज किया जाता है।"},{"en":"3. Capital Account includes external commercial borrowings (ECBs) and portfolio investments.","hi":"3. पूंजी खाते में बाह्य वाणिज्यिक उधार (ECB) और पोर्टफोलियो निवेश शामिल होते हैं।"},{"en":"4. Official reserve transactions balance the overall BoP.","hi":"4. आधिकारिक आरक्षित लेन-देन समग्र भुगतान संतुलन को संतुलित करते हैं।"}],"en_q":"Which of the statements given above are correct?","hi_q":"उपर्युक्त में से कौन-से कथन सही हैं?","options":[{"en":"2, 3 and 4 only","hi":"केवल 2, 3 और 4"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"1, 2, 3 and 4","hi":"1, 2, 3 और 4"},{"en":"1 and 2 only","hi":"केवल 1 और 2"},{"en":"1, 3 and 4 only","hi":"केवल 1, 3 और 4"}],"answer":4,"exp_en":"FDI is recorded under the Capital Account, not Current Account.","exp_hi":"FDI पूंजी खाते में दर्ज होता है।"},{"id":"upssccm1q007","type":"statement","subject":"History","en_intro":"Consider the following statements regarding the Indus Valley Civilization:","hi_intro":"सिंधु घाटी सभ्यता के संदर्भ में निम्नलिखित कथनों पर विचार कीजिए:","statements":[{"en":"1. Lothal had a brick dockyard connected to the Bhogava river.","hi":"1. लोथल में भोगवा नदी से जुड़ा एक ईंट का गोदीवाड़ा था।"},{"en":"2. Kalibangan shows evidence of a ploughed agricultural field.","hi":"2. कालीबंगा से जुते हुए खेत के साक्ष्य मिले हैं।"},{"en":"3. Dholavira is famous for its advanced water management system and three-tier town planning.","hi":"3. धोलावीरा अपनी उन्नत जल प्रबंधन प्रणाली और त्रिस्तरीय नगर नियोजन के लिए प्रसिद्ध है।"},{"en":"4. Iron tools were extensively used in Harappan agriculture.","hi":"4. हड़प्पा कृषि में लोहे के औजारों का व्यापक उपयोग किया जाता था।"}],"en_q":"Which of the statements given above are correct?","hi_q":"उपर्युक्त में से कौन-से कथन सही हैं?","options":[{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"1 and 4 only","hi":"केवल 1 और 4"},{"en":"2, 3 and 4 only","hi":"केवल 2, 3 और 4"},{"en":"1, 2, 3 and 4","hi":"1, 2, 3 और 4"},{"en":"1, 2 and 3 only","hi":"केवल 1, 2 और 3"}],"answer":4,"exp_en":"Harappans were unaware of iron; it was a Bronze Age civilization.","exp_hi":"हड़प्पावासी लोहे से अपरिचित थे।"},{"id":"upssccm1q008","type":"assertion","subject":"Science","en_a":"Assertion (A): Sound travels faster in solids than in gases.","hi_a":"कथन (A): ध्वनि गैसों की तुलना में ठोस पदार्थों में तेजी से यात्रा करती है।","en_r":"Reason (R): Solids have higher elasticity and closer molecular packing than gases.","hi_r":"कारण (R): ठोस पदार्थों में गैसों की तुलना में अधिक प्रत्यास्थता और सघन आणविक व्यवस्था होती है।","options":[{"en":"Both (A) and (R) are true but (R) is NOT the correct explanation of (A)","hi":"(A) और (R) दोनों सही हैं किंतु (R), (A) की सही व्याख्या नहीं करता है"},{"en":"(A) is false, but (R) is true","hi":"(A) गलत है, किंतु (R) सही है"},{"en":"(A) is true, but (R) is false","hi":"(A) सही है, किंतु (R) गलत है"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"Both (A) and (R) are true and (R) is the correct explanation of (A)","hi":"(A) और (R) दोनों सही हैं और (R), (A) की सही व्याख्या करता है"}],"answer":4,"exp_en":"Both true and R explains A.","exp_hi":"दोनों सत्य हैं और R, A की सही व्याख्या करता है।"},{"id":"upssccm1q009","type":"match","subject":"Polity","en_intro":"Match List-I with List-II (Constitutional Amendments):","hi_intro":"सूची-I को सूची-II से सुमेलित कीजिए (संविधान संशोधन):","list1_title":{"en":"List-I","hi":"सूची-I"},"list2_title":{"en":"List-II","hi":"सूची-II"},"pairs":[{"l1":"A. 42nd Amendment / 42वाँ संशोधन","l2":"1. Anti-Defection Law / दलबदल कानून"},{"l1":"B. 52nd Amendment / 52वाँ संशोधन","l2":"2. Fundamental Duties / मौलिक कर्तव्य"},{"l1":"C. 61st Amendment / 61वाँ संशोधन","l2":"3. Voting age 21 to 18 / मतदान आयु 21 से 18"},{"l1":"D. 86th Amendment / 86वाँ संशोधन","l2":"4. Right to Education / शिक्षा का अधिकार"}],"options":[{"en":"A-1, B-2, C-3, D-4","hi":"A-1, B-2, C-3, D-4"},{"en":"A-4, B-1, C-3, D-2","hi":"A-4, B-1, C-3, D-2"},{"en":"A-2, B-3, C-1, D-4","hi":"A-2, B-3, C-1, D-4"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"A-2, B-1, C-3, D-4","hi":"A-2, B-1, C-3, D-4"}],"answer":4,"exp_en":"42nd=FD; 52nd=Anti-Defection; 61st=Voting age; 86th=Education.","exp_hi":"42वाँ=मौलिक कर्तव्य; 52वाँ=दलबदल; 61वाँ=मतदान आयु; 86वाँ=शिक्षा।"},{"id":"upssccm1q010","type":"statement","subject":"Economy","en_intro":"With reference to the Monetary Policy Committee (MPC) of India, consider the following statements:","hi_intro":"भारत की मौद्रिक नीति समिति (MPC) के संदर्भ में निम्नलिखित कथनों पर विचार कीजिए:","statements":[{"en":"1. It was constituted under Section 45ZB of the Reserve Bank of India Act, 1934 as amended by the Finance Act, 2016.","hi":"1. इसका गठन वित्त अधिनियम, 2016 द्वारा संशोधित भारतीय रिज़र्व बैंक अधिनियम, 1934 की धारा 45ZB के तहत किया गया था।"},{"en":"2. It is a six-member body headed by the Union Finance Minister.","hi":"2. यह छह सदस्यीय निकाय है जिसकी अध्यक्षता केंद्रीय वित्त मंत्री करते हैं।"},{"en":"3. Each member of the MPC has one vote, and in the event of an equality of votes, the RBI Governor has a second or casting vote.","hi":"3. MPC के प्रत्येक सदस्य का एक मत होता है, और मतों की बराबरी की स्थिति में RBI गवर्नर के पास निर्णायक मत होता है।"},{"en":"4. External members appointed by the Central Government hold office for a period of four years and are eligible for re-appointment.","hi":"4. केंद्र सरकार द्वारा नियुक्त बाह्य सदस्य चार वर्ष की अवधि के लिए पद धारण करते हैं और पुनर्नियुक्ति के पात्र होते हैं।"}],"en_q":"Which of the statements given above are correct?","hi_q":"उपर्युक्त में से कौन-से कथन सही हैं?","options":[{"en":"2 and 4 only","hi":"केवल 2 और 4"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"1, 3 and 4 only","hi":"केवल 1, 3 और 4"},{"en":"1, 2 and 3 only","hi":"केवल 1, 2 और 3"},{"en":"1 and 3 only","hi":"केवल 1 और 3"}],"answer":4,"exp_en":"Statement 2 is wrong (headed by RBI Governor). Statement 4 is wrong (external members are NOT eligible for re-appointment).","exp_hi":"कथन 2 गलत है (अध्यक्षता RBI गवर्नर करते हैं)। कथन 4 गलत है (बाह्य सदस्य पुनर्नियुक्ति के पात्र नहीं होते)।"},{"id":"upssccm1q011","type":"statement","subject":"UP Special","en_intro":"Consider the following statements regarding Uttar Pradesh Geography & Rivers:","hi_intro":"उत्तर प्रदेश का भूगोल एवं नदियाँ के संदर्भ में निम्नलिखित कथनों पर विचार कीजिए:","statements":[{"en":"1. UP shares its international border with Nepal.","hi":"1. उत्तर प्रदेश अपनी अंतर्राष्ट्रीय सीमा नेपाल के साथ साझा करता है।"},{"en":"2. Sonbhadra district borders four states: MP, Chhattisgarh, Jharkhand and Bihar.","hi":"2. सोनभद्र जिला चार राज्यों—म.प्र., छत्तीसगढ़, झारखंड और बिहार—की सीमा को छूता है।"},{"en":"3. The Ken and Betwa rivers are tributaries of the Ganga directly.","hi":"3. केन और बेतवा नदियाँ सीधे गंगा की सहायक नदियाँ हैं।"},{"en":"4. Rihand Dam (Govind Ballabh Pant Sagar) is located in Sonbhadra district.","hi":"4. रिहंद बांध (गोविंद बल्लभ पंत सागर) सोनभद्र जिले में स्थित है।"}],"en_q":"Which of the statements given above are correct?","hi_q":"उपर्युक्त में से कौन-से कथन सही हैं?","options":[{"en":"2, 3 and 4 only","hi":"केवल 2, 3 और 4"},{"en":"1, 2, 3 and 4","hi":"1, 2, 3 और 4"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"1 and 4 only","hi":"केवल 1 और 4"},{"en":"1, 2 and 3 only","hi":"केवल 1, 2 और 3"}],"answer":4,"exp_en":"Ken and Betwa are tributaries of the Yamuna, not directly the Ganga.","exp_hi":"केन और बेतवा यमुना की सहायक नदियाँ हैं।"},{"id":"upssccm1q012","type":"statement","subject":"Polity","en_intro":"Consider the following statements about the Money Bill (Article 110):","hi_intro":"धन विधेयक (अनुच्छेद 110) के संबंध में निम्नलिखित कथनों पर विचार कीजिए:","statements":[{"en":"1. A Money Bill can be introduced only in the Lok Sabha on the recommendation of the President.","hi":"1. धन विधेयक केवल राष्ट्रपति की सिफारिश पर लोकसभा में पेश किया जा सकता है।"},{"en":"2. The Rajya Sabha can amend or reject a Money Bill.","hi":"2. राज्यसभा धन विधेयक में संशोधन कर सकती है या उसे अस्वीकार कर सकती है।"},{"en":"3. The Speaker's decision on whether a bill is a Money Bill is final.","hi":"3. कोई विधेयक धन विधेयक है या नहीं, इस पर अध्यक्ष का निर्णय अंतिम होता है।"},{"en":"4. The President cannot return a Money Bill for reconsideration.","hi":"4. राष्ट्रपति धन विधेयक को पुनर्विचार के लिए वापस नहीं भेज सकते।"}],"en_q":"Which of the statements given above are correct?","hi_q":"उपर्युक्त में से कौन-से कथन सही हैं?","options":[{"en":"1 and 2 only","hi":"केवल 1 और 2"},{"en":"2, 3 and 4 only","hi":"केवल 2, 3 और 4"},{"en":"1, 2, 3 and 4","hi":"1, 2, 3 और 4"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"1, 3 and 4 only","hi":"केवल 1, 3 और 4"}],"answer":4,"exp_en":"Rajya Sabha can only suggest recommendations and must return it within 14 days.","exp_hi":"राज्यसभा धन विधेयक को अस्वीकार या संशोधित नहीं कर सकती।"},{"id":"upssccm1q013","type":"match","subject":"History","en_intro":"Match List-I (Ancient Indian Texts) with List-II (Authors/Compilers) and select the correct answer using the code given below:","hi_intro":"सूची-I (प्राचीन भारतीय ग्रंथ) को सूची-II (लेखक/संकलनकर्ता) से सुमेलित कीजिए और नीचे दिए गए कूट का प्रयोग कर सही उत्तर चुनिए:","list1_title":{"en":"List-I (Text)","hi":"सूची-I (ग्रंथ)"},"list2_title":{"en":"List-II (Author)","hi":"सूची-II (लेखक)"},"pairs":[{"l1":"A. Mrichchhakatika / मृच्छकटिकम्","l2":"1. Visakhadatta / विशाखदत्त"},{"l1":"B. Mudrarakshasa / मुद्राराक्षस","l2":"2. Shudraka / शूद्रक"},{"l1":"C. Brihat Samhita / बृहत्संहिता","l2":"3. Varahamihira / वराहमिहिर"},{"l1":"D. Ashtadhyayi / अष्टाध्यायी","l2":"4. Panini / पाणिनि"}],"options":[{"en":"A-3, B-4, C-1, D-2","hi":"A-3, B-4, C-1, D-2"},{"en":"A-1, B-2, C-3, D-4","hi":"A-1, B-2, C-3, D-4"},{"en":"A-2, B-1, C-4, D-3","hi":"A-2, B-1, C-4, D-3"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"A-2, B-1, C-3, D-4","hi":"A-2, B-1, C-3, D-4"}],"answer":4,"exp_en":"Mrichchhakatika – Shudraka; Mudrarakshasa – Visakhadatta; Brihat Samhita – Varahamihira; Ashtadhyayi – Panini.","exp_hi":"मृच्छकटिकम् – शूद्रक; मुद्राराक्षस – विशाखदत्त; बृहत्संहिता – वराहमिहिर; अष्टाध्यायी – पाणिनि।"},{"id":"upssccm1q014","type":"assertion","subject":"Science","en_a":"Assertion (A): Diamonds are hard while graphite is soft and slippery.","hi_a":"कथन (A): हीरा कठोर होता है जबकि ग्रेफाइट मुलायम और फिसलन भरा होता है।","en_r":"Reason (R): Both are allotropes of carbon with identical crystal lattice structures.","hi_r":"कारण (R): दोनों समान क्रिस्टल जालक संरचना वाले कार्बन के अपरूप हैं।","options":[{"en":"(A) is false, but (R) is true","hi":"(A) गलत है, किंतु (R) सही है"},{"en":"Both (A) and (R) are true and (R) is the correct explanation of (A)","hi":"(A) और (R) दोनों सही हैं और (R), (A) की सही व्याख्या करता है"},{"en":"Both (A) and (R) are true but (R) is NOT the correct explanation of (A)","hi":"(A) और (R) दोनों सही हैं किंतु (R), (A) की सही व्याख्या नहीं करता है"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"(A) is true, but (R) is false","hi":"(A) सही है, किंतु (R) गलत है"}],"answer":4,"exp_en":"A is true, R is false (diamond is 3D tetrahedral; graphite is layered hexagonal).","exp_hi":"A सत्य है, R असत्य है।"},{"id":"upssccm1q015","type":"statement","subject":"Environment","en_intro":"Consider the following statements regarding Ramsar Wetlands in India:","hi_intro":"भारत में रामसर आर्द्रभूमि के संदर्भ में निम्नलिखित कथनों पर विचार कीजिए:","statements":[{"en":"1. The Ramsar Convention was signed in 1971 in Iran.","hi":"1. रामसर कन्वेंशन पर 1971 में ईरान में हस्ताक्षर किए गए थे।"},{"en":"2. The Montreux Record is a register of wetland sites where ecological character changes have occurred or are likely to occur.","hi":"2. मॉन्ट्रेक्स रिकॉर्ड उन आर्द्रभूमि स्थलों का रजिस्टर है जहाँ पारिस्थितिक चरित्र में परिवर्तन हुआ है या होने की संभावना है।"},{"en":"3. Keoladeo National Park and Loktak Lake are on the Montreux Record.","hi":"3. केवलादेव राष्ट्रीय उद्यान और लोकटक झील मॉन्ट्रेक्स रिकॉर्ड में शामिल हैं।"},{"en":"4. Chilika Lake is currently placed on the Montreux Record.","hi":"4. चिल्का झील वर्तमान में मॉन्ट्रेक्स रिकॉर्ड में रखी गई है।"}],"en_q":"Which of the statements given above are correct?","hi_q":"उपर्युक्त में से कौन-से कथन सही हैं?","options":[{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"2 and 4 only","hi":"केवल 2 और 4"},{"en":"1 and 4 only","hi":"केवल 1 और 4"},{"en":"1, 2, 3 and 4","hi":"1, 2, 3 और 4"},{"en":"1, 2 and 3 only","hi":"केवल 1, 2 और 3"}],"answer":4,"exp_en":"Chilika Lake was removed from the Montreux Record in 2002 after successful restoration.","exp_hi":"चिल्का झील को 2002 में मॉन्ट्रेक्स रिकॉर्ड से हटा दिया गया था।"},{"id":"upssccm1q016","type":"assertion","subject":"Geography","en_a":"Assertion (A): The eastern coast of India receives comparatively less rainfall from the South-West Monsoon than the western coast.","hi_a":"कथन (A): भारत के पूर्वी तट को पश्चिमी तट की तुलना में दक्षिण-पश्चिम मानसून से अपेक्षाकृत कम वर्षा प्राप्त होती है।","en_r":"Reason (R): The eastern coast lies parallel to the Bay of Bengal branch of the South-West Monsoon and falls in the rain-shadow region of the Western Ghats for the Arabian Sea branch.","hi_r":"कारण (R): पूर्वी तट दक्षिण-पश्चिम मानसून की बंगाल की खाड़ी शाखा के समानांतर स्थित है तथा अरब सागर शाखा के लिए पश्चिमी घाट के वृष्टि-छाया क्षेत्र में पड़ता है।","options":[{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"(A) is false, but (R) is true","hi":"(A) गलत है, किंतु (R) सही है"},{"en":"(A) is true, but (R) is false","hi":"(A) सही है, किंतु (R) गलत है"},{"en":"Both (A) and (R) are true but (R) is NOT the correct explanation of (A)","hi":"(A) और (R) दोनों सही हैं किंतु (R), (A) की सही व्याख्या नहीं करता है"},{"en":"Both (A) and (R) are true and (R) is the correct explanation of (A)","hi":"(A) और (R) दोनों सही हैं और (R), (A) की सही व्याख्या करता है"}],"answer":4,"exp_en":"Both A and R are true and R correctly explains A (specifically for the Tamil Nadu / Coromandel coast during SW monsoon).","exp_hi":"A और R दोनों सत्य हैं तथा R, A की सही व्याख्या करता है।"},{"id":"upssccm1q017","type":"assertion","subject":"History","en_a":"Assertion (A): The Permanent Settlement (1793) strengthened peasant ownership rights in Bengal.","hi_a":"कथन (A): स्थायी बंदोबस्त (1793) ने बंगाल में किसानों के स्वामित्व अधिकारों को मजबूत किया।","en_r":"Reason (R): It recognized Zamindars as the hereditary proprietors of the land.","hi_r":"कारण (R): इसने जमींदारों को भूमि का वंशानुगत स्वामी मान्यता दी।","options":[{"en":"Both (A) and (R) are true but (R) is NOT the correct explanation of (A)","hi":"(A) और (R) दोनों सही हैं किंतु (R), (A) की सही व्याख्या नहीं करता है"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"(A) is true, but (R) is false","hi":"(A) सही है, किंतु (R) गलत है"},{"en":"Both (A) and (R) are true and (R) is the correct explanation of (A)","hi":"(A) और (R) दोनों सही हैं और (R), (A) की सही व्याख्या करता है"},{"en":"(A) is false, but (R) is true","hi":"(A) गलत है, किंतु (R) सही है"}],"answer":4,"exp_en":"A is false (it weakened peasant rights), R is true.","exp_hi":"A असत्य है, R सत्य है।"},{"id":"upssccm1q018","type":"statement","subject":"Geography","en_intro":"Consider the following statements regarding Ocean Currents:","hi_intro":"महासागरीय धाराओं के संदर्भ में निम्नलिखित कथनों पर विचार कीजिए:","statements":[{"en":"1. The Humboldt (Peru) Current is a cold current in the South Pacific Ocean.","hi":"1. हम्बोल्ट (पेरू) धारा दक्षिण प्रशांत महासागर की एक ठंडी धारा है।"},{"en":"2. The Agulhas Current is a warm current in the Indian Ocean.","hi":"2. अगुलहास धारा हिंद महासागर की एक गर्म धारा है।"},{"en":"3. The Benguela Current flows along the east coast of South Africa.","hi":"3. बेंगुएला धारा दक्षिण अफ्रीका के पूर्वी तट के साथ बहती है।"},{"en":"4. The Labrador Current is a cold current that meets the Gulf Stream near Newfoundland.","hi":"4. लैब्राडोर धारा एक ठंडी धारा है जो न्यूफाउंडलैंड के पास गल्फ स्ट्रीम से मिलती है।"}],"en_q":"Which of the statements given above are correct?","hi_q":"उपर्युक्त में से कौन-से कथन सही हैं?","options":[{"en":"2 and 3 only","hi":"केवल 2 और 3"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"1, 2, 3 and 4","hi":"1, 2, 3 और 4"},{"en":"1 and 3 only","hi":"केवल 1 और 3"},{"en":"1, 2 and 4 only","hi":"केवल 1, 2 और 4"}],"answer":4,"exp_en":"Benguela Current flows along the west coast of Southern Africa.","exp_hi":"बेंगुएला धारा दक्षिणी अफ्रीका के पश्चिमी तट के साथ बहती है।"},{"id":"upssccm1q019","type":"statement","subject":"History","en_intro":"With reference to the Bhakti Movement, consider the following statements:","hi_intro":"भक्ति आंदोलन के संदर्भ में निम्नलिखित कथनों पर विचार कीजिए:","statements":[{"en":"1. Shankaracharya propounded the philosophy of Advaita Vedanta.","hi":"1. शंकराचार्य ने अद्वैत वेदांत दर्शन का प्रतिपादन किया।"},{"en":"2. Ramanuja propounded Vishishtadvaita.","hi":"2. रामानुज ने विशिष्टाद्वैत का प्रतिपादन किया।"},{"en":"3. Madhvacharya propounded Dvaitadvaita.","hi":"3. माधवाचार्य ने द्वैताद्वैत का प्रतिपादन किया।"},{"en":"4. Vallabhacharya propounded Shuddhadvaita.","hi":"4. वल्लभाचार्य ने शुद्धाद्वैत का प्रतिपादन किया।"}],"en_q":"Which of the statements given above are correct?","hi_q":"उपर्युक्त में से कौन-से कथन सही हैं?","options":[{"en":"1, 2, 3 and 4","hi":"1, 2, 3 और 4"},{"en":"1, 2 and 4 only","hi":"केवल 1, 2 और 4"},{"en":"2, 3 and 4 only","hi":"केवल 2, 3 और 4"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"1 and 3 only","hi":"केवल 1 और 3"}],"answer":1,"exp_en":"Madhvacharya propounded Dvaita; Nimbarka propounded Dvaitadvaita.","exp_hi":"माधवाचार्य ने द्वैतवाद दिया; द्वैताद्वैत निम्बार्काचार्य ने दिया।"},{"id":"upssccm1q020","type":"statement","subject":"Science","en_intro":"Consider the following statements about CRISPR-Cas9 gene editing technology:","hi_intro":"CRISPR-Cas9 जीन एडिटिंग तकनीक के बारे में निम्नलिखित कथनों पर विचार कीजिए:","statements":[{"en":"1. It is adapted from a naturally occurring genome editing system found in bacteria as a defence against viruses.","hi":"1. यह बैक्टीरिया में वायरस से रक्षा के लिए स्वाभाविक रूप से पाए जाने वाले जीनोम एडिटिंग सिस्टम से अनुकूलित है।"},{"en":"2. Cas9 acts as 'molecular scissors' that can cut strands of DNA at specific locations.","hi":"2. Cas9 'आणविक कैंची' के रूप में कार्य करता है जो विशिष्ट स्थानों पर DNA के तंतुओं को काट सकता है।"},{"en":"3. Guide RNA (gRNA) is used to direct the Cas9 enzyme to the target DNA sequence.","hi":"3. गाइड RNA (gRNA) का उपयोग Cas9 एंजाइम को लक्षित DNA अनुक्रम की ओर निर्देशित करने के लिए किया जाता है।"},{"en":"4. It can only be used in prokaryotic cells and not in eukaryotic human cells.","hi":"4. इसका उपयोग केवल प्रोकैरियोटिक कोशिकाओं में किया जा सकता है, यूकैरियोटिक मानव कोशिकाओं में नहीं।"}],"en_q":"Which of the statements given above are correct?","hi_q":"उपर्युक्त में से कौन-से कथन सही हैं?","options":[{"en":"1, 2, 3 and 4","hi":"1, 2, 3 और 4"},{"en":"1, 2 and 3 only","hi":"केवल 1, 2 और 3"},{"en":"1 and 2 only","hi":"केवल 1 और 2"},{"en":"2, 3 and 4 only","hi":"केवल 2, 3 और 4"},{"en":"None of these","hi":"इनमें से कोई नहीं"}],"answer":1,"exp_en":"Statement 4 is incorrect; CRISPR-Cas9 works effectively in eukaryotic cells including human cells.","exp_hi":"कथन 4 गलत है; CRISPR-Cas9 मानव सहित यूकैरियोटिक कोशिकाओं में भी प्रभावी रूप से काम करता है।"},{"id":"upssccm1q021","type":"statement","subject":"Geography","en_intro":"Consider the following statements about the Himalayan Rivers vs Peninsular Rivers:","hi_intro":"हिमालयी नदियों बनाम प्रायद्वीपीय नदियों के बारे में निम्नलिखित कथनों पर विचार कीजिए:","statements":[{"en":"1. Himalayan rivers are generally perennial and antecedent in nature.","hi":"1. हिमालयी नदियाँ सामान्यतः बारहमासी और पूर्ववर्ती (antecedent) प्रकृति की होती हैं।"},{"en":"2. Peninsular rivers have broader, shallower valleys and are mostly in their mature/old stage.","hi":"2. प्रायद्वीपीय नदियों की घाटियाँ चौड़ी व उथली होती हैं और वे अधिकतर प्रौढ़ अवस्था में हैं।"},{"en":"3. West-flowing peninsular rivers like Narmada and Tapi form large deltas.","hi":"3. पश्चिम की ओर बहने वाली प्रायद्वीपीय नदियाँ जैसे नर्मदा और तापी बड़े डेल्टा बनाती हैं।"},{"en":"4. The Brahmaputra exhibits braided channels in Assam.","hi":"4. ब्रह्मपुत्र नदी असम में गुंफित (braided) धाराएँ बनाती है।"}],"en_q":"Which of the statements given above are correct?","hi_q":"उपर्युक्त में से कौन-से कथन सही हैं?","options":[{"en":"1, 2 and 4 only","hi":"केवल 1, 2 और 4"},{"en":"1, 2, 3 and 4","hi":"1, 2, 3 और 4"},{"en":"1 and 3 only","hi":"केवल 1 और 3"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"2, 3 and 4 only","hi":"केवल 2, 3 और 4"}],"answer":0,"exp_en":"Narmada and Tapi form estuaries, not deltas.","exp_hi":"नर्मदा और तापी डेल्टा नहीं, ज्वारनदमुख (एस्चुअरी) बनाती हैं।"},{"id":"upssccm1q022","type":"assertion","subject":"Polity","en_a":"Assertion (A): Parliamentary system in India ensures collective responsibility of the executive to the legislature.","hi_a":"कथन (A): भारत में संसदीय प्रणाली कार्यपालिका की विधायिका के प्रति सामूहिक जिम्मेदारी सुनिश्चित करती है।","en_r":"Reason (R): Article 75(3) states the Council of Ministers is collectively responsible to the Rajya Sabha.","hi_r":"कारण (R): अनुच्छेद 75(3) कहता है कि मंत्रिपरिषद सामूहिक रूप से राज्यसभा के प्रति उत्तरदायी है।","options":[{"en":"(A) is false, but (R) is true","hi":"(A) गलत है, किंतु (R) सही है"},{"en":"Both (A) and (R) are true but (R) is NOT the correct explanation of (A)","hi":"(A) और (R) दोनों सही हैं किंतु (R), (A) की सही व्याख्या नहीं करता है"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"(A) is true, but (R) is false","hi":"(A) सही है, किंतु (R) गलत है"},{"en":"Both (A) and (R) are true and (R) is the correct explanation of (A)","hi":"(A) और (R) दोनों सही हैं और (R), (A) की सही व्याख्या करता है"}],"answer":3,"exp_en":"A is true, R is false (collectively responsible to Lok Sabha, not Rajya Sabha).","exp_hi":"A सत्य है, R असत्य है (लोकसभा के प्रति उत्तरदायी)।"},{"id":"upssccm1q023","type":"statement","subject":"Polity","en_intro":"Consider the following statements regarding the Pardoning Power of the President and Governor:","hi_intro":"राष्ट्रपति और राज्यपाल की क्षमादान शक्तियों के संदर्भ में निम्नलिखित कथनों पर विचार कीजिए:","statements":[{"en":"1. Under Article 72, the President can pardon sentences inflicted by a Court Martial.","hi":"1. अनुच्छेद 72 के तहत राष्ट्रपति कोर्ट मार्शल द्वारा दी गई सजा को क्षमा कर सकते हैं।"},{"en":"2. Under Article 161, the Governor can pardon a death sentence.","hi":"2. अनुच्छेद 161 के तहत राज्यपाल मृत्युदंड को क्षमा कर सकते हैं।"},{"en":"3. The Governor can suspend, remit or commute a death sentence.","hi":"3. राज्यपाल मृत्युदंड को निलंबित, परिहार या लघुकरण कर सकते हैं।"},{"en":"4. The President's pardoning power is subject to judicial review on limited grounds like arbitrariness or mala fide.","hi":"4. राष्ट्रपति की क्षमादान शक्ति मनमानेपन या दुर्भावना जैसे सीमित आधारों पर न्यायिक समीक्षा के अधीन है।"}],"en_q":"Which of the statements given above are correct?","hi_q":"उपर्युक्त में से कौन-से कथन सही हैं?","options":[{"en":"1, 3 and 4 only","hi":"केवल 1, 3 और 4"},{"en":"1 and 4 only","hi":"केवल 1 और 4"},{"en":"1, 2 and 3 only","hi":"केवल 1, 2 और 3"},{"en":"2 and 4 only","hi":"केवल 2 और 4"},{"en":"None of these","hi":"इनमें से कोई नहीं"}],"answer":0,"exp_en":"Governor cannot pardon a death sentence (Statement 2 wrong), though he can suspend/remit/commute it.","exp_hi":"राज्यपाल मृत्युदंड को पूर्णतः क्षमा नहीं कर सकते।"},{"id":"upssccm1q024","type":"statement","subject":"Environment","en_intro":"Consider the following statements regarding Bioaccumulation vs Biomagnification:","hi_intro":"जैव-संचयन बनाम जैव-आवर्धन के संदर्भ में निम्नलिखित कथनों पर विचार कीजिए:","statements":[{"en":"1. Bioaccumulation refers to accumulation of a toxicant within a single organism over time.","hi":"1. जैव-संचयन समय के साथ एक ही जीव के भीतर विषैले पदार्थ के जमा होने को संदर्भित करता है।"},{"en":"2. Biomagnification refers to increase in concentration of a substance across successive trophic levels.","hi":"2. जैव-आवर्धन क्रमिक पोषी स्तरों पर किसी पदार्थ की सांद्रता में वृद्धि को दर्शाता है।"},{"en":"3. Persistent Organic Pollutants (POPs) like DDT are prone to biomagnification.","hi":"3. DDT जैसे स्थायी कार्बनिक प्रदूषक (POPs) जैव-आवर्धन के लिए प्रवण होते हैं।"},{"en":"4. Water-soluble and easily biodegradable pollutants show the highest biomagnification.","hi":"4. जल में घुलनशील और आसानी से जैव-अपघटित होने वाले प्रदूषक सर्वाधिक जैव-आवर्धन दिखाते हैं।"}],"en_q":"Which of the statements given above are correct?","hi_q":"उपर्युक्त में से कौन-से कथन सही हैं?","options":[{"en":"1, 2 and 3 only","hi":"केवल 1, 2 और 3"},{"en":"2, 3 and 4 only","hi":"केवल 2, 3 और 4"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"1 and 4 only","hi":"केवल 1 और 4"},{"en":"1, 2, 3 and 4","hi":"1, 2, 3 और 4"}],"answer":0,"exp_en":"Only fat-soluble, persistent, non-biodegradable pollutants biomagnify.","exp_hi":"केवल वसा में घुलनशील और स्थायी प्रदूषक ही जैव-आवर्धन दिखाते हैं।"},{"id":"upssccm1q025","type":"match","subject":"Economy","en_intro":"Match List-I with List-II (Committees & Reforms):","hi_intro":"सूची-I को सूची-II से सुमेलित कीजिए (समितियाँ एवं सुधार):","list1_title":{"en":"List-I","hi":"सूची-I"},"list2_title":{"en":"List-II","hi":"सूची-II"},"pairs":[{"l1":"A. Narasimham Committee / नरसिंहम समिति","l2":"1. Indirect Taxes / अप्रत्यक्ष कर"},{"l1":"B. Chelliah Committee / चेलैया समिति","l2":"2. Banking Reforms / बैंकिंग सुधार"},{"l1":"C. Tendulkar Committee / तेंदुलकर समिति","l2":"3. Poverty Estimation / गरीबी आकलन"},{"l1":"D. Sarkaria Commission / सरकारिया आयोग","l2":"4. Centre-State Relations / केंद्र-राज्य संबंध"}],"options":[{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"A-2, B-1, C-3, D-4","hi":"A-2, B-1, C-3, D-4"},{"en":"A-4, B-1, C-3, D-2","hi":"A-4, B-1, C-3, D-2"},{"en":"A-1, B-2, C-3, D-4","hi":"A-1, B-2, C-3, D-4"},{"en":"A-2, B-3, C-1, D-4","hi":"A-2, B-3, C-1, D-4"}],"answer":1,"exp_en":"Narasimham=Banking; Chelliah=Tax; Tendulkar=Poverty; Sarkaria=Centre-State.","exp_hi":"नरसिंहम=बैंकिंग; चेलैया=कर; तेंदुलकर=गरीबी; सरकारिया=केंद्र-राज्य।"},{"id":"upssccm1q026","type":"statement","subject":"Economy","en_intro":"Consider the following statements regarding FRBM Act, 2003:","hi_intro":"राजकोषीय उत्तरदायित्व और बजट प्रबंधन (FRBM) अधिनियम, 2003 के संदर्भ में निम्नलिखित कथनों पर विचार कीजिए:","statements":[{"en":"1. It aims to ensure inter-generational equity in fiscal management.","hi":"1. इसका उद्देश्य राजकोषीय प्रबंधन में अंतर-पीढ़ीगत समानता सुनिश्चित करना है।"},{"en":"2. It provides an 'escape clause' for fiscal deficit deviation under exceptional circumstances.","hi":"2. यह असाधारण परिस्थितियों में राजकोषीय घाटे के विचलन के लिए 'एस्केप क्लॉज' प्रदान करता है।"},{"en":"3. It prohibits RBI from subscribing to primary issues of Central Government securities except under specified situations.","hi":"3. यह निर्दिष्ट स्थितियों को छोड़कर केंद्र सरकार की प्रतिभूतियों के प्राथमिक निर्गम में RBI की भागीदारी को प्रतिबंधित करता है।"},{"en":"4. It mandates a zero fiscal deficit for all Indian states permanently.","hi":"4. यह सभी भारतीय राज्यों के लिए स्थायी रूप से शून्य राजकोषीय घाटा अनिवार्य करता है।"}],"en_q":"Which of the statements given above are correct?","hi_q":"उपर्युक्त में से कौन-से कथन सही हैं?","options":[{"en":"1, 2 and 3 only","hi":"केवल 1, 2 और 3"},{"en":"2, 3 and 4 only","hi":"केवल 2, 3 और 4"},{"en":"1 and 4 only","hi":"केवल 1 और 4"},{"en":"1, 2, 3 and 4","hi":"1, 2, 3 और 4"},{"en":"None of these","hi":"इनमें से कोई नहीं"}],"answer":0,"exp_en":"Zero fiscal deficit is not mandated permanently.","exp_hi":"शून्य राजकोषीय घाटा स्थायी रूप से अनिवार्य नहीं है।"},{"id":"upssccm1q027","type":"match","subject":"History","en_intro":"Match List-I with List-II (Battles of Medieval India):","hi_intro":"सूची-I को सूची-II से सुमेलित कीजिए (मध्यकालीन भारत के युद्ध):","list1_title":{"en":"List-I","hi":"सूची-I"},"list2_title":{"en":"List-II","hi":"सूची-II"},"pairs":[{"l1":"A. Battle of Khanwa / खानवा का युद्ध","l2":"1. 1526"},{"l1":"B. First Battle of Panipat / पानीपत का प्रथम युद्ध","l2":"2. 1527"},{"l1":"C. Battle of Chausa / चौसा का युद्ध","l2":"3. 1539"},{"l1":"D. Battle of Talikota / तालीकोटा का युद्ध","l2":"4. 1565"}],"options":[{"en":"A-3, B-4, C-1, D-2","hi":"A-3, B-4, C-1, D-2"},{"en":"A-1, B-2, C-3, D-4","hi":"A-1, B-2, C-3, D-4"},{"en":"A-2, B-1, C-3, D-4","hi":"A-2, B-1, C-3, D-4"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"A-2, B-1, C-4, D-3","hi":"A-2, B-1, C-4, D-3"}],"answer":2,"exp_en":"Panipat I=1526; Khanwa=1527; Chausa=1539; Talikota=1565.","exp_hi":"पानीपत I=1526; खानवा=1527; चौसा=1539; तालीकोटा=1565।"},{"id":"upssccm1q028","type":"assertion","subject":"Environment","en_a":"Assertion (A): Eutrophication in lakes leads to a decline in dissolved oxygen.","hi_a":"कथन (A): झीलों में सुपोषण (यूट्रोफिकेशन) से घुलित ऑक्सीजन में कमी आती है।","en_r":"Reason (R): Algal blooms die and their decomposition by bacteria consumes large amounts of oxygen.","hi_r":"कारण (R): शैवाल प्रस्फुटन मर जाते हैं और बैक्टीरिया द्वारा उनके अपघटन में बड़ी मात्रा में ऑक्सीजन खर्च होती है।","options":[{"en":"Both (A) and (R) are true and (R) is the correct explanation of (A)","hi":"(A) और (R) दोनों सही हैं और (R), (A) की सही व्याख्या करता है"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"(A) is true, but (R) is false","hi":"(A) सही है, किंतु (R) गलत है"},{"en":"Both (A) and (R) are true but (R) is NOT the correct explanation of (A)","hi":"(A) और (R) दोनों सही हैं किंतु (R), (A) की सही व्याख्या नहीं करता है"},{"en":"(A) is false, but (R) is true","hi":"(A) गलत है, किंतु (R) सही है"}],"answer":0,"exp_en":"Both true and R explains A.","exp_hi":"दोनों सत्य हैं और R, A की सही व्याख्या करता है।"},{"id":"upssccm1q029","type":"statement","subject":"Modern History","en_intro":"Consider the following statements regarding the Government of India Act, 1935:","hi_intro":"भारत शासन अधिनियम, 1935 के संदर्भ में निम्नलिखित कथनों पर विचार कीजिए:","statements":[{"en":"1. It abolished dyarchy in the provinces and introduced provincial autonomy.","hi":"1. इसने प्रांतों में द्वैध शासन को समाप्त कर प्रांतीय स्वायत्तता की शुरुआत की।"},{"en":"2. It provided for the establishment of an All-India Federation which came into effect in 1937.","hi":"2. इसने एक अखिल भारतीय संघ की स्थापना का प्रावधान किया जो 1937 में प्रभावी हुआ।"},{"en":"3. Residuary powers were vested in the Governor-General.","hi":"3. अवशिष्ट शक्तियाँ गवर्नर-जनरल में निहित की गई थीं।"},{"en":"4. It extended separate electorates to depressed classes (Scheduled Castes), women and labour.","hi":"4. इसने दलित वर्गों (अनुसूचित जातियों), महिलाओं और श्रमिकों के लिए पृथक निर्वाचन मंडल का विस्तार किया।"}],"en_q":"Which of the statements given above are correct?","hi_q":"उपर्युक्त में से कौन-से कथन सही हैं?","options":[{"en":"1, 3 and 4 only","hi":"केवल 1, 3 और 4"},{"en":"2, 3 and 4 only","hi":"केवल 2, 3 और 4"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"1 and 2 only","hi":"केवल 1 और 2"},{"en":"1, 2, 3 and 4","hi":"1, 2, 3 और 4"}],"answer":0,"exp_en":"Statement 2 is incorrect because the All-India Federation never came into existence as princely states did not join it.","exp_hi":"कथन 2 गलत है क्योंकि देशी रियासतों के शामिल न होने के कारण अखिल भारतीय संघ कभी अस्तित्व में नहीं आया।"},{"id":"upssccm1q030","type":"assertion","subject":"Geography","en_a":"Assertion (A): Coriolis force is zero at the Equator.","hi_a":"कथन (A): भूमध्य रेखा पर कोरिओलिस बल शून्य होता है।","en_r":"Reason (R): Trade winds cross the Equator without any deflection anywhere on Earth.","hi_r":"कारण (R): व्यापारिक पवनें पृथ्वी पर कहीं भी बिना किसी विक्षेपण के भूमध्य रेखा को पार करती हैं।","options":[{"en":"(A) is true, but (R) is false","hi":"(A) सही है, किंतु (R) गलत है"},{"en":"Both (A) and (R) are true but (R) is NOT the correct explanation of (A)","hi":"(A) और (R) दोनों सही हैं किंतु (R), (A) की सही व्याख्या नहीं करता है"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"Both (A) and (R) are true and (R) is the correct explanation of (A)","hi":"(A) और (R) दोनों सही हैं और (R), (A) की सही व्याख्या करता है"},{"en":"(A) is false, but (R) is true","hi":"(A) गलत है, किंतु (R) सही है"}],"answer":0,"exp_en":"A is true, R is false (Coriolis deflects winds in both hemispheres away from the Equator).","exp_hi":"A सत्य है, R असत्य है।"},{"id":"upssccm1q031","type":"assertion","subject":"Economy","en_a":"Assertion (A): Stagflation is a macroeconomic condition characterized by high inflation combined with stagnant economic growth and high unemployment.","hi_a":"कथन (A): स्टैगफ्लेशन एक समष्टि आर्थिक स्थिति है जिसमें उच्च मुद्रास्फीति के साथ धीमी आर्थिक वृद्धि और उच्च बेरोजगारी होती है।","en_r":"Reason (R): Standard Phillips Curve suggests an inverse relationship between inflation and unemployment in the short run.","hi_r":"कारण (R): मानक फिलिप्स वक्र अल्पकाल में मुद्रास्फीति और बेरोजगारी के बीच व्युत्क्रम संबंध दर्शाता है।","options":[{"en":"Both (A) and (R) are true but (R) is NOT the correct explanation of (A)","hi":"(A) और (R) दोनों सही हैं किंतु (R), (A) की सही व्याख्या नहीं करता है"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"(A) is false, but (R) is true","hi":"(A) गलत है, किंतु (R) सही है"},{"en":"Both (A) and (R) are true and (R) is the correct explanation of (A)","hi":"(A) और (R) दोनों सही हैं और (R), (A) की सही व्याख्या करता है"},{"en":"(A) is true, but (R) is false","hi":"(A) सही है, किंतु (R) गलत है"}],"answer":0,"exp_en":"Both A and R are factually true statements, but the Phillips curve inverse relation does not explain why stagflation occurs (stagflation is usually driven by supply shocks).","exp_hi":"दोनों कथन सत्य हैं, परंतु फिलिप्स वक्र स्टैगफ्लेशन के कारण की व्याख्या नहीं करता।"},{"id":"upssccm1q032","type":"assertion","subject":"Environment","en_a":"Assertion (A): The ozone layer in the stratosphere protects life on Earth from harmful UV-B radiation.","hi_a":"कथन (A): समताप मंडल में ओजोन परत पृथ्वी पर जीवन को हानिकारक UV-B विकिरण से बचाती है।","en_r":"Reason (R): Ground-level (tropospheric) ozone acts as a beneficial shield for human lungs.","hi_r":"कारण (R): धरातलीय (क्षोभमंडलीय) ओजोन मानव फेफड़ों के लिए एक लाभकारी कवच का काम करती है।","options":[{"en":"(A) is true, but (R) is false","hi":"(A) सही है, किंतु (R) गलत है"},{"en":"Both (A) and (R) are true and (R) is the correct explanation of (A)","hi":"(A) और (R) दोनों सही हैं और (R), (A) की सही व्याख्या करता है"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"(A) is false, but (R) is true","hi":"(A) गलत है, किंतु (R) सही है"},{"en":"Both (A) and (R) are true but (R) is NOT the correct explanation of (A)","hi":"(A) और (R) दोनों सही हैं किंतु (R), (A) की सही व्याख्या नहीं करता है"}],"answer":0,"exp_en":"A is true, R is false (tropospheric ozone is a harmful secondary pollutant).","exp_hi":"A सत्य है, R असत्य है।"},{"id":"upssccm1q033","type":"match","subject":"UP Special / Geography","en_intro":"Match List-I (Wildlife Sanctuary / Bird Sanctuary in UP) with List-II (District):","hi_intro":"सूची-I (उ.प्र. के वन्यजीव/पक्षी अभयारण्य) को सूची-II (जिला) से सुमेलित कीजिए:","list1_title":{"en":"List-I (Sanctuary)","hi":"सूची-I (अभयारण्य)"},"list2_title":{"en":"List-II (District)","hi":"सूची-II (जिला)"},"pairs":[{"l1":"A. Sur Sarovar (Keetham) / सूर सरोवर","l2":"1. Mainpuri / मैनपुरी"},{"l1":"B. Saman Bird Sanctuary / समान पक्षी विहार","l2":"2. Agra / आगरा"},{"l1":"C. Bakhira Sanctuary / बखीरा अभयारण्य","l2":"3. Sant Kabir Nagar / संतकबीर नगर"},{"l1":"D. Parvati Arga / पार्वती अर्गा","l2":"4. Gonda / गोंडा"}],"options":[{"en":"A-2, B-1, C-3, D-4","hi":"A-2, B-1, C-3, D-4"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"A-4, B-1, C-3, D-2","hi":"A-4, B-1, C-3, D-2"},{"en":"A-2, B-3, C-1, D-4","hi":"A-2, B-3, C-1, D-4"},{"en":"A-1, B-2, C-3, D-4","hi":"A-1, B-2, C-3, D-4"}],"answer":0,"exp_en":"Sur Sarovar – Agra; Saman – Mainpuri; Bakhira – Sant Kabir Nagar; Parvati Arga – Gonda.","exp_hi":"सूर सरोवर – आगरा; समान – मैनपुरी; बखीरा – संतकबीर नगर; पार्वती अर्गा – गोंडा।"},{"id":"upssccm1q034","type":"statement","subject":"Polity","en_intro":"Consider the following statements regarding the Tenth Schedule (Anti-Defection Law) of the Indian Constitution:","hi_intro":"भारतीय संविधान की दसवीं अनुसूची (दलबदल विरोधी कानून) के संदर्भ में निम्नलिखित कथनों पर विचार कीजिए:","statements":[{"en":"1. The 91st Constitutional Amendment Act, 2003 omitted the exemption relating to a split by one-third of the members of a legislature party.","hi":"1. 91वें संविधान संशोधन अधिनियम, 2003 द्वारा विधायक दल के एक-तिहाई सदस्यों द्वारा विभाजन (split) से संबंधित छूट को समाप्त कर दिया गया।"},{"en":"2. A nominated member becomes disqualified if he joins any political party within six months from the date he takes his seat.","hi":"2. कोई मनोनीत सदस्य अयोग्य हो जाता है यदि वह अपनी सीट ग्रहण करने की तारीख से छह महीने के भीतर किसी राजनीतिक दल में शामिल हो जाता है।"},{"en":"3. In Kihoto Hollohan v. Zachillhu (1992), the Supreme Court held that the Speaker acts as a tribunal while deciding disqualification petitions.","hi":"3. किहोतो होलोहन बनाम ज़ाचिल्हु (1992) मामले में सर्वोच्च न्यायालय ने माना कि अयोग्यता याचिकाओं पर निर्णय लेते समय अध्यक्ष एक अधिकरण (ट्रिब्यूनल) के रूप में कार्य करता है।"},{"en":"4. The Constitution prescribes a mandatory 90-day time limit for the Presiding Officer to decide a disqualification petition.","hi":"4. संविधान पीठासीन अधिकारी को अयोग्यता याचिका पर निर्णय लेने के लिए 90 दिनों की अनिवार्य समय-सीमा निर्धारित करता है।"}],"en_q":"Which of the statements given above are correct?","hi_q":"उपर्युक्त में से कौन-से कथन सही हैं?","options":[{"en":"1, 2 and 3 only","hi":"केवल 1, 2 और 3"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"2 and 4 only","hi":"केवल 2 और 4"},{"en":"1 and 3 only","hi":"केवल 1 और 3"},{"en":"1, 3 and 4 only","hi":"केवल 1, 3 और 4"}],"answer":3,"exp_en":"Statements 1 and 3 are correct. Statement 2 is wrong (disqualification occurs if joining AFTER six months). Statement 4 is wrong (no constitutional time limit is fixed; SC suggested 3 months as an outer limit in Keisham Meghachandra case).","exp_hi":"कथन 1 और 3 सही हैं। कथन 2 गलत है (छह महीने के बाद शामिल होने पर अयोग्यता होती है)। कथन 4 गलत है (संविधान में कोई समय-सीमा निर्धारित नहीं है)।"},{"id":"upssccm1q035","type":"statement","subject":"Science","en_intro":"Consider the following statements regarding Photochemical Smog:","hi_intro":"प्रकाश-रासायनिक धूम कोहरे (Photochemical Smog) के बारे में निम्नलिखित कथनों पर विचार कीजिए:","statements":[{"en":"1. It typically occurs in warm, dry and sunny climates.","hi":"1. यह सामान्यतः गर्म, शुष्क और धूप वाली जलवायु में होता है।"},{"en":"2. Its main components include ozone, nitric oxide, acrolein, formaldehyde and PAN.","hi":"2. इसके मुख्य घटकों में ओजोन, नाइट्रिक ऑक्साइड, एक्रोलिन, फॉर्मेल्डिहाइड और PAN शामिल हैं।"},{"en":"3. It is chemically reducing in nature.","hi":"3. यह रासायनिक रूप से अपचायक (reducing) प्रकृति का होता है।"},{"en":"4. It causes irritation to eyes and respiratory tract.","hi":"4. यह आँखों और श्वसन तंत्र में जलन पैदा करता है।"}],"en_q":"Which of the statements given above are correct?","hi_q":"उपर्युक्त में से कौन-से कथन सही हैं?","options":[{"en":"2, 3 and 4 only","hi":"केवल 2, 3 और 4"},{"en":"1, 2 and 4 only","hi":"केवल 1, 2 और 4"},{"en":"1, 2, 3 and 4","hi":"1, 2, 3 और 4"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"1 and 3 only","hi":"केवल 1 और 3"}],"answer":1,"exp_en":"Photochemical smog is oxidizing in nature (classical smog is reducing).","exp_hi":"प्रकाश-रासायनिक धूम कोहरा ऑक्सीकारक प्रकृति का होता है।"},{"id":"upssccm1q036","type":"statement","subject":"Polity","en_intro":"Consider the following statements regarding Cooperative Federalism & GST Council:","hi_intro":"सहकारी संघवाद एवं GST परिषद के संदर्भ में निम्नलिखित कथनों पर विचार कीजिए:","statements":[{"en":"1. The GST Council is a constitutional body under Article 279A.","hi":"1. GST परिषद अनुच्छेद 279A के तहत एक संवैधानिक निकाय है।"},{"en":"2. It is chaired by the Union Finance Minister.","hi":"2. इसकी अध्यक्षता केंद्रीय वित्त मंत्री करते हैं।"},{"en":"3. The vote of the Central Government has a weightage of one-third of total votes cast.","hi":"3. केंद्र सरकार के मत का भार डाले गए कुल मतों का एक-तिहाई होता है।"},{"en":"4. All decisions require a simple majority of members present and voting.","hi":"4. सभी निर्णय उपस्थित और मतदान करने वाले सदस्यों के साधारण बहुमत से लिए जाते हैं।"}],"en_q":"Which of the statements given above are correct?","hi_q":"उपर्युक्त में से कौन-से कथन सही हैं?","options":[{"en":"2, 3 and 4 only","hi":"केवल 2, 3 और 4"},{"en":"1, 2, 3 and 4","hi":"1, 2, 3 और 4"},{"en":"1, 2 and 3 only","hi":"केवल 1, 2 और 3"},{"en":"1 and 4 only","hi":"केवल 1 और 4"},{"en":"None of these","hi":"इनमें से कोई नहीं"}],"answer":2,"exp_en":"Decisions require a three-fourths majority of weighted votes cast.","exp_hi":"निर्णय तीन-चौथाई भारित बहुमत से लिए जाते हैं।"},{"id":"upssccm1q037","type":"match","subject":"Geography","en_intro":"Match List-I with List-II (Mountain Passes):","hi_intro":"सूची-I को सूची-II से सुमेलित कीजिए (पर्वतीय दर्रे):","list1_title":{"en":"List-I","hi":"सूची-I"},"list2_title":{"en":"List-II","hi":"सूची-II"},"pairs":[{"l1":"A. Nathu La / नाथू ला","l2":"1. Himachal Pradesh / हिमाचल प्रदेश"},{"l1":"B. Shipki La / शिपकी ला","l2":"2. Sikkim / सिक्किम"},{"l1":"C. Bomdi La / बोमडिला","l2":"3. Arunachal Pradesh / अरुणाचल प्रदेश"},{"l1":"D. Zoji La / ज़ोजिला","l2":"4. Ladakh / लद्दाख"}],"options":[{"en":"A-2, B-1, C-3, D-4","hi":"A-2, B-1, C-3, D-4"},{"en":"A-2, B-3, C-1, D-4","hi":"A-2, B-3, C-1, D-4"},{"en":"A-1, B-2, C-3, D-4","hi":"A-1, B-2, C-3, D-4"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"A-3, B-1, C-2, D-4","hi":"A-3, B-1, C-2, D-4"}],"answer":0,"exp_en":"Nathu La=Sikkim; Shipki La=HP; Bomdi La=Arunachal; Zoji La=Ladakh.","exp_hi":"नाथू ला=सिक्किम; शिपकी ला=हिमाचल; बोमडिला=अरुणाचल; ज़ोजिला=लद्दाख।"},{"id":"upssccm1q038","type":"assertion","subject":"History","en_a":"Assertion (A): The Quit India Movement (1942) was largely leaderless in its later phase.","hi_a":"कथन (A): भारत छोड़ो आंदोलन (1942) अपने बाद के चरण में काफी हद तक नेतृत्वविहीन था।","en_r":"Reason (R): Most top Congress leaders were arrested under Operation Zero Hour on 9 August 1942.","hi_r":"कारण (R): 9 अगस्त 1942 को ऑपरेशन जीरो आवर के तहत अधिकांश शीर्ष कांग्रेस नेताओं को गिरफ्तार कर लिया गया था।","options":[{"en":"(A) is true, but (R) is false","hi":"(A) सही है, किंतु (R) गलत है"},{"en":"Both (A) and (R) are true but (R) is NOT the correct explanation of (A)","hi":"(A) और (R) दोनों सही हैं किंतु (R), (A) की सही व्याख्या नहीं करता है"},{"en":"Both (A) and (R) are true and (R) is the correct explanation of (A)","hi":"(A) और (R) दोनों सही हैं और (R), (A) की सही व्याख्या करता है"},{"en":"(A) is false, but (R) is true","hi":"(A) गलत है, किंतु (R) सही है"},{"en":"None of these","hi":"इनमें से कोई नहीं"}],"answer":2,"exp_en":"Both true and R explains A.","exp_hi":"दोनों सत्य हैं और R, A की सही व्याख्या करता है।"},{"id":"upssccm1q039","type":"match","subject":"Geography","en_intro":"Match List-I with List-II (Local Winds):","hi_intro":"सूची-I को सूची-II से सुमेलित कीजिए (स्थानीय पवनें):","list1_title":{"en":"List-I","hi":"सूची-I"},"list2_title":{"en":"List-II","hi":"सूची-II"},"pairs":[{"l1":"A. Chinook / चिनूक","l2":"1. Alps / आल्प्स"},{"l1":"B. Foehn / फॉन","l2":"2. Rockies (North America) / रॉकीज"},{"l1":"C. Sirocco / सिरोको","l2":"3. Sahara to Mediterranean / सहारा से भूमध्य सागर"},{"l1":"D. Loo / लू","l2":"4. Northern India / उत्तरी भारत"}],"options":[{"en":"A-2, B-3, C-1, D-4","hi":"A-2, B-3, C-1, D-4"},{"en":"A-3, B-1, C-2, D-4","hi":"A-3, B-1, C-2, D-4"},{"en":"A-2, B-1, C-3, D-4","hi":"A-2, B-1, C-3, D-4"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"A-1, B-2, C-3, D-4","hi":"A-1, B-2, C-3, D-4"}],"answer":2,"exp_en":"Chinook=Rockies; Foehn=Alps; Sirocco=Sahara; Loo=North India.","exp_hi":"चिनूक=रॉकीज; फॉन=आल्प्स; सिरोको=सहारा; लू=उत्तरी भारत।"},{"id":"upssccm1q040","type":"statement","subject":"Ancient History","en_intro":"Consider the following statements regarding Ashokan Edicts:","hi_intro":"अशोक के अभिलेख के संदर्भ में निम्नलिखित कथनों पर विचार कीजिए:","statements":[{"en":"1. James Prinsep deciphered the Brahmi script of Ashokan edicts in 1837.","hi":"1. जेम्स प्रिंसेप ने 1837 में अशोक के अभिलेखों की ब्राह्मी लिपि को पढ़ा था।"},{"en":"2. The Shahbazgarhi and Mansehra edicts are inscribed in Kharoshthi script.","hi":"2. शाहबाजगढ़ी और मानसेहरा के अभिलेख खरोष्ठी लिपि में उत्कीर्ण हैं।"},{"en":"3. Major Rock Edict XIII mentions the Kalinga War and Ashoka's remorse.","hi":"3. प्रमुख शिलालेख XIII में कलिंग युद्ध और अशोक के पश्चाताप का उल्लेख है।"},{"en":"4. All Ashokan edicts were written exclusively in Sanskrit.","hi":"4. अशोक के सभी अभिलेख विशेष रूप से संस्कृत में लिखे गए थे।"}],"en_q":"Which of the statements given above are correct?","hi_q":"उपर्युक्त में से कौन-से कथन सही हैं?","options":[{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"1, 2 and 3 only","hi":"केवल 1, 2 और 3"},{"en":"2, 3 and 4 only","hi":"केवल 2, 3 और 4"},{"en":"1, 2, 3 and 4","hi":"1, 2, 3 और 4"},{"en":"1 and 4 only","hi":"केवल 1 और 4"}],"answer":1,"exp_en":"Ashokan edicts were mostly in Prakrit (with Greek/Aramaic in NW), not Sanskrit.","exp_hi":"अशोक के अभिलेख मुख्यतः प्राकृत भाषा में थे।"},{"id":"upssccm1q041","type":"match","subject":"Environment","en_intro":"Match List-I with List-II (National Parks & States):","hi_intro":"सूची-I को सूची-II से सुमेलित कीजिए (राष्ट्रीय उद्यान एवं राज्य):","list1_title":{"en":"List-I","hi":"सूची-I"},"list2_title":{"en":"List-II","hi":"सूची-II"},"pairs":[{"l1":"A. Keibul Lamjao / केबुल लामजाओ","l2":"1. Assam / असम"},{"l1":"B. Kaziranga / काजीरंगा","l2":"2. Manipur / मणिपुर"},{"l1":"C. Silent Valley / साइलेंट वैली","l2":"3. Kerala / केरल"},{"l1":"D. Dudhwa / दुधवा","l2":"4. Uttar Pradesh / उत्तर प्रदेश"}],"options":[{"en":"A-3, B-4, C-1, D-2","hi":"A-3, B-4, C-1, D-2"},{"en":"A-2, B-1, C-4, D-3","hi":"A-2, B-1, C-4, D-3"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"A-2, B-1, C-3, D-4","hi":"A-2, B-1, C-3, D-4"},{"en":"A-1, B-2, C-3, D-4","hi":"A-1, B-2, C-3, D-4"}],"answer":3,"exp_en":"Keibul Lamjao=Manipur; Kaziranga=Assam; Silent Valley=Kerala; Dudhwa=UP.","exp_hi":"केबुल लामजाओ=मणिपुर; काजीरंगा=असम; साइलेंट वैली=केरल; दुधवा=उ.प्र.।"},{"id":"upssccm1q042","type":"assertion","subject":"Geography","en_a":"Assertion (A): Black cotton soil (Regur) is self-ploughing in nature.","hi_a":"कथन (A): काली कपास मिट्टी (रेगुर) स्वतः जुताई वाली प्रकृति की होती है।","en_r":"Reason (R): It develops deep cracks when dry and swells when wet due to high clay content.","hi_r":"कारण (R): उच्च चिकनी मिट्टी (क्ले) की मात्रा के कारण यह सूखने पर गहरी दरारें बनाती है और गीली होने पर फूलती है।","options":[{"en":"Both (A) and (R) are true and (R) is the correct explanation of (A)","hi":"(A) और (R) दोनों सही हैं और (R), (A) की सही व्याख्या करता है"},{"en":"Both (A) and (R) are true but (R) is NOT the correct explanation of (A)","hi":"(A) और (R) दोनों सही हैं किंतु (R), (A) की सही व्याख्या नहीं करता है"},{"en":"(A) is true, but (R) is false","hi":"(A) सही है, किंतु (R) गलत है"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"(A) is false, but (R) is true","hi":"(A) गलत है, किंतु (R) सही है"}],"answer":0,"exp_en":"Both true and R explains A.","exp_hi":"दोनों सत्य हैं और R, A की सही व्याख्या करता है।"},{"id":"upssccm1q043","type":"assertion","subject":"Polity","en_a":"Assertion (A): Directive Principles of State Policy (DPSP) are non-justiciable in nature.","hi_a":"कथन (A): राज्य के नीति निदेशक तत्व (DPSP) गैर-न्याययोग्य प्रकृति के हैं।","en_r":"Reason (R): Courts can compel the State to implement DPSPs through writs.","hi_r":"कारण (R): न्यायालय रिट के माध्यम से राज्य को DPSP लागू करने के लिए बाध्य कर सकते हैं।","options":[{"en":"(A) is true, but (R) is false","hi":"(A) सही है, किंतु (R) गलत है"},{"en":"Both (A) and (R) are true but (R) is NOT the correct explanation of (A)","hi":"(A) और (R) दोनों सही हैं किंतु (R), (A) की सही व्याख्या नहीं करता है"},{"en":"Both (A) and (R) are true and (R) is the correct explanation of (A)","hi":"(A) और (R) दोनों सही हैं और (R), (A) की सही व्याख्या करता है"},{"en":"(A) is false, but (R) is true","hi":"(A) गलत है, किंतु (R) सही है"},{"en":"None of these","hi":"इनमें से कोई नहीं"}],"answer":0,"exp_en":"A is true, R is false (Article 37 makes DPSPs non-enforceable).","exp_hi":"A सत्य है, R असत्य है।"},{"id":"upssccm1q044","type":"statement","subject":"Polity","en_intro":"Consider the following statements regarding the Election Commission of India (ECI):","hi_intro":"भारत निर्वाचन आयोग (ECI) के संदर्भ में निम्नलिखित कथनों पर विचार कीजिए:","statements":[{"en":"1. Article 324 vests superintendence, direction and control of elections to Parliament, State Legislatures, President and Vice-President.","hi":"1. अनुच्छेद 324 संसद, राज्य विधानमंडलों, राष्ट्रपति और उपराष्ट्रपति के चुनावों का अधीक्षण, निर्देशन और नियंत्रण निहित करता है।"},{"en":"2. It also conducts elections to Panchayats and Municipalities.","hi":"2. यह पंचायतों और नगरपालिकाओं के चुनाव भी कराता है।"},{"en":"3. The Chief Election Commissioner can only be removed in the like manner as a Judge of the Supreme Court.","hi":"3. मुख्य निर्वाचन आयुक्त को केवल सर्वोच्च न्यायालय के न्यायाधीश के समान प्रक्रिया से ही हटाया जा सकता है।"},{"en":"4. The Constitution specifies the qualifications of the members of the ECI.","hi":"4. संविधान निर्वाचन आयोग के सदस्यों की योग्यताओं को निर्दिष्ट करता है।"}],"en_q":"Which of the statements given above are correct?","hi_q":"उपर्युक्त में से कौन-से कथन सही हैं?","options":[{"en":"1, 2 and 3 only","hi":"केवल 1, 2 और 3"},{"en":"1, 3 and 4 only","hi":"केवल 1, 3 और 4"},{"en":"1 and 3 only","hi":"केवल 1 और 3"},{"en":"2 and 4 only","hi":"केवल 2 और 4"},{"en":"None of these","hi":"इनमें से कोई नहीं"}],"answer":2,"exp_en":"Panchayat elections are conducted by State Election Commissions; Constitution doesn't prescribe ECI qualifications.","exp_hi":"पंचायत चुनाव राज्य निर्वाचन आयोग कराते हैं; संविधान में सदस्यों की योग्यता निर्धारित नहीं है।"},{"id":"upssccm1q045","type":"assertion","subject":"Polity","en_a":"Assertion (A): The Finance Commission of India is a quasi-judicial body constituted under Article 280 of the Constitution.","hi_a":"कथन (A): भारत का वित्त आयोग संविधान के अनुच्छेद 280 के तहत गठित एक अर्ध-न्यायिक निकाय है।","en_r":"Reason (R): Its recommendations regarding the distribution of net proceeds of taxes are legally binding on the Union Government.","hi_r":"कारण (R): करों की शुद्ध प्राप्तियों के वितरण के संबंध में इसकी सिफारिशें केंद्र सरकार पर कानूनी रूप से बाध्यकारी होती हैं।","options":[{"en":"(A) is true, but (R) is false","hi":"(A) सही है, किंतु (R) गलत है"},{"en":"Both (A) and (R) are true but (R) is NOT the correct explanation of (A)","hi":"(A) और (R) दोनों सही हैं किंतु (R), (A) की सही व्याख्या नहीं करता है"},{"en":"(A) is false, but (R) is true","hi":"(A) गलत है, किंतु (R) सही है"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"Both (A) and (R) are true and (R) is the correct explanation of (A)","hi":"(A) और (R) दोनों सही हैं और (R), (A) की सही व्याख्या करता है"}],"answer":0,"exp_en":"A is true, R is false because Finance Commission recommendations are advisory in nature, not legally binding.","exp_hi":"A सही है, R गलत है क्योंकि वित्त आयोग की सिफारिशें सलाहकारी होती हैं, बाध्यकारी नहीं।"},{"id":"upssccm1q046","type":"assertion","subject":"Economy","en_a":"Assertion (A): Deficit financing through printing new money is generally inflationary.","hi_a":"कथन (A): नई मुद्रा छापकर घाटे की वित्त व्यवस्था सामान्यतः मुद्रास्फीतिकारी होती है।","en_r":"Reason (R): It increases aggregate money supply faster than real output.","hi_r":"कारण (R): यह वास्तविक उत्पादन की तुलना में कुल मुद्रा आपूर्ति को तेजी से बढ़ाती है।","options":[{"en":"Both (A) and (R) are true and (R) is the correct explanation of (A)","hi":"(A) और (R) दोनों सही हैं और (R), (A) की सही व्याख्या करता है"},{"en":"(A) is true, but (R) is false","hi":"(A) सही है, किंतु (R) गलत है"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"(A) is false, but (R) is true","hi":"(A) गलत है, किंतु (R) सही है"},{"en":"Both (A) and (R) are true but (R) is NOT the correct explanation of (A)","hi":"(A) और (R) दोनों सही हैं किंतु (R), (A) की सही व्याख्या नहीं करता है"}],"answer":0,"exp_en":"Both true and R explains A.","exp_hi":"दोनों सत्य हैं और R, A की सही व्याख्या करता है।"},{"id":"upssccm1q047","type":"assertion","subject":"Economy","en_a":"Assertion (A): Depreciation of the domestic currency generally boosts exports.","hi_a":"कथन (A): घरेलू मुद्रा के अवमूल्यन/मूल्यह्रास से सामान्यतः निर्यात को बढ़ावा मिलता है।","en_r":"Reason (R): Domestic goods become cheaper for foreign buyers.","hi_r":"कारण (R): विदेशी खरीदारों के लिए घरेलू वस्तुएँ सस्ती हो जाती हैं।","options":[{"en":"(A) is true, but (R) is false","hi":"(A) सही है, किंतु (R) गलत है"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"Both (A) and (R) are true and (R) is the correct explanation of (A)","hi":"(A) और (R) दोनों सही हैं और (R), (A) की सही व्याख्या करता है"},{"en":"Both (A) and (R) are true but (R) is NOT the correct explanation of (A)","hi":"(A) और (R) दोनों सही हैं किंतु (R), (A) की सही व्याख्या नहीं करता है"},{"en":"(A) is false, but (R) is true","hi":"(A) गलत है, किंतु (R) सही है"}],"answer":2,"exp_en":"Both true and R explains A.","exp_hi":"दोनों सत्य हैं और R, A की सही व्याख्या करता है।"},{"id":"upssccm1q048","type":"match","subject":"Science","en_intro":"Match List-I with List-II (Vitamins & Deficiency):","hi_intro":"सूची-I को सूची-II से सुमेलित कीजिए (विटामिन एवं कमी से होने वाले रोग):","list1_title":{"en":"List-I","hi":"सूची-I"},"list2_title":{"en":"List-II","hi":"सूची-II"},"pairs":[{"l1":"A. Vitamin A / विटामिन A","l2":"1. Beriberi / बेरीबेरी"},{"l1":"B. Vitamin B1 / विटामिन B1","l2":"2. Night Blindness / रतौंधी"},{"l1":"C. Vitamin C / विटामिन C","l2":"3. Scurvy / स्कर्वी"},{"l1":"D. Vitamin D / विटामिन D","l2":"4. Rickets / रिकेट्स"}],"options":[{"en":"A-2, B-1, C-3, D-4","hi":"A-2, B-1, C-3, D-4"},{"en":"A-1, B-2, C-3, D-4","hi":"A-1, B-2, C-3, D-4"},{"en":"A-4, B-1, C-3, D-2","hi":"A-4, B-1, C-3, D-2"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"A-2, B-3, C-1, D-4","hi":"A-2, B-3, C-1, D-4"}],"answer":0,"exp_en":"A=Night Blindness, B1=Beriberi, C=Scurvy, D=Rickets.","exp_hi":"A=रतौंधी, B1=बेरीबेरी, C=स्कर्वी, D=रिकेट्स।"},{"id":"upssccm1q049","type":"statement","subject":"Modern History","en_intro":"Consider the following statements regarding Subsidiary Alliance System of Lord Wellesley:","hi_intro":"लॉर्ड वेलेजली की सहायक संधि प्रणाली के संदर्भ में निम्नलिखित कथनों पर विचार कीजिए:","statements":[{"en":"1. Hyderabad was the first state to accept the Subsidiary Alliance in 1798.","hi":"1. 1798 में सहायक संधि स्वीकार करने वाला हैदराबाद पहला राज्य था।"},{"en":"2. Indian rulers were barred from employing any European in service without British permission.","hi":"2. भारतीय शासकों को ब्रिटिश अनुमति के बिना किसी यूरोपीय को सेवा में रखने से रोका गया।"},{"en":"3. The British promised to protect the ally from external and internal threats.","hi":"3. अंग्रेजों ने बाहरी और आंतरिक खतरों से सहयोगी की रक्षा का वचन दिया।"},{"en":"4. The ally retained full sovereignty over its foreign relations.","hi":"4. सहयोगी राज्य ने अपने विदेशी संबंधों पर पूर्ण संप्रभुता बनाए रखी।"}],"en_q":"Which of the statements given above are correct?","hi_q":"उपर्युक्त में से कौन-से कथन सही हैं?","options":[{"en":"1 and 4 only","hi":"केवल 1 और 4"},{"en":"None of these","hi":"इनमें से कोई नहीं"},{"en":"1, 2 and 3 only","hi":"केवल 1, 2 और 3"},{"en":"1, 2, 3 and 4","hi":"1, 2, 3 और 4"},{"en":"2, 3 and 4 only","hi":"केवल 2, 3 और 4"}],"answer":2,"exp_en":"Foreign relations were surrendered to the British.","exp_hi":"विदेशी संबंध अंग्रेजों के अधीन कर दिए गए थे।"},{"id":"upssccm1q050","type":"statement","subject":"Environment","en_intro":"Consider the following statements regarding the Convention on Biological Diversity (CBD) and Nagoya Protocol:","hi_intro":"जैविक विविधता अभिसमय (CBD) और नागोया प्रोटोकॉल के संदर्भ में निम्नलिखित कथनों पर विचार कीजिए:","statements":[{"en":"1. The CBD was opened for signature at the 1992 Earth Summit in Rio de Janeiro.","hi":"1. CBD को 1992 में रियो डी जेनेरियो के पृथ्वी शिखर सम्मेलन में हस्ताक्षर के लिए खोला गया था।"},{"en":"2. The Cartagena Protocol deals with Access and Benefit Sharing (ABS) of genetic resources.","hi":"2. कार्टाजेना प्रोटोकॉल आनुवंशिक संसाधनों तक पहुँच और लाभ-साझाकरण (ABS) से संबंधित है।"},{"en":"3. The Nagoya Protocol deals with Biosafety regarding Living Modified Organisms (LMOs).","hi":"3. नागोया प्रोटोकॉल जीवित रूपांतरित जीवों (LMOs) के संबंध में जैव-सुरक्षा से संबंधित है।"},{"en":"4. The Kunming-Montreal Global Biodiversity Framework (GBF) includes the '30x30' target.","hi":"4. कुनमिंग-मॉन्ट्रियल वैश्विक जैव विविधता फ्रेमवर्क (GBF) में '30x30' लक्ष्य शामिल है।"}],"en_q":"Which of the statements given above are correct?","hi_q":"उपर्युक्त में से कौन-से कथन सही हैं?","options":[{"en":"1, 2 and 3 only","hi":"केवल 1, 2 और 3"},{"en":"2, 3 and 4 only","hi":"केवल 2, 3 और 4"},{"en":"1, 2, 3 and 4","hi":"1, 2, 3 और 4"},{"en":"1 and 4 only","hi":"केवल 1 और 4"},{"en":"None of these","hi":"इनमें से कोई नहीं"}],"answer":3,"exp_en":"Statements 2 and 3 are interchanged: Cartagena = Biosafety (LMOs); Nagoya = Access and Benefit Sharing (ABS).","exp_hi":"कथन 2 और 3 आपस में बदले हुए हैं: कार्टाजेना = जैव-सुरक्षा; नागोया = पहुँच और लाभ-साझाकरण (ABS)।"},{"id":"upssccm1q051","type":"standard","subject":"General Hindi","en_q":"Which compound occurs in 'यथाशक्ति'?","hi_q":"'यथाशक्ति' में कौन-सा समास है?","options":[{"en":"अव्ययीभाव","hi":"अव्ययीभाव"},{"en":"कर्मधारय","hi":"कर्मधारय"},{"en":"द्वंद्व","hi":"द्वंद्व"},{"en":"तत्पुरुष","hi":"तत्पुरुष"},{"en":"बहुव्रीहि","hi":"बहुव्रीहि"}],"answer":0,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q052","type":"standard","subject":"General Hindi","en_q":"Meaning of 'आँख का तारा' idiom—","hi_q":"'आँख का तारा' मुहावरे का अर्थ है—","options":[{"en":"धोखा","hi":"धोखा"},{"en":"दूर","hi":"दूर"},{"en":"अत्यंत प्रिय","hi":"अत्यंत प्रिय"},{"en":"क्रोधित","hi":"क्रोधित"},{"en":"भयभीत","hi":"भयभीत"}],"answer":2,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q053","type":"standard","subject":"General Hindi","en_q":"Antonym of 'निरुपाय'—","hi_q":"'निरुपाय' का विलोम है—","options":[{"en":"विवश","hi":"विवश"},{"en":"असहाय","hi":"असहाय"},{"en":"लाचार","hi":"लाचार"},{"en":"उपाययुक्त","hi":"उपाययुक्त"},{"en":"निराश","hi":"निराश"}],"answer":3,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q054","type":"standard","subject":"General Hindi","en_q":"Prefix in 'दुर्गम'—","hi_q":"'दुर्गम' में उपसर्ग है—","options":[{"en":"गम","hi":"गम"},{"en":"दुर्ग","hi":"दुर्ग"},{"en":"दुर्","hi":"दुर्"},{"en":"दु","hi":"दु"},{"en":"अम्","hi":"अम्"}],"answer":2,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q055","type":"standard","subject":"General Hindi","en_q":"Compound in 'राजपुत्र'—","hi_q":"'राजपुत्र' में समास है—","options":[{"en":"षष्ठी तत्पुरुष","hi":"षष्ठी तत्पुरुष"},{"en":"अव्ययीभाव","hi":"अव्ययीभाव"},{"en":"द्वंद्व","hi":"द्वंद्व"},{"en":"द्विगु","hi":"द्विगु"},{"en":"बहुव्रीहि","hi":"बहुव्रीहि"}],"answer":0,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q056","type":"standard","subject":"General Hindi","en_q":"Choose correct spelling.","hi_q":"शुद्ध वर्तनी चुनिए।","options":[{"en":"औद्योगिकीकरण","hi":"औद्योगिकीकरण"},{"en":"औद्योगिकिकरण","hi":"औद्योगिकिकरण"},{"en":"औद्योगीकीकरण","hi":"औद्योगीकीकरण"},{"en":"ओद्योगिकीकरण","hi":"ओद्योगिकीकरण"},{"en":"औधोगिकीकरण","hi":"औधोगिकीकरण"}],"answer":0,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q057","type":"standard","subject":"General Hindi","en_q":"One who has no enemy—","hi_q":"'जिसका कोई शत्रु न हो'—","options":[{"en":"अजातशत्रु","hi":"अजातशत्रु"},{"en":"निरंकुश","hi":"निरंकुश"},{"en":"शत्रुघ्न","hi":"शत्रुघ्न"},{"en":"अपराजेय","hi":"अपराजेय"},{"en":"निर्भीक","hi":"निर्भीक"}],"answer":0,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q058","type":"standard","subject":"General Hindi","en_q":"'भavदीय' in a letter is—","hi_q":"पत्र में 'भवदीय' है—","options":[{"en":"पता","hi":"पता"},{"en":"विनम्र समापन","hi":"विनम्र समापन"},{"en":"संलग्नक","hi":"संलग्नक"},{"en":"विषय","hi":"विषय"},{"en":"संदर्भ","hi":"संदर्भ"}],"answer":1,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q059","type":"standard","subject":"General Hindi","en_q":"Compound in 'नीलकंठ' (Shiva)—","hi_q":"शिव के अर्थ में 'नीलकंठ' में समास है—","options":[{"en":"द्विगु","hi":"द्विगु"},{"en":"बहुव्रीहि","hi":"बहुव्रीहि"},{"en":"अव्ययीभाव","hi":"अव्ययीभाव"},{"en":"द्वंद्व","hi":"द्वंद्व"},{"en":"कर्मधारय","hi":"कर्मधारय"}],"answer":1,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q060","type":"standard","subject":"General Hindi","en_q":"'Has read' expresses which tense?","hi_q":"'पढ़ चुका है' किस काल का बोध कराता है?","options":[{"en":"पूर्ण वर्तमान","hi":"पूर्ण वर्तमान"},{"en":"आसन्न भूत","hi":"आसन्न भूत"},{"en":"अपूर्ण भूत","hi":"अपूर्ण भूत"},{"en":"भविष्यत्","hi":"भविष्यत्"},{"en":"सामान्य वर्तमान","hi":"सामान्य वर्तमान"}],"answer":0,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q061","type":"standard","subject":"Data Interpretation","en_q":"2022-23 wheat output 2020-21 से कितने प्रतिशत अधिक? (table: wheat/rice/pulses in lakh tonnes: 2020-21 40/35/12; 2021-22 45/38/14; 2022-23 50/43/16).","hi_q":"Percentage rise in wheat output in 2022-23 over 2020-21? (तालिका: लाख टन में गेहूँ/चावल/दालें—2020-21 40/35/12; 2021-22 45/38/14; 2022-23 50/43/16)।","options":[{"en":"40%","hi":"40%"},{"en":"25%","hi":"25%"},{"en":"30%","hi":"30%"},{"en":"20%","hi":"20%"},{"en":"35%","hi":"35%"}],"answer":1,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q062","type":"standard","subject":"Data Interpretation","en_q":"तीनों वर्षों का कुल चावल उत्पादन? (table: wheat/rice/pulses in lakh tonnes: 2020-21 40/35/12; 2021-22 45/38/14; 2022-23 50/43/16).","hi_q":"Total rice output over all three years? (तालिका: लाख टन में गेहूँ/चावल/दालें—2020-21 40/35/12; 2021-22 45/38/14; 2022-23 50/43/16)।","options":[{"en":"120","hi":"120"},{"en":"112","hi":"112"},{"en":"116","hi":"116"},{"en":"108","hi":"108"},{"en":"124","hi":"124"}],"answer":2,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q063","type":"standard","subject":"Data Interpretation","en_q":"2021-22 में गेहूँ:चावल अनुपात? (table: wheat/rice/pulses in lakh tonnes: 2020-21 40/35/12; 2021-22 45/38/14; 2022-23 50/43/16).","hi_q":"Wheat:rice ratio in 2021-22? (तालिका: लाख टन में गेहूँ/चावल/दालें—2020-21 40/35/12; 2021-22 45/38/14; 2022-23 50/43/16)।","options":[{"en":"5:4","hi":"5:4"},{"en":"9:8","hi":"9:8"},{"en":"45:38","hi":"45:38"},{"en":"38:45","hi":"38:45"},{"en":"4:3","hi":"4:3"}],"answer":2,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q064","type":"standard","subject":"Data Interpretation","en_q":"तीनों वर्षों में दालों का औसत? (table: wheat/rice/pulses in lakh tonnes: 2020-21 40/35/12; 2021-22 45/38/14; 2022-23 50/43/16).","hi_q":"Average pulses output over three years? (तालिका: लाख टन में गेहूँ/चावल/दालें—2020-21 40/35/12; 2021-22 45/38/14; 2022-23 50/43/16)।","options":[{"en":"16","hi":"16"},{"en":"14","hi":"14"},{"en":"13","hi":"13"},{"en":"15","hi":"15"},{"en":"12","hi":"12"}],"answer":1,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q065","type":"standard","subject":"Data Interpretation","en_q":"तीनों वर्षों का कुल उत्पादन? (table: wheat/rice/pulses in lakh tonnes: 2020-21 40/35/12; 2021-22 45/38/14; 2022-23 50/43/16).","hi_q":"Combined output across all years? (तालिका: लाख टन में गेहूँ/चावल/दालें—2020-21 40/35/12; 2021-22 45/38/14; 2022-23 50/43/16)।","options":[{"en":"293","hi":"293"},{"en":"283","hi":"283"},{"en":"313","hi":"313"},{"en":"303","hi":"303"},{"en":"273","hi":"273"}],"answer":0,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q066","type":"standard","subject":"Computer & Information Technology","en_q":"IPv4 address length?","hi_q":"IPv4 पते की लंबाई?","options":[{"en":"32 bits","hi":"32 bits"},{"en":"64 bits","hi":"64 bits"},{"en":"128 bits","hi":"128 bits"},{"en":"48 bits","hi":"48 bits"},{"en":"16 bits","hi":"16 bits"}],"answer":0,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q067","type":"standard","subject":"Computer & Information Technology","en_q":"Domain-to-IP translation protocol?","hi_q":"डोमेन को IP में बदलने वाला प्रोटोकॉल?","options":[{"en":"DNS","hi":"DNS"},{"en":"DHCP","hi":"DHCP"},{"en":"FTP","hi":"FTP"},{"en":"SMTP","hi":"SMTP"},{"en":"SNMP","hi":"SNMP"}],"answer":0,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q068","type":"standard","subject":"Computer & Information Technology","en_q":"Absolute spreadsheet reference?","hi_q":"पूर्ण spreadsheet संदर्भ?","options":[{"en":"B:B","hi":"B:B"},{"en":"B5","hi":"B5"},{"en":"$B$5","hi":"$B$5"},{"en":"$B5","hi":"$B5"},{"en":"B$5","hi":"B$5"}],"answer":2,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q069","type":"standard","subject":"Computer & Information Technology","en_q":"Volatile memory?","hi_q":"अस्थायी मेमोरी?","options":[{"en":"Flash ROM","hi":"Flash ROM"},{"en":"RAM","hi":"RAM"},{"en":"ROM","hi":"ROM"},{"en":"Blu-ray","hi":"Blu-ray"},{"en":"SSD","hi":"SSD"}],"answer":1,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q070","type":"standard","subject":"Computer & Information Technology","en_q":"Digital signature ensures?","hi_q":"डिजिटल हस्ताक्षर सुनिश्चित करता है?","options":[{"en":"Bandwidth","hi":"Bandwidth"},{"en":"Compression","hi":"Compression"},{"en":"Authenticity and integrity","hi":"Authenticity and integrity"},{"en":"Anonymity","hi":"Anonymity"},{"en":"Resolution","hi":"Resolution"}],"answer":2,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q071","type":"standard","subject":"Computer & Information Technology","en_q":"Symmetric-key algorithm?","hi_q":"सममित-कुंजी एल्गोरिद्म?","options":[{"en":"ECC","hi":"ECC"},{"en":"DSA","hi":"DSA"},{"en":"Diffie–Hellman","hi":"Diffie–Hellman"},{"en":"AES","hi":"AES"},{"en":"RSA","hi":"RSA"}],"answer":3,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q072","type":"standard","subject":"Computer & Information Technology","en_q":"Primary key must be?","hi_q":"Primary key कैसी होनी चाहिए?","options":[{"en":"Text only","hi":"Text only"},{"en":"Optional","hi":"Optional"},{"en":"Foreign key","hi":"Foreign key"},{"en":"Unique and non-null","hi":"Unique and non-null"},{"en":"Duplicated","hi":"Duplicated"}],"answer":3,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q073","type":"standard","subject":"Computer & Information Technology","en_q":"Contactless short-range exchange?","hi_q":"संपर्करहित कम दूरी विनिमय?","options":[{"en":"GPS","hi":"GPS"},{"en":"SMTP","hi":"SMTP"},{"en":"NFC","hi":"NFC"},{"en":"HTTP","hi":"HTTP"},{"en":"DSL","hi":"DSL"}],"answer":2,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q074","type":"standard","subject":"Computer & Information Technology","en_q":"Supervised learning uses?","hi_q":"Supervised learning में क्या उपयोग होता है?","options":[{"en":"Manual sort","hi":"Manual sort"},{"en":"No training data","hi":"No training data"},{"en":"Labelled data","hi":"Labelled data"},{"en":"Unlabelled only","hi":"Unlabelled only"},{"en":"Random output","hi":"Random output"}],"answer":2,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q075","type":"standard","subject":"Computer & Information Technology","en_q":"Firewall function?","hi_q":"फ़ायरवॉल का कार्य?","options":[{"en":"Defragment disk","hi":"Defragment disk"},{"en":"Filter network traffic","hi":"Filter network traffic"},{"en":"Cool CPU","hi":"Cool CPU"},{"en":"Compile code","hi":"Compile code"},{"en":"Increase resolution","hi":"Increase resolution"}],"answer":1,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q076","type":"standard","subject":"Computer & Information Technology","en_q":"India's instant mobile bank payment system?","hi_q":"भारत की तत्काल मोबाइल बैंक भुगतान प्रणाली?","options":[{"en":"NEFT card","hi":"NEFT card"},{"en":"MICR","hi":"MICR"},{"en":"SWIFT","hi":"SWIFT"},{"en":"UPI","hi":"UPI"},{"en":"CTS","hi":"CTS"}],"answer":3,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q077","type":"standard","subject":"Computer & Information Technology","en_q":"HTTPS adds?","hi_q":"HTTPS क्या जोड़ता है?","options":[{"en":"Indexing","hi":"Indexing"},{"en":"TLS security","hi":"TLS security"},{"en":"IP allocation","hi":"IP allocation"},{"en":"CPU scheduling","hi":"CPU scheduling"},{"en":"Compression only","hi":"Compression only"}],"answer":1,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q078","type":"standard","subject":"Computer & Information Technology","en_q":"SaaS full form?","hi_q":"SaaS का पूर्ण रूप?","options":[{"en":"Storage as a Server","hi":"Storage as a Server"},{"en":"System and Security","hi":"System and Security"},{"en":"Service as Storage","hi":"Service as Storage"},{"en":"Software as a Service","hi":"Software as a Service"},{"en":"Software at Source","hi":"Software at Source"}],"answer":3,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q079","type":"standard","subject":"Computer & Information Technology","en_q":"Packets between IP networks are forwarded by?","hi_q":"IP नेटवर्कों के बीच पैकेट कौन भेजता है?","options":[{"en":"Monitor","hi":"Monitor"},{"en":"Keyboard","hi":"Keyboard"},{"en":"Repeater","hi":"Repeater"},{"en":"Router","hi":"Router"},{"en":"Hub","hi":"Hub"}],"answer":3,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q080","type":"standard","subject":"Computer & Information Technology","en_q":"Deep learning mainly uses?","hi_q":"डीप लर्निंग मुख्यतः किसका उपयोग करती है?","options":[{"en":"Optical storage","hi":"Optical storage"},{"en":"Relational algebra","hi":"Relational algebra"},{"en":"Macros","hi":"Macros"},{"en":"Multi-layer neural networks","hi":"Multi-layer neural networks"},{"en":"Packet switching","hi":"Packet switching"}],"answer":3,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q081","type":"standard","subject":"UP Special","en_q":"Which statement about Mesolithic Sarai Nahar Rai, Pratapgarh is correct?","hi_q":"प्रतापगढ़ के मध्य पाषाण स्थल सराय नाहर राय के बारे में सही कथन?","options":[{"en":"14 west-oriented burials and 8 pit-hearths","hi":"14 west-oriented burials and 8 pit-hearths"},{"en":"None","hi":"None"},{"en":"Only copper tools","hi":"Only copper tools"},{"en":"14 burials, heads east","hi":"14 burials, heads east"},{"en":"Only pottery remains","hi":"Only pottery remains"}],"answer":0,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q082","type":"standard","subject":"UP Special","en_q":"Which khayal music statement is correct?","hi_q":"ख्याल शैली के बारे में सही कथन?","options":[{"en":"Origin credited to Amir Khusrau","hi":"Origin credited to Amir Khusrau"},{"en":"Gwalior, Kirana, Patiala and Agra are major gharanas","hi":"Gwalior, Kirana, Patiala and Agra are major gharanas"},{"en":"None","hi":"None"},{"en":"All statements","hi":"All statements"},{"en":"Muhammad Shah popularised it through Sadarang and Adarang","hi":"Muhammad Shah popularised it through Sadarang and Adarang"}],"answer":3,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q083","type":"standard","subject":"UP Special","en_q":"Match: Bateshwar, Deva Sharif, Ganga Mahotsav, Barsana Holi with Agra, Barabanki, Varanasi, Mathura respectively.","hi_q":"बटेश्वर, देवा शरीफ, गंगा महोत्सव, बरसाना होली का क्रमशः आगरा, बाराबंकी, वाराणसी, मथुरा से मिलान करें।","options":[{"en":"a-iv,b-iii,c-ii,d-i","hi":"a-iv,b-iii,c-ii,d-i"},{"en":"None","hi":"None"},{"en":"a-i,b-ii,c-iii,d-iv","hi":"a-i,b-ii,c-iii,d-iv"},{"en":"a-ii,b-i,c-iv,d-iii","hi":"a-ii,b-i,c-iv,d-iii"},{"en":"a-ii,b-iv,c-i,d-iii","hi":"a-ii,b-iv,c-i,d-iii"}],"answer":3,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q084","type":"standard","subject":"UP Special","en_q":"UP State Employees Welfare Corporation: (1) established 1965 under Societies Registration Act 1860; (2) goods above market prices; (3) affordable hygienic canteens. Correct?","hi_q":"राज्य कर्मचारी कल्याण निगम: (1) 1860 अधिनियम के तहत 1965 स्थापना; (2) बाजार से महँगी वस्तुएँ; (3) सस्ते स्वच्छ कैंटीन। सही?","options":[{"en":"All three","hi":"All three"},{"en":"Only 1","hi":"Only 1"},{"en":"Only 1 and 3","hi":"Only 1 and 3"},{"en":"Only 1 and 2","hi":"Only 1 and 2"},{"en":"None","hi":"None"}],"answer":2,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q085","type":"standard","subject":"UP Special","en_q":"Who is not a hockey player?","hi_q":"कौन हॉकी खिलाड़ी नहीं है?","options":[{"en":"Jaspal Rana","hi":"Jaspal Rana"},{"en":"None","hi":"None"},{"en":"Mohammed Shahid","hi":"Mohammed Shahid"},{"en":"Dhyan Chand","hi":"Dhyan Chand"},{"en":"K. D. Singh","hi":"K. D. Singh"}],"answer":0,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q086","type":"standard","subject":"UP Special","en_q":"NBPW in UP is linked in the supplied key with which culture?","hi_q":"दिए गए उत्तर के अनुसार UP में NBPW किस संस्कृति से जुड़ा है?","options":[{"en":"None","hi":"None"},{"en":"Later Vedic","hi":"Later Vedic"},{"en":"Palaeolithic","hi":"Palaeolithic"},{"en":"Neolithic","hi":"Neolithic"},{"en":"Mesolithic","hi":"Mesolithic"}],"answer":1,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q087","type":"standard","subject":"UP Special","en_q":"Census 2011: UP ST population statement correct?","hi_q":"2011 जनगणना: UP ST आबादी का सही कथन?","options":[{"en":"0.6% of India's ST population","hi":"0.6% of India's ST population"},{"en":"1,134,273 ST persons","hi":"1,134,273 ST persons"},{"en":"Both B and C","hi":"Both B and C"},{"en":"10.9% of UP population","hi":"10.9% of UP population"},{"en":"None","hi":"None"}],"answer":2,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q088","type":"standard","subject":"UP Special","en_q":"Shahjahanpur Municipal Corporation was constituted in—","hi_q":"शाहजहाँपुर नगर निगम गठित हुआ—","options":[{"en":"2018","hi":"2018"},{"en":"2017","hi":"2017"},{"en":"None","hi":"None"},{"en":"2002","hi":"2002"},{"en":"2014","hi":"2014"}],"answer":0,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q089","type":"standard","subject":"UP Special","en_q":"Who chairs UP Disaster Management Authority?","hi_q":"UP आपदा प्रबंधन प्राधिकरण के अध्यक्ष?","options":[{"en":"Chief Minister","hi":"Chief Minister"},{"en":"Governor","hi":"Governor"},{"en":"None","hi":"None"},{"en":"Chief Secretary","hi":"Chief Secretary"},{"en":"Home Minister","hi":"Home Minister"}],"answer":0,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q090","type":"standard","subject":"UP Special","en_q":"Nizamabad, Azamgarh is famous for—","hi_q":"निजामाबाद, आजमगढ़ किसके लिए प्रसिद्ध?","options":[{"en":"Glossy black pottery with kabiz coating","hi":"Glossy black pottery with kabiz coating"},{"en":"Silver-painted Chunar black pottery","hi":"Silver-painted Chunar black pottery"},{"en":"Blue-green pottery on white","hi":"Blue-green pottery on white"},{"en":"None","hi":"None"},{"en":"Hard tableware","hi":"Hard tableware"}],"answer":0,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q091","type":"standard","subject":"UP Special","en_q":"Forest data: (1) Lakhimpur Kheri 804.91 sq km very dense forest; (2) Sonbhadra maximum moderately dense/open forest; (3) no Gangetic wetlands. Correct?","hi_q":"वन आँकड़े: (1) लखीमपुर खीरी 804.91 वर्ग किमी अत्यधिक सघन वन; (2) सोनभद्र अधिकतम मध्यम/खुला वन; (3) गंगा मैदान में आर्द्रभूमि नहीं। सही?","options":[{"en":"Only 2 and 3","hi":"Only 2 and 3"},{"en":"Only 1 and 2","hi":"Only 1 and 2"},{"en":"None","hi":"None"},{"en":"Only 1","hi":"Only 1"},{"en":"All three","hi":"All three"}],"answer":1,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q092","type":"standard","subject":"UP Special","en_q":"Hastinapur Wildlife Sanctuary mainly spans—","hi_q":"हस्तिनापुर वन्यजीव अभयारण्य मुख्यतः किन जिलों में?","options":[{"en":"Mirzapur-Sonbhadra","hi":"Mirzapur-Sonbhadra"},{"en":"Meerut-Bijnor","hi":"Meerut-Bijnor"},{"en":"Jhansi-Lalitpur","hi":"Jhansi-Lalitpur"},{"en":"Maharajganj-Bahraich","hi":"Maharajganj-Bahraich"},{"en":"None","hi":"None"}],"answer":1,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q093","type":"standard","subject":"UP Special","en_q":"Which river forms part of UP-Bihar boundary?","hi_q":"UP-बिहार सीमा का भाग कौन-सी नदी?","options":[{"en":"None","hi":"None"},{"en":"Ramganga","hi":"Ramganga"},{"en":"Karmanasa","hi":"Karmanasa"},{"en":"Kosi","hi":"Kosi"},{"en":"Gandak","hi":"Gandak"}],"answer":2,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q094","type":"standard","subject":"UP Special","en_q":"Indira Gandhi Memorial Botanical Garden is located in—","hi_q":"इंदिरा गांधी स्मारक वानस्पतिक उद्यान कहाँ है?","options":[{"en":"Rae Bareli","hi":"Rae Bareli"},{"en":"Hardoi","hi":"Hardoi"},{"en":"Kanpur","hi":"Kanpur"},{"en":"Lucknow","hi":"Lucknow"},{"en":"None","hi":"None"}],"answer":0,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q095","type":"standard","subject":"UP Special","en_q":"Two districts west of Lakhimpur Kheri are—","hi_q":"लखीमपुर खीरी के पश्चिम में दो जिले—","options":[{"en":"Bahraich and Shravasti","hi":"Bahraich and Shravasti"},{"en":"Bijnor and Meerut","hi":"Bijnor and Meerut"},{"en":"Pilibhit and Shahjahanpur","hi":"Pilibhit and Shahjahanpur"},{"en":"Moradabad and Rampur","hi":"Moradabad and Rampur"},{"en":"None","hi":"None"}],"answer":2,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q096","type":"standard","subject":"UP Special","en_q":"Buddha's First Sermon: (1) Bodh Gaya; (2) five monks at Sarnath, Dharmachakra Pravartana; (3) Dhamek Stupa commemorates it. Correct?","hi_q":"बुद्ध का प्रथम उपदेश: (1) बोधगया; (2) सारनाथ में पाँच भिक्षुओं को धर्मचक्र प्रवर्तन; (3) धमेख स्तूप स्मारक। सही?","options":[{"en":"Only 1","hi":"Only 1"},{"en":"None","hi":"None"},{"en":"Only 2","hi":"Only 2"},{"en":"2 and 3","hi":"2 and 3"},{"en":"1 and 3","hi":"1 and 3"}],"answer":3,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q097","type":"standard","subject":"UP Special","en_q":"According to supplied key, One District–One Cuisine launched on—","hi_q":"दिए गए उत्तर के अनुसार एक जनपद–एक व्यंजन शुरू हुआ—","options":[{"en":"22 Jan 2026","hi":"22 Jan 2026"},{"en":"26 Jan 2026","hi":"26 Jan 2026"},{"en":"None","hi":"None"},{"en":"24 Jan 2026","hi":"24 Jan 2026"},{"en":"23 Dec 2025","hi":"23 Dec 2025"}],"answer":3,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q098","type":"standard","subject":"UP Special","en_q":"UP governance: (1) only state with two women CMs; (2) first post-independence Assembly March 1952; (3) Council has 100 members and is permanent. Correct?","hi_q":"UP शासन: (1) दो महिला मुख्यमंत्री वाला एकमात्र राज्य; (2) पहली विधानसभा मार्च 1952; (3) विधान परिषद में 100 सदस्य, स्थायी सदन। सही?","options":[{"en":"All three","hi":"All three"},{"en":"None","hi":"None"},{"en":"1 and 2","hi":"1 and 2"},{"en":"2 and 3","hi":"2 and 3"},{"en":"1 and 3","hi":"1 and 3"}],"answer":0,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q099","type":"standard","subject":"UP Special","en_q":"Gharana pairs: Girija Devi–Banaras; Begum Akhtar–Lucknow; Bhimsen Joshi–Kirana; Bismillah Khan–Rampur-Sahaswan. How many correct?","hi_q":"घराना युग्म: गिरिजा देवी–बनारस; बेगम अख्तर–लखनऊ; भीमसेन जोशी–किराना; बिस्मिल्लाह खाँ–रामपुर-सहसवान। कितने सही?","options":[{"en":"Two","hi":"Two"},{"en":"Four","hi":"Four"},{"en":"None","hi":"None"},{"en":"Three","hi":"Three"},{"en":"One","hi":"One"}],"answer":3,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"},{"id":"upssccm1q100","type":"standard","subject":"UP Special","en_q":"Assertion: Tharu community in UP observes Diwali as Shok Parva. Reason: It traces ancestry to Rajput clans of Thar and inhabits Terai. Choose correct code.","hi_q":"कथन: UP की थारू जनजाति दीपावली शोक पर्व मानती है। कारण: यह थार के राजपूत कुलों से वंश जोड़ती है और तराई में रहती है। सही कूट?","options":[{"en":"Both true; reason does not explain assertion","hi":"Both true; reason does not explain assertion"},{"en":"Both true; reason explains assertion","hi":"Both true; reason explains assertion"},{"en":"Assertion true, reason false","hi":"Assertion true, reason false"},{"en":"Assertion false, reason true","hi":"Assertion false, reason true"},{"en":"None","hi":"None"}],"answer":0,"exp_en":"The keyed option is correct according to the test reference.","exp_hi":"परीक्षा संदर्भ के अनुसार चिह्नित विकल्प सही है।"}];
+    const DURATION_SEC = 120 * 60;
+    const MAX_SCORE = QUESTIONS.length;
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC1o7kiSLjxs3u8y4X2mB3EkrIxfaepC8I",
+      authDomain: "jobalert-630e0.firebaseapp.com",
+      projectId: "jobalert-630e0",
+      storageBucket: "jobalert-630e0.firebasestorage.app",
+      messagingSenderId: "1047398779477",
+      appId: "1:1047398779477:web:17f719c90b1d88a3e4e2dc",
+      measurementId: "G-ZB0DSLD992"
+    };
+
+    let app, auth, db, currentUser = null, authError = null;
+    let leaderboardUnsubscribe = null;
+    let authReady = Promise.resolve(null);
+    let firebaseInitStarted = false;
+
+    async function initializeFirebaseInBackground() {
+      if (firebaseInitStarted) return;
+      firebaseInitStarted = true;
+      const statusEl = document.getElementById("auth-status");
+      if (statusEl) statusEl.textContent = "Loading secure sign-in…";
+      try {
+        const sdkPromise = Promise.all([
+          import("https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js")
+        ]);
+        const [appSdk, authSdk, firestoreSdk] = await Promise.race([
+          sdkPromise,
+          new Promise((_, reject) => setTimeout(() => reject(new Error("Firebase SDK timed out")), 7000))
+        ]);
+        ({ initializeApp } = appSdk);
+        ({ initializeAuth, browserLocalPersistence, getAuth, onAuthStateChanged } = authSdk);
+        ({ getFirestore, getDoc, collection, doc, setDoc, query, orderBy, limit, serverTimestamp, onSnapshot } = firestoreSdk);
+        firebaseModuleAvailable = true;
+
+        app = initializeApp(firebaseConfig);
+        try { auth = initializeAuth(app, { persistence: [browserLocalPersistence] }); } catch (authInitError) { auth = getAuth(app); }
+        db = getFirestore(app);
+
+        authReady = new Promise((resolve) => {
+          let authResolved = false;
+          const finish = (u) => {
+            if (!authResolved) { authResolved = true; resolve(u || null); }
+          };
+          onAuthStateChanged(auth, async (u) => {
+            currentUser = u;
+            const nameInp = document.getElementById("candidate-name");
+            if (u) {
+              if (statusEl) statusEl.textContent = u.isAnonymous
+                ? "Guest connected — online result sync is available."
+                : "Firebase account connected — loading your student name…";
+              if (!u.isAnonymous && nameInp && !nameInp.value.trim()) {
+                let profileName = u.displayName || "";
+                try {
+                  const profileSnap = await getDoc(doc(db, "users", u.uid));
+                  if (profileSnap.exists()) profileName = profileSnap.data().name || profileName;
+                } catch (profileError) {
+                  console.warn("Student name profile lookup:", profileError);
+                }
+                nameInp.value = profileName || (u.email ? u.email.split("@")[0] : "Student");
+              }
+              if (statusEl && !u.isAnonymous) statusEl.textContent = "Firebase account connected — you can start the test.";
+              finish(u);
+            } else {
+              if (statusEl) statusEl.textContent = "Please sign in to your JobAlerT account from the Dashboard before starting, so your result is saved to your personal history.";
+              finish(null);
+            }
+          }, (e) => {
+            authError = e;
+            console.error("AUTH_STATE_ERR:", e);
+            if (statusEl) statusEl.textContent = "Firebase authentication error: " + (e.code || e.message);
+            finish(null);
+          });
+          setTimeout(() => {
+            if (!authResolved) {
+              if (statusEl) statusEl.textContent = "Firebase sign-in is slow. Test is ready; online sync will retry in the background.";
+              finish(currentUser);
+            }
+          }, 10000);
+        });
+      } catch (e) {
+        authError = e;
+        console.error("FIREBASE_BACKGROUND_INIT_ERR:", e);
+        if (statusEl) statusEl.textContent = "Offline mode — test works; Firebase sync unavailable: " + (e.code || e.message);
+        authReady = Promise.resolve(null);
+      }
+    }
+
+    let state = {
+      name: "",
+      currentIndex: 0,
+      remainingSec: DURATION_SEC,
+      answers: {},
+      reviewed: {},
+      submitted: false
+    };
+    let timer = null;
+
+    function esc(s) {
+      return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    }
+    function fmtTime(sec) {
+      const m = Math.floor(sec / 60), s = sec % 60;
+      return String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0");
+    }
+    function saveProgress() {
+      if (state.submitted) return;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+    function clearProgress() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+    }
+
+    // Check resume
+    const saved = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch { return null; } })();
+    if (saved && !saved.submitted && saved.remainingSec > 0) {
+      document.getElementById("resume-banner").classList.remove("hidden");
+      document.getElementById("btn-resume").onclick = () => {
+        state = saved;
+        document.getElementById("candidate-name").value = state.name || "";
+        beginTestUI();
+      };
+      document.getElementById("btn-discard").onclick = () => {
+        clearProgress();
+        document.getElementById("resume-banner").classList.add("hidden");
+      };
+    }
+
+    document.getElementById("btn-start").onclick = async () => {
+      window.__mockStartHandled = true;
+      const nameInput = document.getElementById("candidate-name");
+      if (!nameInput.value.trim() && !currentUser) {
+        await Promise.race([authReady, new Promise(resolve => setTimeout(resolve, 3500))]);
+      }
+      if (!currentUser || currentUser.isAnonymous) {
+        const msg = "Please sign in to your JobAlerT account first. Tap Back to Dashboard → Login, then open this test again.";
+        const status = document.getElementById("auth-status");
+        if (status) status.textContent = msg;
+        alert(msg);
+        return;
+      }
+      const signedInName = currentUser.displayName || (currentUser.email ? currentUser.email.split("@")[0] : "");
+      const nm = (nameInput.value || signedInName).trim();
+      if (!nm) {
+        alert("Please enter Candidate Name or sign in to your JobAlerT account first.");
+        return;
+      }
+      nameInput.value = nm;
+      state = { name: nm, currentIndex: 0, remainingSec: DURATION_SEC, startedAt: Date.now(), answers: {}, reviewed: {}, submitted: false };
+      saveProgress();
+      beginTestUI();
+    };
+    function beginTestUI() {
+      if (!state.startedAt) {
+        state.startedAt = Date.now() - Math.max(0, DURATION_SEC - Number(state.remainingSec || DURATION_SEC)) * 1000;
+      }
+      document.getElementById("screen-start").classList.add("hidden");
+      document.getElementById("screen-result").classList.add("hidden");
+      document.getElementById("screen-test").classList.remove("hidden");
+      document.getElementById("header-timer").classList.remove("hidden");
+      renderQuestion();
+      startTimer();
+    }
+
+    function startTimer() {
+      clearInterval(timer);
+      document.getElementById("header-timer").textContent = fmtTime(state.remainingSec);
+      timer = setInterval(() => {
+        state.remainingSec--;
+        document.getElementById("header-timer").textContent = fmtTime(Math.max(0, state.remainingSec));
+        if (state.remainingSec % 5 === 0) saveProgress();
+        if (state.remainingSec <= 0) submitTest();
+      }, 1000);
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[state.currentIndex];
+      document.getElementById("q-num-badge").textContent = `Q ${state.currentIndex + 1} / ${QUESTIONS.length}`;
+      document.getElementById("q-subj-badge").textContent = q.subject;
+      document.getElementById("q-type-badge").textContent =
+        q.type === "statement" ? "Statement Based" : (q.type === "match" ? "Match the Following" : "Multiple Choice");
+
+      const bodyEl = document.getElementById("q-body");
+      if (q.type === "statement") {
+        const stmtsHtml = q.statements.map(s => `<div style="margin-bottom:6px;"><strong>${esc(s.en)}</strong><br><span style="color:#475569;">${esc(s.hi)}</span></div>`).join("");
+        bodyEl.innerHTML = `
+          <div class="q-text">${esc(q.en_intro)}</div>
+          <div class="q-hi">${esc(q.hi_intro)}</div>
+          <div class="stmt-box">${stmtsHtml}</div>
+          <div class="q-text">${esc(q.en_q)}</div>
+          <div class="q-hi">${esc(q.hi_q)}</div>
+        `;
+      } else if (q.type === "match") {
+        const rows = q.pairs.map(p => `<tr><td>${esc(p.l1)}</td><td>${esc(p.l2)}</td></tr>`).join("");
+        bodyEl.innerHTML = `
+          <div class="q-text">${esc(q.en_intro)}</div>
+          <div class="q-hi">${esc(q.hi_intro)}</div>
+          <table class="match-table">
+            <thead><tr><th>${esc(q.list1_title.en)} / ${esc(q.list1_title.hi)}</th><th>${esc(q.list2_title.en)} / ${esc(q.list2_title.hi)}</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      } else if (q.type === "assertion") {
+        bodyEl.innerHTML = `
+          <div class="stmt-box">
+            <div style="margin-bottom:6px;"><strong>${esc(q.en_a)}</strong><br><span style="color:#475569;">${esc(q.hi_a)}</span></div>
+            <div><strong>${esc(q.en_r)}</strong><br><span style="color:#475569;">${esc(q.hi_r)}</span></div>
+          </div>
+          <div class="q-text">Select the correct option: / सही विकल्प चुनिए:</div>
+        `;
+      } else {
+        bodyEl.innerHTML = `<div class="q-text">${esc(q.en_q)}</div><div class="q-hi">${esc(q.hi_q)}</div>`;
+      }
+
+      const sel = state.answers[q.id];
+      document.getElementById("q-options").innerHTML = q.options.map((o, idx) => `
+        <label class="opt ${sel === idx ? "selected" : ""}">
+          <input type="radio" name="opt" value="${idx}" ${sel === idx ? "checked" : ""} style="margin-right:8px;" />
+          <strong>(${String.fromCharCode(65 + idx)})</strong> ${esc(o.en)} <span style="color:#475569;">/ ${esc(o.hi)}</span>
+        </label>
+      `).join("");
+
+      document.querySelectorAll('input[name="opt"]').forEach(el => {
+        el.onchange = () => {
+          state.answers[q.id] = Number(el.value);
+          saveProgress();
+          renderQuestion();
+        };
+      });
+
+      document.getElementById("palette").innerHTML = QUESTIONS.map((item, idx) => {
+        let cls = "pal-btn";
+        if (state.reviewed[item.id]) cls += " review";
+        else if (state.answers[item.id] !== undefined) cls += " answered";
+        if (idx === state.currentIndex) cls += " active";
+        return `<button class="${cls}" data-idx="${idx}" type="button">${idx + 1}</button>`;
+      }).join("");
+
+      document.querySelectorAll(".pal-btn").forEach(b => {
+        b.onclick = () => { state.currentIndex = Number(b.dataset.idx); renderQuestion(); };
+      });
+
+      document.getElementById("btn-prev").disabled = state.currentIndex === 0;
+      document.getElementById("btn-next").textContent = state.currentIndex === QUESTIONS.length - 1 ? "Submit Test" : "Save & Next";
+    }
+
+    document.getElementById("btn-prev").onclick = () => {
+      if (state.currentIndex > 0) { state.currentIndex--; renderQuestion(); }
+    };
+    document.getElementById("btn-clear").onclick = () => {
+      delete state.answers[QUESTIONS[state.currentIndex].id];
+      saveProgress();
+      renderQuestion();
+    };
+    document.getElementById("btn-mark-review").onclick = () => {
+      const id = QUESTIONS[state.currentIndex].id;
+      state.reviewed[id] = !state.reviewed[id];
+      saveProgress();
+      renderQuestion();
+    };
+    document.getElementById("btn-next").onclick = () => {
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+      } else {
+        submitTest();
+      }
+    };
+    document.getElementById("btn-submit").onclick = () => submitTest();
+    document.getElementById("btn-retake").onclick = () => {
+      clearProgress();
+      location.reload();
+    };
+
+    function formatElapsed(totalSeconds) {
+      const sec = Math.max(0, Math.floor(totalSeconds || 0));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return h > 0
+        ? String(h).padStart(2,"0") + ":" + String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0")
+        : String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0");
+    }
+
+    function calculateResultCounts() {
+      const answers = state.answers && typeof state.answers === "object" ? state.answers : {};
+      let correct = 0, wrong = 0, skipped = 0;
+      QUESTIONS.forEach(q => {
+        const raw = answers[q.id];
+        if (raw === undefined || raw === null || raw === "") {
+          skipped++;
+          return;
+        }
+        const chosen = Number(raw);
+        if (!Number.isInteger(chosen) || chosen < 0 || chosen >= q.options.length) {
+          skipped++;
+        } else if (chosen === Number(q.answer)) {
+          correct++;
+        } else {
+          wrong++;
+        }
+      });
+      return { correct, wrong, skipped, score: correct - wrong * 0.25 };
+    }
+
+    function renderAnswerReview(correct, wrong, skipped) {
+      const host = document.getElementById("review-list");
+      if (!host) return;
+      const answers = state.answers && typeof state.answers === "object" ? state.answers : {};
+      host.innerHTML = QUESTIONS.map((q, idx) => {
+        const raw = answers[q.id];
+        const hasAnswer = raw !== undefined && raw !== null && raw !== "";
+        const ua = hasAnswer ? Number(raw) : -1;
+        const validAnswer = Number.isInteger(ua) && ua >= 0 && ua < q.options.length;
+        const isCorrect = hasAnswer && validAnswer && ua === Number(q.answer);
+        const isSkipped = !hasAnswer || !validAnswer;
+        const status = isSkipped
+          ? '<span style="color:#64748b;font-weight:700;">SKIPPED / छोड़ा गया</span>'
+          : (isCorrect
+            ? '<span style="color:#15803d;font-weight:700;">CORRECT / सही</span>'
+            : '<span style="color:#dc2626;font-weight:700;">WRONG / गलत</span>');
+        const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        const optionText = (o, lang) => (o && typeof o === "object" ? (o[lang] || o.en || o.hi || "") : String(o ?? ""));
+        const questionEn = q.en_q || q.en_intro || q.question_en || q.question || q.text || q.statement_en || "";
+        const questionHi = q.hi_q || q.hi_intro || q.question_hi || q.statement_hi || "";
+        const pairs = Array.isArray(q.pairs) ? q.pairs.map(p =>
+          '<div style="margin:2px 0;">' + esc(p.l1 || "") + ' &nbsp; — &nbsp; ' + esc(p.l2 || "") + '</div>'
+        ).join("") : "";
+        const statements = Array.isArray(q.statements) ? q.statements.map((st, si) =>
+          '<div style="margin:2px 0;">' + esc(typeof st === "object" ? (st.en || st.text || st.hi || "") : st) + '</div>'
+        ).join("") : "";
+        const optionsHtml = q.options.map((o, oi) => {
+          const correctOpt = oi === Number(q.answer);
+          const chosenOpt = validAnswer && oi === ua;
+          return '<div style="padding:5px 8px;margin:3px 0;border-radius:5px;border:1px solid ' +
+            (correctOpt ? '#16a34a' : (chosenOpt ? '#dc2626' : '#e2e8f0')) +
+            ';background:' + (correctOpt ? '#f0fdf4' : (chosenOpt ? '#fef2f2' : '#fff')) + ';">' +
+            '<strong>' + letters[oi] + '.</strong> ' + esc(optionText(o, "en")) +
+            (optionText(o, "hi") && optionText(o, "hi") !== optionText(o, "en") ? '<div style="color:#475569;margin-left:20px;">' + esc(optionText(o, "hi")) + '</div>' : '') +
+            (correctOpt ? ' <strong style="color:#15803d;">✓ Correct</strong>' : '') +
+            (chosenOpt && !correctOpt ? ' <strong style="color:#dc2626;">← Your choice</strong>' : '') +
+            '</div>';
+        }).join("");
+        const chosen = isSkipped ? "Not attempted / उत्तर नहीं दिया" :
+          "(" + letters[ua] + ") " + optionText(q.options[ua], "en") +
+          (optionText(q.options[ua], "hi") ? " / " + optionText(q.options[ua], "hi") : "");
+        const correctOption = "(" + letters[Number(q.answer)] + ") " +
+          optionText(q.options[Number(q.answer)], "en") +
+          (optionText(q.options[Number(q.answer)], "hi") ? " / " + optionText(q.options[Number(q.answer)], "hi") : "");
+        return `
+          <article style="border-bottom:1px solid #cbd5e1;padding:14px 0;font-size:13px;line-height:1.55;break-inside:avoid;page-break-inside:avoid;">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <strong>Q${idx + 1}. [${esc(q.subject || "General Studies")}]</strong><span>${status}</span>
+            </div>
+            <div style="margin-top:7px;color:#0f172a;"><strong>Question (English):</strong> ${esc(questionEn || "Question text")}</div>
+            ${questionHi ? '<div style="margin-top:3px;color:#334155;"><strong>प्रश्न (हिंदी):</strong> ' + esc(questionHi) + '</div>' : ''}
+            ${pairs ? '<div style="margin-top:6px;"><strong>Matching details:</strong>' + pairs + '</div>' : ''}
+            ${statements ? '<div style="margin-top:6px;"><strong>Statements:</strong>' + statements + '</div>' : ''}
+            <div style="margin-top:8px;"><strong>Options / विकल्प:</strong>${optionsHtml}</div>
+            <div style="margin-top:7px;color:#0f172a;"><strong>Your Answer / आपका उत्तर:</strong> ${esc(chosen)}</div>
+            <div style="margin-top:3px;color:#166534;"><strong>Correct Answer / सही उत्तर:</strong> ${esc(correctOption)}</div>
+            <div style="margin-top:6px;"><strong>Explanation (English):</strong> ${esc(q.exp_en || "Explanation not provided.")}</div>
+            <div style="margin-top:3px;color:#475569;"><strong>व्याख्या (हिंदी):</strong> ${esc(q.exp_hi || "हिंदी व्याख्या उपलब्ध नहीं है।")}</div>
+          </article>
+        `;
+      }).join("");
+      const summary = document.createElement("p");
+      summary.style.cssText = "font-weight:700;background:#eff6ff;padding:10px;border-radius:8px;";
+      summary.textContent = `Summary: ${correct} Correct • ${wrong} Wrong • ${skipped} Skipped | Total: ${QUESTIONS.length}`;
+      host.prepend(summary);
+    }
+
+    function showLeaderboardRows(rows, uidKey) {
+      // Rank by score, then by faster completion time. The listener receives
+      // the complete collection so ranks and percentiles update for everyone.
+      rows.sort((a, b) => Number(b.score || 0) - Number(a.score || 0) ||
+        Number(a.timeTakenSeconds || 0) - Number(b.timeTakenSeconds || 0));
+      const rankIndex = rows.findIndex(r => r.id === uidKey);
+      const rankEl = document.getElementById("res-rank");
+      const pctEl = document.getElementById("res-pct");
+      const statusEl = document.getElementById("lb-status");
+      const bodyEl = document.getElementById("lb-body");
+      const myPercentile = rankIndex >= 0 && rows.length
+        ? ((rows.length - rankIndex) / rows.length) * 100 : null;
+      if (rankEl) rankEl.textContent = rankIndex >= 0 ? `#${rankIndex + 1} / ${rows.length}` : "#-";
+      if (pctEl) pctEl.textContent = myPercentile === null ? "—" : myPercentile.toFixed(2) + "%";
+      if (statusEl) statusEl.textContent = `Live ranking active • ${rows.length} candidates • updates automatically`;
+      if (bodyEl) {
+        bodyEl.innerHTML = rows.slice(0, 10).map((r, i) => {
+          const percentile = rows.length ? ((rows.length - i) / rows.length) * 100 : 0;
+          return `
+            <tr style="${r.id === uidKey ? "background:#eff6ff;font-weight:700;" : ""}">
+              <td>#${i + 1}</td><td>${esc(r.name || r.displayName || "Student")}</td>
+              <td>${Number(r.score || 0)} / ${Number(r.maxScore || MAX_SCORE)}</td>
+              <td>${percentile.toFixed(2)}%</td>
+              <td>${esc(r.dateStr || r.date || "")}</td>
+            </tr>
+          `;
+        }).join("");
+        if (!rows.length) bodyEl.innerHTML = '<tr><td colspan="5">No scores submitted yet.</td></tr>';
+      }
+    }
+
+    async function submitTest() {
+      if (state.submitted) return;
+      clearInterval(timer);
+      state.submitted = true;
+      clearProgress();
+
+      const { correct, wrong, skipped, score } = calculateResultCounts();
+      const linearPct = Math.max(0, Math.min(100, (score / MAX_SCORE) * 100)).toFixed(2);
+      const dateStr = new Date().toLocaleString("en-IN");
+      const elapsedByClock = state.startedAt ? Math.floor((Date.now() - Number(state.startedAt)) / 1000) : 0;
+      const elapsedByTimer = DURATION_SEC - Number(state.remainingSec ?? DURATION_SEC);
+      const timeTakenSeconds = Math.max(0, Math.min(DURATION_SEC, Math.max(elapsedByClock, elapsedByTimer)));
+
+      document.getElementById("screen-test").classList.add("hidden");
+      document.getElementById("header-timer").classList.add("hidden");
+      document.getElementById("screen-result").classList.remove("hidden");
+      document.getElementById("res-name").textContent = state.name || "Candidate";
+      document.getElementById("res-score").textContent = `${score} / ${MAX_SCORE}`;
+      document.getElementById("res-pct").textContent = `${linearPct}%`;
+      document.getElementById("res-cw").textContent = `${correct}C / ${wrong}W / ${skipped}S`;
+      document.getElementById("res-time").textContent = formatElapsed(timeTakenSeconds);
+      document.getElementById("res-rank").textContent = "#-";
+      document.getElementById("lb-status").textContent = "Result calculated. Saving to live leaderboard…";
+      const pctEl = document.getElementById("res-pct");
+      if (pctEl) pctEl.textContent = "Waiting…";
+      renderAnswerReview(correct, wrong, skipped);
+
+      const resultData = {
+        testId: TEST_ID, name: state.name || "Candidate", displayName: state.name || "Candidate",
+        score: Number(score.toFixed(2)), maxScore: MAX_SCORE, correct, wrong, skipped,
+        correctCount: correct, wrongCount: wrong, skippedCount: skipped,
+        timeTakenSeconds, timeTaken: formatElapsed(timeTakenSeconds),
+        percentile: 0, percentage: Number(linearPct),
+        dateStr, date: dateStr
+      };
+      const histKey = `ja_history_${currentUser ? currentUser.uid : "guest"}`;
+      let hist = [];
+      try { hist = JSON.parse(localStorage.getItem(histKey) || "[]"); } catch {}
+      hist.unshift({ title: "UPSSSC UP Special — Mock Test 01", ...resultData });
+      try { localStorage.setItem(histKey, JSON.stringify(hist.slice(0, 20))); } catch {}
+      try { localStorage.setItem(`ja_last_result_${TEST_ID}`, JSON.stringify(resultData)); } catch {}
+
+      let uidKey = currentUser?.uid || null;
+      if (!uidKey) {
+        try {
+          uidKey = (await Promise.race([
+            authReady.then(u => (u || currentUser)?.uid || null),
+            new Promise(resolve => setTimeout(() => resolve(null), 5000))
+          ])) || null;
+        } catch (e) { console.warn("Auth wait failed:", e); }
+      }
+
+      if (!db) {
+        document.getElementById("lb-status").textContent =
+          "Offline result saved on this device only. Firebase connection failed: " +
+          (authError?.code || authError?.message || "not initialized");
+        return;
+      }
+      if (!uidKey) {
+        document.getElementById("lb-status").textContent =
+          "Result shown on this device; online save needs sign-in. " +
+          (authError?.code || authError?.message || "Authentication timed out");
+        return;
+      }
+
+      const payload = { ...resultData, createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
+      const firestoreTimeout = (promise, ms = 12000) => Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error("Firestore request timed out after " + ms + " ms")), ms))
+      ]);
+      let personalHistorySaved = false;
+      let profileSummarySaved = false;
+      try {
+        const userRef = doc(collection(db, "users", uidKey, "attempts"));
+        await firestoreTimeout(setDoc(userRef, {
+          ...payload,
+          title: "Daily Quiz Day 2 · 26 Dec 2026",
+          exam: "UPSSSC UP Special",
+          testId: TEST_ID,
+          savedAt: serverTimestamp()
+        }));
+        personalHistorySaved = true;
+      } catch (e) {
+        console.error("PERSONAL_HISTORY_SAVE_ERR:", e);
+        document.getElementById("lb-status").textContent =
+          "Attempt history save failed; profile and leaderboard will still be attempted: " + (e.code || e.message);
+      }
+      try {
+        await firestoreTimeout(setDoc(doc(db, "users", uidKey), {
+          uid: uidKey,
+          name: resultData.name,
+          latestAttempt: { ...resultData, title: "Daily Quiz Day 2 · 26 Dec 2026", exam: "Daily Quiz", testId: TEST_ID },
+          latestAttemptAt: serverTimestamp()
+        }, { merge: true }));
+        profileSummarySaved = true;
+      } catch (e) {
+        console.error("PROFILE_SUMMARY_SAVE_ERR:", e);
+        document.getElementById("lb-status").textContent =
+          "Profile summary save failed; attempt history and leaderboard will still be attempted: " + (e.code || e.message);
+      }
+      const lbRef = doc(db, "leaderboards", TEST_ID, "entries", uidKey);
+      try {
+        document.getElementById("lb-status").textContent = "Saving your result to Firebase…";
+        await Promise.race([
+          setDoc(lbRef, payload, { merge: true }),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("Firestore save timed out after 12 seconds")), 12000))
+        ]);
+        document.getElementById("lb-status").textContent = personalHistorySaved && profileSummarySaved
+          ? "Result saved to your Dashboard and live leaderboard. Fetching live ranking…"
+          : personalHistorySaved
+            ? "Attempt history and leaderboard saved; profile summary sync needs attention. Fetching live ranking…"
+            : profileSummarySaved
+              ? "Profile summary and leaderboard saved; attempt history write needs attention. Fetching live ranking…"
+              : "Leaderboard saved; personal Dashboard history and profile summary need attention.";
+      } catch (e) {
+        console.error("LEADERBOARD_SAVE_ERR:", e);
+        document.getElementById("lb-status").textContent =
+          "Online save failed: " + (e.code || e.message) + ". Check Firestore rules for leaderboards.";
+        return;
+      }
+
+      let receivedSnapshot = false;
+      try {
+        const entriesRef = collection(db, "leaderboards", TEST_ID, "entries");
+        if (leaderboardUnsubscribe) leaderboardUnsubscribe();
+        // Subscribe to the whole test collection: Firestore pushes every new
+        // score/update in real time; client sorting keeps score/time tie-breaks consistent.
+        leaderboardUnsubscribe = onSnapshot(entriesRef, (snap) => {
+          receivedSnapshot = true;
+          const rows = [];
+          snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+          showLeaderboardRows(rows, uidKey);
+        }, (e) => {
+          console.error("LEADERBOARD_READ_ERR:", e);
+          document.getElementById("res-rank").textContent = "#-";
+          document.getElementById("lb-status").textContent =
+            "Saved, but leaderboard read failed: " + (e.code || e.message) + ". Check Firestore read rules.";
+        });
+        setTimeout(() => {
+          if (!receivedSnapshot) {
+            document.getElementById("lb-status").textContent =
+              "Result saved. Leaderboard response is delayed; refresh this result page later.";
+          }
+        }, 10000);
+      } catch (e) {
+        document.getElementById("lb-status").textContent =
+          "Result saved, but leaderboard could not load: " + (e.code || e.message);
+      }
+
+    }
+
+    // Mark the UI engine ready before starting the independent Firebase connection.
+    window.__mockEngineReady = true;
+    // Bind all test controls first; Firebase initializes independently and cannot block Start.
+    initializeFirebaseInBackground();
+
+    // Firebase is optional for starting the test; report slow auth without blocking the UI.
+    setTimeout(() => {
+      const st = document.getElementById("auth-status");
+      if (st && /Connecting/i.test(st.textContent)) {
+        st.textContent = "Firebase is taking too long. You can still start the test; online saving may be unavailable.";
+      }
+    }, 8000);
+
+  </script>
+</body>
+</html>
