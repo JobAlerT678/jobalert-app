@@ -12,7 +12,7 @@
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import{getFirestore,doc,getDoc}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-const cfg={apiKey:"AIzaSyC1o7kiSLjxs3u8y4X2mB3EkrIxfaepC8I",authDomain:"jobalert-630e0.firebaseapp.com",projectId:"jobalert-630e0",storageBucket:"jobalert-630e0.firebasestorage.app",messagingSenderId:"1047398779477",appId:"1:17f719c90b1d88a3e4e2dc"};
+const cfg={apiKey:"AIzaSyC1o7kiSLjxs3u8y4X2mB3EkrIxfaepC8I",authDomain:"jobalert-630e0.firebaseapp.com",projectId:"jobalert-630e0",storageBucket:"jobalert-630e0.firebasestorage.app",messagingSenderId:"1047398779477",appId:"1:1047398779477:web:17f719c90b1d88a3e4e2dc"};
 const app=initializeApp(cfg),db=getFirestore(app),$=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let data={categories:[],tests:[]},current=null;
 function showLibrary(){
