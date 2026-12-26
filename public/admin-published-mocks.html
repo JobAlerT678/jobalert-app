@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10234f"><title>JobAlerT Mock Tests</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fc;color:#152344;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}.top{background:#10234f;color:white;padding:20px max(18px,calc((100% - 1050px)/2))}.top a{color:#dce6ff;text-decoration:none;font-weight:700}.wrap{max-width:1050px;margin:28px auto;padding:0 18px}.muted{color:#64748b}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.card{background:white;border:1px solid #e1e8f3;border-radius:14px;padding:18px}.card h2,.card h3{margin:0 0 8px}.btn{border:0;border-radius:9px;background:#315be8;color:white;font-weight:800;padding:11px 15px;cursor:pointer}.testhead{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.q{margin:14px 0;padding:15px;border:1px solid #e2e8f0;border-radius:12px;background:white}.opt{display:block;margin:8px 0;padding:10px;border:1px solid #dbe3ef;border-radius:8px;cursor:pointer}.opt input{margin-right:8px}.correct{border-color:#159568;background:#eaf8f2}.wrong{border-color:#d45b5b;background:#fff0f0}.hide{display:none}.empty{padding:28px;text-align:center;color:#64748b;background:#fff;border:1px dashed #cbd5e1;border-radius:12px}
+</style>
+</head><body>
+<header class="top"><a href="./index.html">← JobAlerT Home</a><h1 style="margin:12px 0 4px">Mock Test Library</h1><div style="color:#cbd8f3">Admin Panel से प्रकाशित नए Mock Tests</div></header>
+<main class="wrap"><div id="status" class="muted">Mock tests लोड हो रहे हैं…</div><section id="library"></section><section id="attempt" class="hide"></section></main>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import{getFirestore,doc,getDoc}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyC1o7kiSLjxs3u8y4X2mB3EkrIxfaepC8I",authDomain:"jobalert-630e0.firebaseapp.com",projectId:"jobalert-630e0",storageBucket:"jobalert-630e0.firebasestorage.app",messagingSenderId:"1047398779477",appId:"1:17f719c90b1d88a3e4e2dc"};
+const app=initializeApp(cfg),db=getFirestore(app),$=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let data={categories:[],tests:[]},current=null;
+function showLibrary(){
+ const host=$("library");$("attempt").classList.add("hide");host.classList.remove("hide");
+ if(!data.tests.length){host.innerHTML='<div class="empty">अभी कोई नया Mock Test publish नहीं हुआ है।</div>';return;}
+ host.innerHTML=data.categories.map(cat=>{const tests=data.tests.filter(t=>t.categoryId===cat.id);return tests.length?'<div style="margin:24px 0"><h2>'+esc(cat.name)+'</h2><div class="grid">'+tests.map(t=>'<article class="card"><h3>'+esc(t.title)+'</h3><p class="muted">'+(t.questions||[]).length+' Questions · '+(+t.minutes||60)+' Minutes</p><button class="btn" data-open="'+esc(t.id)+'">Start Mock</button></article>').join("")+'</div></div>':""}).join("");
+ host.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>startTest(b.dataset.open));
+}
+function startTest(id){
+ current=data.tests.find(t=>t.id===id);if(!current)return;const qs=current.questions||[];
+ $("library").classList.add("hide");const host=$("attempt");host.classList.remove("hide");
+ host.innerHTML='<div class="card"><div class="testhead"><div><h2>'+esc(current.title)+'</h2><p class="muted">'+qs.length+' Questions · '+(+current.minutes||60)+' Minutes</p></div><button class="btn" id="back">Back to Tests</button></div><form id="testForm">'+qs.map((q,i)=>'<div class="q"><b>Q'+(i+1)+'. '+esc(q.text)+'</b>'+q.options.map((o,j)=>'<label class="opt"><input type="radio" name="q'+i+'" value="'+j+'"> '+esc(o)+'</label>').join("")+'</div>').join("")+'<button class="btn" type="submit">Submit Mock</button></form><div id="score" style="margin-top:18px"></div></div>';
+ $("back").onclick=showLibrary;$("testForm").onsubmit=e=>{e.preventDefault();let score=0,review=[];qs.forEach((q,i)=>{const chosen=host.querySelector('input[name="q'+i+'"]:checked'),v=chosen?+chosen.value:-1;if(v===+q.answer)score++;review.push('<div class="q"><b>Q'+(i+1)+'. '+esc(q.text)+'</b><p class="'+(v===+q.answer?'correct':'wrong')+'">Your answer: '+(v<0?'Not attempted':esc(q.options[v]))+'</p><p>Correct answer: '+esc(q.options[+q.answer])+'</p></div>')});$("score").innerHTML='<h2>Score: '+score+' / '+qs.length+'</h2>'+review.join("");host.querySelectorAll('input,button[type=submit]').forEach(x=>x.disabled=true);};
+}
+try{const snap=await getDoc(doc(db,"mock_website_content","public"));if(snap.exists())data={categories:Array.isArray(snap.data().categories)?snap.data().categories:[],tests:Array.isArray(snap.data().tests)?snap.data().tests:[]};$("status").textContent="Live content loaded · "+data.categories.length+" sections · "+data.tests.length+" tests";showLibrary();const id=new URLSearchParams(location.search).get("test");if(id)startTest(id);}catch(e){$("status").textContent="Mock tests load नहीं हुए: "+(e.code||e.message)+" · Firestore Rules जाँचें।";}
+</script></body></html>
