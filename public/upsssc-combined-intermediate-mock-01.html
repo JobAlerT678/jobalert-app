@@ -278,7 +278,7 @@
     <div id="screen-result" class="hidden">
       <div class="card">
         <span class="badge">JobAlerT (@JobAlerT678) — Official Result Card</span>
-        <h2 style="margin:4px 0;">Daily Quiz — Day 2</h2>
+        <h2 style="margin:4px 0;">UPSSSC Combined Intermediate Level — Mock Test 01</h2>
         <p style="font-size:13px;color:#475569;margin:0;">Candidate: <strong id="res-name"></strong></p>
 
         <div class="grid-stats">
@@ -829,7 +829,7 @@
       const histKey = `ja_history_${currentUser ? currentUser.uid : "guest"}`;
       let hist = [];
       try { hist = JSON.parse(localStorage.getItem(histKey) || "[]"); } catch {}
-      hist.unshift({ title: "UPSSSC UP Special — Mock Test 01", ...resultData });
+      hist.unshift({ title: "UPSSSC Combined Intermediate Level — Mock Test 01", ...resultData });
       try { localStorage.setItem(histKey, JSON.stringify(hist.slice(0, 20))); } catch {}
       try { localStorage.setItem(`ja_last_result_${TEST_ID}`, JSON.stringify(resultData)); } catch {}
 
@@ -867,8 +867,8 @@
         const userRef = doc(collection(db, "users", uidKey, "attempts"));
         await firestoreTimeout(setDoc(userRef, {
           ...payload,
-          title: "Daily Quiz Day 2 · 26 Dec 2026",
-          exam: "UPSSSC UP Special",
+          title: "UPSSSC Combined Intermediate Level — Mock Test 01",
+          exam: "UPSSSC Combined Intermediate Level",
           testId: TEST_ID,
           savedAt: serverTimestamp()
         }));
@@ -882,7 +882,7 @@
         await firestoreTimeout(setDoc(doc(db, "users", uidKey), {
           uid: uidKey,
           name: resultData.name,
-          latestAttempt: { ...resultData, title: "Daily Quiz Day 2 · 26 Dec 2026", exam: "Daily Quiz", testId: TEST_ID },
+          latestAttempt: { ...resultData, title: "UPSSSC Combined Intermediate Level — Mock Test 01", exam: "UPSSSC Combined Intermediate Level", testId: TEST_ID },
           latestAttemptAt: serverTimestamp()
         }, { merge: true }));
         profileSummarySaved = true;
