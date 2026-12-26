@@ -655,25 +655,55 @@
         const raw = answers[q.id];
         const hasAnswer = raw !== undefined && raw !== null && raw !== "";
         const ua = hasAnswer ? Number(raw) : -1;
-        const isCorrect = hasAnswer && Number.isInteger(ua) && ua === Number(q.answer);
-        const isSkipped = !hasAnswer || !Number.isInteger(ua) || ua < 0 || ua >= q.options.length;
+        const validAnswer = Number.isInteger(ua) && ua >= 0 && ua < q.options.length;
+        const isCorrect = hasAnswer && validAnswer && ua === Number(q.answer);
+        const isSkipped = !hasAnswer || !validAnswer;
         const status = isSkipped
           ? '<span style="color:#64748b;font-weight:700;">SKIPPED / छोड़ा गया</span>'
           : (isCorrect
-            ? '<span style="color:#15803d;font-weight:700;">CORRECT (+1) / सही</span>'
-            : '<span style="color:#dc2626;font-weight:700;">WRONG (-0.25) / गलत</span>');
-        const chosen = isSkipped
-          ? "Not attempted / उत्तर नहीं दिया"
-          : "(" + String.fromCharCode(65 + ua) + ") " + (q.options[ua]?.en || "");
-        const correctOption = "(" + String.fromCharCode(65 + Number(q.answer)) + ") " + (q.options[Number(q.answer)]?.en || "");
+            ? '<span style="color:#15803d;font-weight:700;">CORRECT / सही</span>'
+            : '<span style="color:#dc2626;font-weight:700;">WRONG / गलत</span>');
+        const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        const optionText = (o, lang) => (o && typeof o === "object" ? (o[lang] || o.en || o.hi || "") : String(o ?? ""));
+        const questionEn = q.en_q || q.en_intro || q.question_en || q.question || q.text || q.statement_en || "";
+        const questionHi = q.hi_q || q.hi_intro || q.question_hi || q.statement_hi || "";
+        const pairs = Array.isArray(q.pairs) ? q.pairs.map(p =>
+          '<div style="margin:2px 0;">' + esc(p.l1 || "") + ' &nbsp; — &nbsp; ' + esc(p.l2 || "") + '</div>'
+        ).join("") : "";
+        const statements = Array.isArray(q.statements) ? q.statements.map((st, si) =>
+          '<div style="margin:2px 0;">' + esc(typeof st === "object" ? (st.en || st.text || st.hi || "") : st) + '</div>'
+        ).join("") : "";
+        const optionsHtml = q.options.map((o, oi) => {
+          const correctOpt = oi === Number(q.answer);
+          const chosenOpt = validAnswer && oi === ua;
+          return '<div style="padding:5px 8px;margin:3px 0;border-radius:5px;border:1px solid ' +
+            (correctOpt ? '#16a34a' : (chosenOpt ? '#dc2626' : '#e2e8f0')) +
+            ';background:' + (correctOpt ? '#f0fdf4' : (chosenOpt ? '#fef2f2' : '#fff')) + ';">' +
+            '<strong>' + letters[oi] + '.</strong> ' + esc(optionText(o, "en")) +
+            (optionText(o, "hi") && optionText(o, "hi") !== optionText(o, "en") ? '<div style="color:#475569;margin-left:20px;">' + esc(optionText(o, "hi")) + '</div>' : '') +
+            (correctOpt ? ' <strong style="color:#15803d;">✓ Correct</strong>' : '') +
+            (chosenOpt && !correctOpt ? ' <strong style="color:#dc2626;">← Your choice</strong>' : '') +
+            '</div>';
+        }).join("");
+        const chosen = isSkipped ? "Not attempted / उत्तर नहीं दिया" :
+          "(" + letters[ua] + ") " + optionText(q.options[ua], "en") +
+          (optionText(q.options[ua], "hi") ? " / " + optionText(q.options[ua], "hi") : "");
+        const correctOption = "(" + letters[Number(q.answer)] + ") " +
+          optionText(q.options[Number(q.answer)], "en") +
+          (optionText(q.options[Number(q.answer)], "hi") ? " / " + optionText(q.options[Number(q.answer)], "hi") : "");
         return `
-          <article style="border-bottom:1px solid #cbd5e1;padding:12px 0;font-size:13px;line-height:1.55;break-inside:avoid;">
+          <article style="border-bottom:1px solid #cbd5e1;padding:14px 0;font-size:13px;line-height:1.55;break-inside:avoid;page-break-inside:avoid;">
             <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-              <strong>Q${idx + 1}. [${esc(q.subject)}]</strong><span>${status}</span>
+              <strong>Q${idx + 1}. [${esc(q.subject || "General Studies")}]</strong><span>${status}</span>
             </div>
-            <div style="margin-top:5px;color:#0f172a;"><strong>Your Answer / आपका उत्तर:</strong> ${esc(chosen)}</div>
+            <div style="margin-top:7px;color:#0f172a;"><strong>Question (English):</strong> ${esc(questionEn || "Question text")}</div>
+            ${questionHi ? '<div style="margin-top:3px;color:#334155;"><strong>प्रश्न (हिंदी):</strong> ' + esc(questionHi) + '</div>' : ''}
+            ${pairs ? '<div style="margin-top:6px;"><strong>Matching details:</strong>' + pairs + '</div>' : ''}
+            ${statements ? '<div style="margin-top:6px;"><strong>Statements:</strong>' + statements + '</div>' : ''}
+            <div style="margin-top:8px;"><strong>Options / विकल्प:</strong>${optionsHtml}</div>
+            <div style="margin-top:7px;color:#0f172a;"><strong>Your Answer / आपका उत्तर:</strong> ${esc(chosen)}</div>
             <div style="margin-top:3px;color:#166534;"><strong>Correct Answer / सही उत्तर:</strong> ${esc(correctOption)}</div>
-            <div style="margin-top:5px;"><strong>Explanation (English):</strong> ${esc(q.exp_en || "Explanation not provided.")}</div>
+            <div style="margin-top:6px;"><strong>Explanation (English):</strong> ${esc(q.exp_en || "Explanation not provided.")}</div>
             <div style="margin-top:3px;color:#475569;"><strong>व्याख्या (हिंदी):</strong> ${esc(q.exp_hi || "हिंदी व्याख्या उपलब्ध नहीं है।")}</div>
           </article>
         `;
