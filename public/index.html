@@ -800,7 +800,7 @@ function renderUPOtherStateSections(){
 function renderUPSSSCSections(){
  const sections=[
   {id:'up_special',short:'UP',name:'UP SPECIAL',desc:'Uttar Pradesh General Knowledge and state-specific practice.',meta:'3 Tests Available',live:true},
-  {id:'up_vpo_vdo',short:'VPO',name:'VPO / VDO',desc:'Village Panchayat Officer and Village Development Officer practice.',meta:'Test series planned'},
+  {id:'up_vpo_vdo',short:'VPO',name:'UPSSSC COMBINED INTERMEDIATE LEVEL EXAMINATION 2026',desc:'Village Panchayat Officer and Village Development Officer practice.',meta:'Test series planned'},
   {id:'up_ja_steno',short:'JA',name:'JUNIOR ASSISTANT / STENOGRAPHER',desc:'Junior Assistant and Stenographer recruitment practice.',meta:'Test series planned'},
   {id:'up_other',short:'UP+',name:'OTHER UPSSSC EXAMS',desc:'Other UPSSSC recruitment examinations and practice sets.',meta:'Test series planned'}
  ];
@@ -823,7 +823,7 @@ function renderTestDetails(){
  if(id==='upsssc'){renderUPSSSCSections();return;}
  if(id==='up_special'){renderUPSpecialTests();return;}
  if(id==='rajasthan'||id==='up_police'||id==='other_state'||id==='up_vpo_vdo'||id==='up_ja_steno'||id==='up_other'){
-  const names={rajasthan:'Rajasthan State Exam',up_police:'UP Police Exam',other_state:'Other State Exams',up_vpo_vdo:'UPSSSC VPO / VDO',up_ja_steno:'UPSSSC Junior Assistant / Stenographer',up_other:'Other UPSSSC Exams'};
+  const names={rajasthan:'Rajasthan State Exam',up_police:'UP Police Exam',other_state:'Other State Exams',up_vpo_vdo:'UPSSSC Combined Intermediate Level Examination 2026',up_ja_steno:'UPSSSC Junior Assistant / Stenographer',up_other:'Other UPSSSC Exams'};
   const back=id.startsWith('up_')?'upsssc':'up_other_state';
   appView.innerHTML=`<div class="wrap dashboard-wrap"><a class="link" href="#/test-details?test=${back}">← Back</a><div class="section-head" style="margin:22px 0"><div><div class="kicker">EXAM SECTION</div><h1 style="font-size:clamp(30px,5vw,42px);margin:8px 0">${names[id]}</h1><p class="sub">This section is ready for its test series. Published tests will appear here.</p></div></div><div class="exam-card"><span class="category-chip">COMING SOON</span><h3>${names[id]}</h3><p>Tests will be added to this section as they are prepared.</p></div></div>`;
   return;
