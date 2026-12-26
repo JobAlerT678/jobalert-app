@@ -7,6 +7,7 @@ on:
     paths:
       - "public/up-pcs-2026-hard-gs-mock-1.html"
       - "public/index.html"
+      - "public/admin-published-mocks.html"
       - "public/ssc-railway-hard-mock-01.html"
       - "public/full-length-mock-engine.js"
       - ".github/workflows/validate-mock.yml"
@@ -46,3 +47,16 @@ jobs:
         run: node --check /tmp/dashboard.js
       - name: Check full-length mock engine JavaScript syntax
         run: node --check public/full-length-mock-engine.js
+      - name: Extract Admin Published Mock JavaScript
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("public/admin-published-mocks.html").read_text(encoding="utf-8")
+          scripts = re.findall(r'<script type="module">([\\s\\S]*?)</script>', html)
+          if len(scripts) != 1:
+              raise SystemExit(f"Expected one mock library module script, found {len(scripts)}")
+          Path("/tmp/admin-published-mocks.js").write_text(scripts[0], encoding="utf-8")
+          PY
+      - name: Check Admin Published Mock JavaScript syntax
+        run: node --check /tmp/admin-published-mocks.js
