@@ -853,8 +853,23 @@ function renderUPSSSCCombinedMocks(){
  const cards=`<article class="exam-card series-test-card"><div class="exam-icon">01</div><span class="category-chip live-chip">● AVAILABLE NOW</span><h3>UPSSSC COMBINED INTERMEDIATE LEVEL — MOCK TEST 01</h3><p>100 bilingual questions covering the official examination syllabus, including the 20-question Uttar Pradesh special section.</p><div class="meta"><span>100 Questions</span><span>120 Minutes</span><span>100 Marks</span><span>+1 / −0.25</span><span>Hindi + English</span></div><a class="btn primary" href="./upsssc-combined-intermediate-mock-01.html">Start / Resume Mock 01 →</a></article>`;
  appView.innerHTML=`<div class="wrap dashboard-wrap"><a class="link" href="#/test-details?test=upsssc">← Back to UPSSSC Exam</a><div class="section-head" style="margin:22px 0"><div><div class="kicker">UPSSSC · COMBINED INTERMEDIATE LEVEL EXAMINATION 2026</div><h1 style="font-size:clamp(30px,5vw,42px);margin:8px 0">MOCK TEST SERIES</h1><p class="sub">Full-length bilingual mock tests based on the examination syllabus.</p></div><span class="cloud-badge">☁ Student Cloud History</span></div><div class="exam-grid">${cards}</div></div>`;
 }
+async function appendAdminPublishedTests(sectionId){
+ try{
+  const snap=await firestoreWithTimeout(getDoc(doc(db,"mock_website_content","public")));
+  if(!snap.exists()||!sectionId)return;
+  const data=snap.data()||{},cats=Array.isArray(data.categories)?data.categories:[],tests=Array.isArray(data.tests)?data.tests:[];
+  const matching=tests.filter(t=>t&&t.categoryId===sectionId&&Array.isArray(t.questions)&&t.questions.length);
+  if(!matching.length||!appView.isConnected)return;
+  if(!location.hash.includes("test="+encodeURIComponent(sectionId)))return;
+  const wrap=appView.querySelector(".dashboard-wrap");if(!wrap)return;
+  let host=wrap.querySelector("[data-admin-published-tests]");
+  if(!host){host=document.createElement("section");host.setAttribute("data-admin-published-tests","1");host.style.marginTop="24px";wrap.appendChild(host);}
+  host.innerHTML='<div class="section-head"><div><div class="kicker">ADMIN PUBLISHED</div><h2 style="font-size:24px">इस Section के नए Mock Tests</h2><p class="sub">Admin Panel से जोड़े गए प्रश्न</p></div></div><div class="exam-grid">'+matching.map(t=>'<article class="exam-card"><span class="category-chip live-chip">ADMIN ADDED</span><h3>'+esc(t.title||"Mock Test")+'</h3><p>'+(t.questions||[]).length+' Questions · '+(+t.minutes||60)+' Minutes</p><a class="btn primary" href="./admin-published-mocks.html?test='+encodeURIComponent(t.id)+'">Start Mock Test →</a></article>').join("")+'</div>';
+ }catch(e){console.warn("Admin published mock tests unavailable",e);}
+}
 function renderTestDetails(){
  const id=(location.hash.split('?test=')[1]||'pcs').split('&')[0];
+ appendAdminPublishedTests(id);
  if(id==='teaching'){renderTeachingSections();return;}
  if(id==='ssc'){renderSSCSections();return;}
  if(id==='railway'){renderRailwaySections();return;}
