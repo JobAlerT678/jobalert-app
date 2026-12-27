@@ -229,6 +229,7 @@
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
         <button id="btn-start" class="btn btn-primary" type="button">Start Mock Test</button>
         <a href="./index.html#/dashboard" class="btn btn-light">Back to Dashboard</a>
+        <a id="go-to-result-page" href="?view=previous-result" class="btn btn-light hidden">Go to Result Page / परिणाम देखें</a>
       </div>
       <p id="auth-status" style="font-size:12px;color:#64748b;margin-top:10px;">TEST ENGINE v2 — UI ready; Firebase connects in background.</p>
     </div>
@@ -793,6 +794,7 @@
       document.getElementById("screen-test").classList.add("hidden");
       document.getElementById("header-timer").classList.add("hidden");
       document.getElementById("screen-result").classList.remove("hidden");
+      persistResultPageSnapshot();
       document.getElementById("res-name").textContent = state.name || "Candidate";
       document.getElementById("res-score").textContent = `${score} / ${MAX_SCORE}`;
       document.getElementById("res-pct").textContent = `${linearPct}%`;
@@ -817,7 +819,8 @@
       try { hist = JSON.parse(localStorage.getItem(histKey) || "[]"); } catch {}
       hist.unshift({ title: "Daily Quiz Day 1 · 25 Dec 2026", ...resultData });
       try { localStorage.setItem(histKey, JSON.stringify(hist.slice(0, 20))); } catch {}
-      try { localStorage.setItem(`ja_last_result_${TEST_ID}`, JSON.stringify(resultData)); } catch {}
+      try { localStorage.setItem(`ja_last_result_${TEST_ID}`, JSON.stringify(resultData));
+      document.getElementById("go-to-result-page")?.classList.remove("hidden"); } catch {}
 
       let uidKey = currentUser?.uid || null;
       if (!uidKey) {
@@ -926,6 +929,36 @@
           "Result saved, but leaderboard could not load: " + (e.code || e.message);
       }
 
+    }
+
+    function persistResultPageSnapshot() {
+      try {
+        const result = document.getElementById("screen-result");
+        if (!result || result.classList.contains("hidden")) return;
+        localStorage.setItem("ja_result_page_" + TEST_ID, result.innerHTML);
+      } catch (e) { console.warn("Result page snapshot could not be saved:", e); }
+    }
+    function openPreviousResultPage() {
+      try {
+        const snapshot = localStorage.getItem("ja_result_page_" + TEST_ID);
+        if (!snapshot) return;
+        const result = document.getElementById("screen-result");
+        if (!result) return;
+        result.innerHTML = snapshot;
+        document.getElementById("screen-start")?.classList.add("hidden");
+        document.getElementById("screen-test")?.classList.add("hidden");
+        document.getElementById("header-timer")?.classList.add("hidden");
+        result.classList.remove("hidden");
+        document.title = document.title + " — Previous Result";
+      } catch (e) { console.warn("Previous result page could not be opened:", e); }
+    }
+    const resultPageButton = document.getElementById("go-to-result-page");
+    if (resultPageButton) {
+      const hasSavedResult = !!localStorage.getItem("ja_result_page_" + TEST_ID);
+      resultPageButton.classList.toggle("hidden", !hasSavedResult);
+    }
+    if (new URLSearchParams(location.search).get("view") === "previous-result") {
+      openPreviousResultPage();
     }
 
     // Mark the UI engine ready before starting the independent Firebase connection.
