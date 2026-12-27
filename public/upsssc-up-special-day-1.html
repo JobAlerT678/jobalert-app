@@ -375,6 +375,8 @@
           panel.classList.remove("hidden");
           const start = document.getElementById("btn-start");
           if (start) start.textContent = "Re-attempt Test →";
+          const resultButton = document.getElementById("go-to-result-page");
+          if (resultButton) resultButton.classList.remove("hidden");
         }
       } catch (e) { console.warn("Previous result lookup skipped:", e); }
     }
@@ -930,11 +932,27 @@
     }
     function openPreviousResultPage() {
       try {
-        const snapshot = localStorage.getItem("ja_result_page_" + TEST_ID);
-        if (!snapshot) return;
         const result = document.getElementById("screen-result");
         if (!result) return;
-        result.innerHTML = snapshot;
+        const snapshot = localStorage.getItem("ja_result_page_" + TEST_ID);
+        if (snapshot) result.innerHTML = snapshot;
+        else {
+          let saved = null;
+          try { saved = JSON.parse(localStorage.getItem("ja_last_result_" + TEST_ID) || "null"); } catch {}
+          if (!saved || !Number.isFinite(Number(saved.score))) {
+            const status = document.getElementById("auth-status");
+            if (status) status.textContent = "Previous result details are not cached on this device. Sign in and reopen this test to load your saved attempt.";
+            return;
+          }
+          document.getElementById("res-name").textContent = saved.name || saved.displayName || "Candidate";
+          document.getElementById("res-score").textContent = Number(saved.score) + " / " + (saved.maxScore || MAX_SCORE);
+          document.getElementById("res-rank").textContent = "See live leaderboard";
+          document.getElementById("res-pct").textContent = Number(saved.percentage || saved.percentile || 0).toFixed(2) + "%";
+          document.getElementById("res-cw").textContent = (saved.correctCount ?? saved.correct ?? "—") + "C / " + (saved.wrongCount ?? saved.wrong ?? "—") + "W / " + (saved.skippedCount ?? saved.skipped ?? "—") + "S";
+          document.getElementById("res-time").textContent = saved.timeTaken || "—";
+          document.getElementById("lb-status").textContent = "Saved previous-attempt summary. Detailed answer review is not cached for this attempt.";
+          document.getElementById("review-list").innerHTML = "<p>Detailed answer review is not cached for this attempt.</p>";
+        }
         document.getElementById("screen-start")?.classList.add("hidden");
         document.getElementById("screen-test")?.classList.add("hidden");
         document.getElementById("header-timer")?.classList.add("hidden");
