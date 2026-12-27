@@ -54,9 +54,9 @@ jobs:
           from pathlib import Path
           import re
           html = Path("public/daily-quiz-day-3-2026-12-27.html").read_text(encoding="utf-8")
-          scripts = re.findall(r'<script>([\\s\\S]*?)</script>', html)
+          scripts = re.findall(r'<script data-mock-engine>([\s\S]*?)</script>', html)
           if len(scripts) != 1:
-              raise SystemExit(f"Expected one Day 3 script, found {len(scripts)}")
+              raise SystemExit(f"Expected one Day 3 mock engine script, found {len(scripts)}")
           Path("/tmp/daily-quiz-day-3.js").write_text(scripts[0], encoding="utf-8")
           print(f"Extracted {len(scripts[0])} JavaScript characters")
           PY
