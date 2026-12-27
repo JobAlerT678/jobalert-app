@@ -525,6 +525,42 @@ const app=initializeApp(firebaseConfig);const db=getFirestore(app);let auth;try{
 const googleProvider=new GoogleAuthProvider(),appView=document.getElementById("app-view"),navActions=document.getElementById("nav-actions");let currentUser=null,authReadyResolve;const authReady=new Promise(resolve=>{authReadyResolve=resolve;});
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function firestoreWithTimeout(promise,ms=9000){return new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error("Firebase request timed out")),ms);Promise.resolve(promise).then(value=>{clearTimeout(timer);resolve(value)},error=>{clearTimeout(timer);reject(error)})})}
+async function decorateSavedTestCards(){
+ const user=currentUser;
+ if(!user||user.isAnonymous)return;
+ const tests=[
+  ["daily-quiz-day-1-2026-12-25.html","jobalert_daily_quiz_day_1_2026_12_25"],
+  ["daily-quiz-day-2-2026-12-26.html","jobalert_daily_quiz_day_2_2026_12_26"],
+  ["daily-quiz-day-3-2026-12-27.html","jobalert_daily_quiz_day_3_2026_12_27"],
+  ["up-pcs-2026-hard-gs-mock-1.html","up-pcs-2026-hard-gs-1"]
+ ];
+ for(const [file,testId] of tests){
+  const links=[...document.querySelectorAll('a[href*="'+file+'"]')];
+  if(!links.length)continue;
+  try{
+   const own=await firestoreWithTimeout(getDoc(doc(db,"leaderboards",testId,"entries",user.uid)));
+   if(!own.exists())continue;
+   const data=own.data()||{};
+   if(typeof data.score!=="number")continue;
+   let rank="Unavailable";
+   try{
+    const snap=await firestoreWithTimeout(getDocs(collection(db,"leaderboards",testId,"entries")));
+    const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
+    rows.sort((a,b)=>Number(b.score||0)-Number(a.score||0)||Number(a.timeTakenSeconds||0)-Number(b.timeTakenSeconds||0));
+    const pos=rows.findIndex(x=>x.id===user.uid);
+    if(pos>=0)rank="#"+(pos+1)+" / "+rows.length;
+   }catch(e){console.warn("Card rank lookup failed",testId,e)}
+   for(const link of links){
+    const card=link.closest(".exam-card");
+    if(!card)continue;
+    let line=card.querySelector(".ja-saved-test-result");
+    if(!line){line=document.createElement("div");line.className="ja-saved-test-result";line.style.cssText="margin:10px 0;padding:8px 10px;border-radius:8px;background:#eff6ff;color:#1e3a8a;font-size:12px;font-weight:700;line-height:1.6";link.parentNode.insertBefore(line,link)}
+    line.textContent="Your Score: "+data.score+" / "+(data.maxScore||"—")+"  ·  Live Rank: "+rank;
+    link.textContent="Re-attempt Test →";
+   }
+  }catch(e){console.warn("Saved test card lookup failed",testId,e)}
+ }
+}
 function renderNav(){navActions.innerHTML=currentUser?'<a class="btn outline" id="nav-dashboard" href="#/dashboard">My Dashboard</a><button class="btn primary" id="nav-logout" type="button">Sign Out</button>':'<a class="btn outline" href="#/login">Login</a><a class="btn primary" href="#/login">Get Started</a>';const d=document.getElementById("nav-dashboard");if(d)d.onclick=async e=>{e.preventDefault();d.setAttribute("aria-busy","true");try{await authReady;const u=auth.currentUser||currentUser;if(!u||u.isAnonymous){location.hash="#/login";renderLogin();return}currentUser=u;if(location.hash!=="#/dashboard")location.hash="#/dashboard";else await renderDashboard()}catch(err){console.error("Dashboard navigation failed:",err);appView.innerHTML='<div class="wrap"><section class="auth-card"><h2>Dashboard could not open</h2><p>Please refresh and sign in again.</p><button class="btn primary" type="button" onclick="location.reload()">Refresh</button></section></div>'}finally{d.removeAttribute("aria-busy")}};const b=document.getElementById("nav-logout");if(b)b.onclick=()=>signOut(auth)}
 async function loadHistory(){
  window.__jaHistoryLoadError = "";
@@ -858,7 +894,7 @@ function renderTestDetails(){
  appView.innerHTML=`<div class="wrap dashboard-wrap"><a class="link" href="#/all-tests">← Back to All Tests</a><div class="section-head" style="margin:22px 0"><div><div class="kicker">JOBALERT TEST SERIES</div><h1 style="font-size:clamp(30px,5vw,42px);margin:8px 0">${t.title}</h1><p class="sub">${t.desc}</p></div><span class="cloud-badge">☁ Student Cloud History</span></div><div class="preview-stats" style="margin:20px 0"><div><b>${t.q}</b><small>Questions</small></div><div><b>${t.time}</b><small>Duration</small></div><div><b>${t.mark}</b><small>Marking Scheme</small></div></div><div class="section-head" style="margin:28px 0 16px"><div><h2 style="font-size:24px">Available Mock Tests</h2><p class="sub">Choose a test below. Only published tests can be attempted.</p></div></div><div class="exam-grid">${series}</div><div class="exam-card" style="margin-top:24px"><h3>Test Instructions</h3><ul style="color:#52617a;line-height:1.9;font-size:14px;padding-left:22px"><li>Read each question carefully and select the best answer.</li><li>Check the test duration and marking scheme before starting.</li><li>Use the question palette to navigate and review answers.</li><li>Submit before the timer ends; your result summary is saved to your JobAlerT account when signed in.</li></ul></div></div>`;
 }
 function route(){renderNav();const hash=location.hash||"#/home";if(hash==="#/login")renderLogin();else if(hash==="#/dashboard")renderDashboard();else if(hash.startsWith("#/test-details"))renderTestDetails();else if(hash==="#/all-tests")renderAllTests();else if(hash==="#/home"){location.reload()}}
-onAuthStateChanged(auth,user=>{currentUser=user;if(authReadyResolve){authReadyResolve(user||null);authReadyResolve=null;}renderNav();if(user)ensureStudentProfile(user);if(location.hash==="#/dashboard"){if(user&&!user.isAnonymous)renderDashboard();else renderLogin();}else if(location.hash.startsWith("#/test-details"))renderTestDetails();else if(location.hash==="#/all-tests")renderAllTests()});
+onAuthStateChanged(auth,user=>{currentUser=user;if(user&&!user.isAnonymous)setTimeout(()=>decorateSavedTestCards(),0);if(authReadyResolve){authReadyResolve(user||null);authReadyResolve=null;}renderNav();if(user)ensureStudentProfile(user);if(location.hash==="#/dashboard"){if(user&&!user.isAnonymous)renderDashboard();else renderLogin();}else if(location.hash.startsWith("#/test-details"))renderTestDetails();else if(location.hash==="#/all-tests")renderAllTests()});
 window.addEventListener("hashchange",()=>{if(location.hash==="#/home"){location.reload()}else route()});
 renderNav();if(location.hash==="#/login")renderLogin();else if(location.hash==="#/dashboard")renderDashboard();else if(location.hash.startsWith("#/test-details"))renderTestDetails();else if(location.hash==="#/all-tests")renderAllTests();
 const searchBox=document.getElementById("testSearch"),categoryBox=document.getElementById("testCategory"),grid=document.getElementById("examGrid");
