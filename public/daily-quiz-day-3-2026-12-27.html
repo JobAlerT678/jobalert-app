@@ -221,6 +221,11 @@
         </div>
       </div>
 
+      <div id="previous-result-panel" class="hidden" style="background:#eff6ff;border:1px solid #bfdbfe;padding:12px 14px;border-radius:10px;margin:14px 0;">
+        <strong>Your Previous Result</strong>
+        <div id="previous-result-details" style="margin-top:7px;font-size:14px;line-height:1.7;"></div>
+        <p style="font-size:12px;color:#475569;margin:6px 0 0;">Your previous attempt remains in Dashboard history. Reattempt updates your latest leaderboard score.</p>
+      </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
         <button id="btn-start" class="btn btn-primary" type="button">Start Mock Test</button>
         <a href="./index.html#/dashboard" class="btn btn-light">Back to Dashboard</a>
@@ -333,7 +338,7 @@
   <script data-mock-engine>
     // Firebase SDK is loaded in the background AFTER the test UI handlers are ready.
     let initializeApp, initializeAuth, browserLocalPersistence, getAuth, onAuthStateChanged;
-    let getFirestore, getDoc, collection, doc, setDoc, query, orderBy, limit, serverTimestamp, onSnapshot;
+    let getFirestore, getDoc, getDocs, collection, doc, setDoc, query, orderBy, limit, serverTimestamp, onSnapshot;
     let firebaseModuleAvailable = false;
 
     const TEST_ID = "jobalert_daily_quiz_day_3_2026_12_27";
@@ -357,6 +362,34 @@
     let authReady = Promise.resolve(null);
     let firebaseInitStarted = false;
 
+    async function loadPreviousAttemptSummary(user) {
+      const panel = document.getElementById("previous-result-panel");
+      const details = document.getElementById("previous-result-details");
+      const startButton = document.getElementById("btn-start");
+      if (!panel || !details || !startButton || !user || user.isAnonymous || !db || !getDocs) return;
+      try {
+        const ownSnap = await getDoc(doc(db, "leaderboards", TEST_ID, "entries", user.uid));
+        if (!ownSnap.exists()) return;
+        const own = ownSnap.data() || {};
+        if (typeof own.score !== "number") return;
+        let rankText = "Rank unavailable";
+        try {
+          const allSnap = await getDocs(collection(db, "leaderboards", TEST_ID, "entries"));
+          const rows = [];
+          allSnap.forEach(item => rows.push({ id: item.id, ...item.data() }));
+          rows.sort((a,b) => Number(b.score||0)-Number(a.score||0) || Number(a.timeTakenSeconds||0)-Number(b.timeTakenSeconds||0));
+          const rank = rows.findIndex(item => item.id === user.uid);
+          if (rank >= 0) rankText = "#" + (rank + 1) + " / " + rows.length;
+        } catch (rankError) { console.warn("Previous result rank lookup:", rankError); }
+        details.innerHTML = "<b>Score:</b> " + esc(own.score) + " / " + esc(own.maxScore || MAX_SCORE) +
+          " &nbsp; · &nbsp; <b>Live Rank:</b> " + esc(rankText) +
+          (own.percentage != null ? " &nbsp; · &nbsp; <b>Percentage:</b> " + esc(Number(own.percentage).toFixed(2)) + "%" : "");
+        panel.classList.remove("hidden");
+        startButton.textContent = "Re-attempt Test";
+        startButton.title = "Your previous result is saved. Start a fresh attempt.";
+      } catch (e) { console.warn("Previous test result lookup failed:", e); }
+    }
+
     async function initializeFirebaseInBackground() {
       if (firebaseInitStarted) return;
       firebaseInitStarted = true;
@@ -374,7 +407,7 @@
         ]);
         ({ initializeApp } = appSdk);
         ({ initializeAuth, browserLocalPersistence, getAuth, onAuthStateChanged } = authSdk);
-        ({ getFirestore, getDoc, collection, doc, setDoc, query, orderBy, limit, serverTimestamp, onSnapshot } = firestoreSdk);
+        ({ getFirestore, getDoc, getDocs, collection, doc, setDoc, query, orderBy, limit, serverTimestamp, onSnapshot } = firestoreSdk);
         firebaseModuleAvailable = true;
 
         app = initializeApp(firebaseConfig);
@@ -388,6 +421,7 @@
           };
           onAuthStateChanged(auth, async (u) => {
             currentUser = u;
+            if (u && !u.isAnonymous) setTimeout(() => loadPreviousAttemptSummary(u), 0);
             const nameInp = document.getElementById("candidate-name");
             if (u) {
               if (statusEl) statusEl.textContent = u.isAnonymous
