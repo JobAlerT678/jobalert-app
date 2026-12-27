@@ -224,7 +224,7 @@
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
         <button id="btn-start" class="btn btn-primary" type="button">Start Mock Test</button>
         <a href="./index.html#/dashboard" class="btn btn-light">Back to Dashboard</a>
-        <a id="go-to-result-page" href="?view=previous-result" class="btn btn-light hidden">Go to Result Page / परिणाम देखें</a>
+        <a id="go-to-result-page" href="#previous-result" role="button" class="btn btn-light hidden">Go to Result Page / परिणाम देखें</a>
       </div>
       <div id="previous-result-panel" class="notice hidden" style="margin:12px 0"><strong>Previous attempt / पिछला परिणाम</strong><div id="previous-result-details"></div></div>
       <p id="auth-status" style="font-size:12px;color:#64748b;margin-top:10px;">TEST ENGINE v2 — UI ready; Firebase connects in background.</p>
@@ -930,40 +930,57 @@
         localStorage.setItem("ja_result_page_" + TEST_ID, result.innerHTML);
       } catch (e) { console.warn("Result page snapshot could not be saved:", e); }
     }
-    function openPreviousResultPage() {
+    async function openPreviousResultPage() {
+      const result = document.getElementById("screen-result");
+      if (!result) return;
       try {
-        const result = document.getElementById("screen-result");
-        if (!result) return;
+        let saved = null;
         const snapshot = localStorage.getItem("ja_result_page_" + TEST_ID);
-        if (snapshot) result.innerHTML = snapshot;
-        else {
-          let saved = null;
+        if (snapshot) {
+          result.innerHTML = snapshot;
+        } else {
           try { saved = JSON.parse(localStorage.getItem("ja_last_result_" + TEST_ID) || "null"); } catch {}
           if (!saved || !Number.isFinite(Number(saved.score))) {
+            let signedInUser = currentUser;
+            try {
+              signedInUser = signedInUser || await Promise.race([authReady, new Promise(resolve => setTimeout(() => resolve(null), 7000))]);
+            } catch {}
+            if (signedInUser && db) {
+              try {
+                const ownSnap = await getDoc(doc(db, "leaderboards", TEST_ID, "entries", signedInUser.uid));
+                if (ownSnap.exists()) saved = ownSnap.data();
+              } catch (lookupError) { console.warn("Previous result fetch failed:", lookupError); }
+            }
+          }
+          if (!saved || !Number.isFinite(Number(saved.score))) {
             const status = document.getElementById("auth-status");
-            if (status) status.textContent = "Previous result details are not cached on this device. Sign in and reopen this test to load your saved attempt.";
+            if (status) status.textContent = "Previous result could not be loaded. Please check that you are signed in and try again.";
             return;
           }
-          document.getElementById("res-name").textContent = saved.name || saved.displayName || "Candidate";
-          document.getElementById("res-score").textContent = Number(saved.score) + " / " + (saved.maxScore || MAX_SCORE);
-          document.getElementById("res-rank").textContent = "See live leaderboard";
-          document.getElementById("res-pct").textContent = Number(saved.percentage || saved.percentile || 0).toFixed(2) + "%";
-          document.getElementById("res-cw").textContent = (saved.correctCount ?? saved.correct ?? "—") + "C / " + (saved.wrongCount ?? saved.wrong ?? "—") + "W / " + (saved.skippedCount ?? saved.skipped ?? "—") + "S";
-          document.getElementById("res-time").textContent = saved.timeTaken || "—";
-          document.getElementById("lb-status").textContent = "Saved previous-attempt summary. Detailed answer review is not cached for this attempt.";
-          document.getElementById("review-list").innerHTML = "<p>Detailed answer review is not cached for this attempt.</p>";
+          const put = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+          put("res-name", saved.name || saved.displayName || "Candidate");
+          put("res-score", Number(saved.score) + " / " + (saved.maxScore || MAX_SCORE));
+          put("res-rank", saved.rank ? "#" + saved.rank : "See live leaderboard");
+          put("res-pct", Number(saved.percentage ?? saved.percentile ?? 0).toFixed(2) + "%");
+          put("res-cw", (saved.correctCount ?? saved.correct ?? "—") + "C / " + (saved.wrongCount ?? saved.wrong ?? "—") + "W / " + (saved.skippedCount ?? saved.skipped ?? "—") + "S");
+          put("res-time", saved.timeTaken || (saved.timeTakenSeconds ? Math.floor(saved.timeTakenSeconds / 60) + " min" : "—"));
+          put("lb-status", "Previous result loaded from your saved leaderboard entry. Detailed answer review is available on the device where the test was submitted.");
+          const review = document.getElementById("review-list");
+          if (review) review.innerHTML = "<p>Detailed answer review is not available for this saved summary.</p>";
         }
         document.getElementById("screen-start")?.classList.add("hidden");
         document.getElementById("screen-test")?.classList.add("hidden");
         document.getElementById("header-timer")?.classList.add("hidden");
         result.classList.remove("hidden");
-        document.title = document.title + " — Previous Result";
+        window.scrollTo(0, 0);
+        document.title = document.title.replace(/ — Previous Result$/, "") + " — Previous Result";
       } catch (e) { console.warn("Previous result page could not be opened:", e); }
     }
     const resultPageButton = document.getElementById("go-to-result-page");
     if (resultPageButton) {
-      const hasSavedResult = !!localStorage.getItem("ja_result_page_" + TEST_ID);
+      const hasSavedResult = !!localStorage.getItem("ja_result_page_" + TEST_ID) || !!localStorage.getItem("ja_last_result_" + TEST_ID);
       resultPageButton.classList.toggle("hidden", !hasSavedResult);
+      resultPageButton.addEventListener("click", (event) => { event.preventDefault(); openPreviousResultPage(); });
     }
     if (new URLSearchParams(location.search).get("view") === "previous-result") {
       openPreviousResultPage();
