@@ -382,7 +382,7 @@
           const rank = rows.findIndex(item => item.id === user.uid);
           if (rank >= 0) rankText = "#" + (rank + 1) + " / " + rows.length;
         } catch (rankError) { console.warn("Previous result rank lookup:", rankError); }
-        details.innerHTML = "<b>Score:</b> " + esc(own.score) + " / " + esc(own.maxScore || MAX_SCORE) +
+        details.innerHTML = "<b>Previous Score:</b> " + esc(own.score) + " / " + esc(own.maxScore || MAX_SCORE) +
           " &nbsp; · &nbsp; <b>Live Rank:</b> " + esc(rankText) +
           (own.percentage != null ? " &nbsp; · &nbsp; <b>Percentage:</b> " + esc(Number(own.percentage).toFixed(2)) + "%" : "");
         panel.classList.remove("hidden");
