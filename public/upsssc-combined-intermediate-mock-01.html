@@ -814,6 +814,8 @@
         }).join("");
         if (!rows.length) bodyEl.innerHTML = '<tr><td colspan="5">No scores submitted yet.</td></tr>';
       }
+      // Keep the cached page in sync after rank and leaderboard data arrive.
+      persistResultPageSnapshot();
     }
 
     async function submitTest() {
@@ -842,7 +844,8 @@
       const pctEl = document.getElementById("res-pct");
       if (pctEl) pctEl.textContent = "Waiting…";
       renderAnswerReview(correct, wrong, skipped);
-      persistResultPageSnapshot();
+      const reviewHtml = document.getElementById("review-list")?.innerHTML || "";
+      try { localStorage.setItem("ja_review_" + TEST_ID, reviewHtml); } catch (e) { console.warn("Local answer review could not be cached:", e); }
 
       const resultData = {
         testId: TEST_ID, name: state.name || "Candidate", displayName: state.name || "Candidate",
@@ -883,7 +886,13 @@
         return;
       }
 
-      const payload = { ...resultData, createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
+      const payload = {
+        ...resultData,
+        reviewHtml: reviewHtml,
+        answers: { ...state.answers },
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      };
       const firestoreTimeout = (promise, ms = 12000) => Promise.race([
         promise,
         new Promise((_, reject) => setTimeout(() => reject(new Error("Firestore request timed out after " + ms + " ms")), ms))
@@ -982,42 +991,55 @@
       try {
         let saved = null;
         const snapshot = localStorage.getItem("ja_result_page_" + TEST_ID);
-        if (snapshot) {
-          result.innerHTML = snapshot;
-        } else {
-          try { saved = JSON.parse(localStorage.getItem("ja_last_result_" + TEST_ID) || "null"); } catch {}
-          if (!saved || !Number.isFinite(Number(saved.score))) {
-            let signedInUser = currentUser;
-            try {
-              signedInUser = signedInUser || await Promise.race([authReady, new Promise(resolve => setTimeout(() => resolve(null), 7000))]);
-            } catch {}
-            if (signedInUser && db) {
-              try {
-                const ownSnap = await getDoc(doc(db, "leaderboards", TEST_ID, "entries", signedInUser.uid));
-                if (ownSnap.exists()) saved = ownSnap.data();
-              } catch (lookupError) { console.warn("Previous result fetch failed:", lookupError); }
-            }
-          }
-          if (!saved || !Number.isFinite(Number(saved.score))) {
-            const status = document.getElementById("auth-status");
-            if (status) status.textContent = "Previous result could not be loaded. Please check that you are signed in and try again.";
-            return;
-          }
+        if (snapshot) result.innerHTML = snapshot;
+        try { saved = JSON.parse(localStorage.getItem("ja_last_result_" + TEST_ID) || "null"); } catch {}
+        let signedInUser = currentUser;
+        try {
+          signedInUser = signedInUser || await Promise.race([authReady, new Promise(resolve => setTimeout(() => resolve(null), 7000))]);
+        } catch {}
+        if (signedInUser && db) {
+          try {
+            const ownSnap = await getDoc(doc(db, "leaderboards", TEST_ID, "entries", signedInUser.uid));
+            if (ownSnap.exists()) saved = { ...(saved || {}), ...ownSnap.data() };
+          } catch (lookupError) { console.warn("Previous result fetch failed:", lookupError); }
+        }
+        if (!snapshot && (!saved || !Number.isFinite(Number(saved.score)))) {
+          const status = document.getElementById("auth-status");
+          if (status) status.textContent = "Previous result could not be loaded. Please check that you are signed in and try again.";
+          return;
+        }
+        if (saved && Number.isFinite(Number(saved.score))) {
           const put = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
           put("res-name", saved.name || saved.displayName || "Candidate");
           put("res-score", Number(saved.score) + " / " + (saved.maxScore || MAX_SCORE));
-          put("res-rank", saved.rank ? "#" + saved.rank : "See live leaderboard");
           put("res-pct", Number(saved.percentage ?? saved.percentile ?? 0).toFixed(2) + "%");
           put("res-cw", (saved.correctCount ?? saved.correct ?? "—") + "C / " + (saved.wrongCount ?? saved.wrong ?? "—") + "W / " + (saved.skippedCount ?? saved.skipped ?? "—") + "S");
           put("res-time", saved.timeTaken || (saved.timeTakenSeconds ? Math.floor(saved.timeTakenSeconds / 60) + " min" : "—"));
-          put("lb-status", "Previous result loaded from your saved leaderboard entry. Detailed answer review is available on the device where the test was submitted.");
-          const review = document.getElementById("review-list");
-          if (review) review.innerHTML = "<p>Detailed answer review is not available for this saved summary.</p>";
         }
+        const review = document.getElementById("review-list");
+        const reviewHtml = (saved && saved.reviewHtml) || localStorage.getItem("ja_review_" + TEST_ID);
+        if (review && reviewHtml) review.innerHTML = reviewHtml;
+        else if (review && !snapshot) review.innerHTML = "<p>Detailed answer review was not saved for this older attempt. It will be available for attempts submitted after this update.</p>";
         document.getElementById("screen-start")?.classList.add("hidden");
         document.getElementById("screen-test")?.classList.add("hidden");
         document.getElementById("header-timer")?.classList.add("hidden");
         result.classList.remove("hidden");
+        if (signedInUser && db) {
+          const entriesRef = collection(db, "leaderboards", TEST_ID, "entries");
+          if (leaderboardUnsubscribe) leaderboardUnsubscribe();
+          leaderboardUnsubscribe = onSnapshot(entriesRef, snap => {
+            const rows = [];
+            snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+            showLeaderboardRows(rows, signedInUser.uid);
+          }, e => {
+            const st = document.getElementById("lb-status");
+            if (st) st.textContent = "Leaderboard read failed: " + (e.code || e.message) + ".";
+          });
+        } else {
+          const st = document.getElementById("lb-status");
+          if (st) st.textContent = "Sign in to load live rank and the Top 10 leaderboard.";
+        }
+        persistResultPageSnapshot();
         window.scrollTo(0, 0);
         document.title = document.title.replace(/ — Previous Result$/, "") + " — Previous Result";
       } catch (e) { console.warn("Previous result page could not be opened:", e); }
