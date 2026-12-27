@@ -225,6 +225,7 @@
         <button id="btn-start" class="btn btn-primary" type="button">Start Mock Test</button>
         <a href="./index.html#/dashboard" class="btn btn-light">Back to Dashboard</a>
       </div>
+      <div id="previous-result-panel" class="notice hidden" style="margin:12px 0"><strong>Previous attempt / पिछला परिणाम</strong><div id="previous-result-details"></div></div>
       <p id="auth-status" style="font-size:12px;color:#64748b;margin-top:10px;">TEST ENGINE v2 — UI ready; Firebase connects in background.</p>
     </div>
 
@@ -333,7 +334,7 @@
   <script data-mock-engine>
     // Firebase SDK is loaded in the background AFTER the test UI handlers are ready.
     let initializeApp, initializeAuth, browserLocalPersistence, getAuth, onAuthStateChanged;
-    let getFirestore, getDoc, collection, doc, setDoc, query, orderBy, limit, serverTimestamp, onSnapshot;
+    let getFirestore, getDoc, getDocs, collection, doc, setDoc, query, orderBy, limit, serverTimestamp, onSnapshot;
     let firebaseModuleAvailable = false;
 
     const TEST_ID = "jobalert_upsssc_up_special_day_1";
@@ -357,6 +358,26 @@
     let authReady = Promise.resolve(null);
     let firebaseInitStarted = false;
 
+    async function loadPreviousAttemptSummary(u) {
+      if (!u || !db) return;
+      try {
+        const own = await getDoc(doc(db, "leaderboards", TEST_ID, "entries", u.uid));
+        if (!own.exists() || typeof own.data().score !== "number") return;
+        const d = own.data();
+        const snap = await getDocs(collection(db, "leaderboards", TEST_ID, "entries"));
+        const rows = snap.docs.map(x => ({id:x.id,...x.data()})).sort((a,b)=>(Number(b.score)||0)-(Number(a.score)||0)||(Number(a.timeTakenSeconds)||999999)-(Number(b.timeTakenSeconds)||999999));
+        const rank = rows.findIndex(x => x.id === u.uid) + 1;
+        const panel = document.getElementById("previous-result-panel");
+        const detail = document.getElementById("previous-result-details");
+        if (panel && detail) {
+          detail.textContent = "Score: " + d.score + " / " + (d.maxScore || "—") + " · Live Rank: " + (rank > 0 ? rank + " / " + rows.length : "Updating");
+          panel.classList.remove("hidden");
+          const start = document.getElementById("btn-start");
+          if (start) start.textContent = "Re-attempt Test →";
+        }
+      } catch (e) { console.warn("Previous result lookup skipped:", e); }
+    }
+
     async function initializeFirebaseInBackground() {
       if (firebaseInitStarted) return;
       firebaseInitStarted = true;
@@ -374,7 +395,7 @@
         ]);
         ({ initializeApp } = appSdk);
         ({ initializeAuth, browserLocalPersistence, getAuth, onAuthStateChanged } = authSdk);
-        ({ getFirestore, getDoc, collection, doc, setDoc, query, orderBy, limit, serverTimestamp, onSnapshot } = firestoreSdk);
+        ({ getFirestore, getDoc, getDocs, collection, doc, setDoc, query, orderBy, limit, serverTimestamp, onSnapshot } = firestoreSdk);
         firebaseModuleAvailable = true;
 
         app = initializeApp(firebaseConfig);
@@ -388,6 +409,7 @@
           };
           onAuthStateChanged(auth, async (u) => {
             currentUser = u;
+            if (u) loadPreviousAttemptSummary(u);
             const nameInp = document.getElementById("candidate-name");
             if (u) {
               if (statusEl) statusEl.textContent = u.isAnonymous
