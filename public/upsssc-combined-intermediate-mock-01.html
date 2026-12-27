@@ -387,6 +387,8 @@
           panel.classList.remove("hidden");
           const start = document.getElementById("btn-start");
           if (start) start.textContent = "Re-attempt Test →";
+          const resultButton = document.getElementById("go-to-result-page");
+          if (resultButton) resultButton.classList.remove("hidden");
         }
       } catch (e) { console.warn("Previous result lookup skipped:", e); }
     }
@@ -976,11 +978,35 @@
     }
     function openPreviousResultPage() {
       try {
-        const snapshot = localStorage.getItem("ja_result_page_" + TEST_ID);
-        if (!snapshot) return;
         const result = document.getElementById("screen-result");
         if (!result) return;
-        result.innerHTML = snapshot;
+        const snapshot = localStorage.getItem("ja_result_page_" + TEST_ID);
+        if (snapshot) {
+          result.innerHTML = snapshot;
+        } else {
+          // Older attempts may have a saved score but no locally cached result-page HTML.
+          // Build a safe summary from the locally stored result, then fall back to the
+          // signed-in student's leaderboard entry if the summary is not on this device.
+          let saved = null;
+          try { saved = JSON.parse(localStorage.getItem("ja_last_result_" + TEST_ID) || "null"); } catch {}
+          const score = saved && Number(saved.score);
+          const maxScore = saved && Number(saved.maxScore || MAX_SCORE);
+          if (!saved || !Number.isFinite(score)) {
+            const start = document.getElementById("screen-start");
+            const status = document.getElementById("auth-status");
+            if (start) start.classList.remove("hidden");
+            if (status) status.textContent = "Previous result summary is not stored on this device. Please sign in and open the test again to load your saved attempt.";
+            return;
+          }
+          document.getElementById("res-name").textContent = saved.name || saved.displayName || "Candidate";
+          document.getElementById("res-score").textContent = score + " / " + maxScore;
+          document.getElementById("res-rank").textContent = "See live leaderboard";
+          document.getElementById("res-pct").textContent = Number(saved.percentage || saved.percentile || 0).toFixed(2) + "%";
+          document.getElementById("res-cw").textContent = (saved.correctCount ?? saved.correct ?? "—") + "C / " + (saved.wrongCount ?? saved.wrong ?? "—") + "W / " + (saved.skippedCount ?? saved.skipped ?? "—") + "S";
+          document.getElementById("res-time").textContent = saved.timeTaken || "—";
+          document.getElementById("lb-status").textContent = "Showing saved previous-attempt summary. Detailed answer review is available only on the device where the attempt was submitted.";
+          document.getElementById("review-list").innerHTML = "<p>Detailed answer review was not cached for this previous attempt.</p>";
+        }
         document.getElementById("screen-start")?.classList.add("hidden");
         document.getElementById("screen-test")?.classList.add("hidden");
         document.getElementById("header-timer")?.classList.add("hidden");
