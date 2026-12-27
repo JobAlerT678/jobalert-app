@@ -830,7 +830,6 @@
       document.getElementById("screen-test").classList.add("hidden");
       document.getElementById("header-timer").classList.add("hidden");
       document.getElementById("screen-result").classList.remove("hidden");
-      persistResultPageSnapshot();
       document.getElementById("res-name").textContent = state.name || "Candidate";
       document.getElementById("res-score").textContent = `${score} / ${MAX_SCORE}`;
       document.getElementById("res-pct").textContent = `${linearPct}%`;
@@ -841,6 +840,7 @@
       const pctEl = document.getElementById("res-pct");
       if (pctEl) pctEl.textContent = "Waiting…";
       renderAnswerReview(correct, wrong, skipped);
+      persistResultPageSnapshot();
 
       const resultData = {
         testId: TEST_ID, name: state.name || "Candidate", displayName: state.name || "Candidate",
