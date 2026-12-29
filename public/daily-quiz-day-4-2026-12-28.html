@@ -1,0 +1,1027 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Quiz — Day 4 | JobAlerT</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    header {
+      background: #1a237e;
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .brand { font-weight: 800; font-size: 16px; letter-spacing: 0.3px; }
+    .timer-pill {
+      background: #ef4444;
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .container {
+      max-width: 960px;
+      margin: 18px auto;
+      padding: 0 12px 48px;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-block;
+      background: #e0e7ff;
+      color: #1e3a8a;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      margin-right: 6px;
+      margin-bottom: 6px;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-block;
+      text-decoration: none;
+    }
+    .btn-primary { background: #1a237e; color: #fff; }
+    .btn-blue { background: #2563eb; color: #fff; }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-red { background: #dc2626; color: #fff; }
+    .btn-light { background: #f8fafc; color: #0f172a; border: 1px solid #cbd5e1; }
+    .q-layout {
+      display: grid;
+      grid-template-columns: 1fr 240px;
+      gap: 16px;
+    }
+    @media (max-width: 780px) {
+      .q-layout { grid-template-columns: 1fr; }
+    }
+    .q-text { font-size: 15px; font-weight: 700; line-height: 1.5; margin-bottom: 6px; }
+    .q-hi { font-size: 14px; color: #334155; line-height: 1.55; margin-bottom: 12px; }
+    .stmt-box {
+      background: #f8fafc;
+      border-left: 4px solid #2563eb;
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .match-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .match-table th, .match-table td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .match-table th { background: #e0e7ff; color: #1e3a8a; }
+    .opt {
+      display: block;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: 0.15s;
+      font-size: 14px;
+    }
+    .opt:hover { background: #f8fafc; }
+    .opt.selected {
+      background: #eff6ff;
+      border-color: #2563eb;
+      font-weight: 700;
+    }
+    .palette {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .pal-btn {
+      padding: 7px 0;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .pal-btn.active { border: 2px solid #1a237e; }
+    .pal-btn.answered { background: #16a34a; color: #fff; border-color: #16a34a; }
+    .pal-btn.review { background: #f59e0b; color: #fff; border-color: #f59e0b; }
+    .grid-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .stat-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-val { font-size: 22px; font-weight: 800; color: #1a237e; }
+    .stat-lbl { font-size: 11px; color: #64748b; margin-top: 2px; }
+    table.lb {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+    table.lb th, table.lb td {
+      border: 1px solid #e2e8f0;
+      padding: 8px 10px;
+      text-align: left;
+    }
+    table.lb th { background: #1a237e; color: #fff; }
+    .hidden { display: none !important; }
+    .watermark-print { display: none; }
+    @media print {
+      @page { size: A4; margin: 12mm; }
+      html, body { background: #fff !important; color: #111827 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      header, .no-print, #screen-start, #screen-test { display: none !important; }
+      #screen-result { display: block !important; }
+      .container { max-width: none; margin: 0; padding: 0; }
+      .card { box-shadow: none !important; border: 1px solid #94a3b8; margin: 0 0 10px; padding: 12px; break-inside: auto; }
+      #answer-review-card { display: block !important; }
+      #review-list > div { break-inside: avoid; page-break-inside: avoid; }
+      table.lb { width: 100%; font-size: 10px; }
+      table.lb th, table.lb td { padding: 5px; }
+      .watermark-print {
+        display: block; position: fixed; top: 42%; left: 50%;
+        transform: translate(-50%, -50%) rotate(-45deg);
+        font-size: 44px; font-weight: 800; color: #64748b;
+        opacity: 0.25; pointer-events: none; white-space: nowrap; z-index: 9999;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="watermark-print">JobAlerT (@JobAlerT678)</div>
+
+  <header>
+    <div class="brand">JobAlerT — Daily Quiz · Day 4</div>
+    <div id="header-timer" class="timer-pill hidden">10:00</div>
+  </header>
+
+  <div class="container">
+    <!-- START / RESUME SCREEN -->
+    <div id="screen-start" class="card">
+      <span class="badge">DAILY QUIZ · DAY 4</span>
+      <span class="badge">10 Questions | 10 Minutes</span>
+      <span class="badge">Marking: +3 / -1</span>
+      <h2 style="margin:6px 0 8px;">दैनिक सामान्य अध्ययन क्विज़ — दिवस 3 / Daily General Studies Quiz — Day 4</h2>
+      <p style="font-size:13px;color:#475569;line-height:1.6;">
+        <strong>Quiz Date:</strong> 28 December 2026 · Day 4
+      </p>
+
+      <div style="margin:14px 0;">
+        <label style="font-size:13px;font-weight:700;display:block;margin-bottom:4px;">Candidate Name (अभ्यर्थी का नाम)</label>
+        <input id="candidate-name" type="text" placeholder="Enter your full name..." style="width:100%;max-width:360px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;" />
+      </div>
+
+      <div id="resume-banner" class="hidden" style="background:#fef3c7;border:1px solid #f59e0b;padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:13px;">
+        <strong>Incomplete test found!</strong> Aapne test beech mein chhoda tha.
+        <div style="margin-top:8px;">
+          <button id="btn-resume" class="btn btn-blue" type="button">Resume Saved Test</button>
+          <button id="btn-discard" class="btn btn-light" type="button">Start Fresh</button>
+        </div>
+      </div>
+
+      <div id="previous-result-panel" class="hidden" style="background:#eff6ff;border:1px solid #bfdbfe;padding:12px 14px;border-radius:10px;margin:14px 0;">
+        <strong>Your Previous Result</strong>
+        <div id="previous-result-details" style="margin-top:7px;font-size:14px;line-height:1.7;"></div>
+        <p style="font-size:12px;color:#475569;margin:6px 0 0;">Your previous attempt remains in Dashboard history. Reattempt updates your latest leaderboard score.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <button id="btn-start" class="btn btn-primary" type="button">Start Mock Test</button>
+        <a href="./index.html#/dashboard" class="btn btn-light">Back to Dashboard</a>
+        <a id="go-to-result-page" href="#previous-result" role="button" class="btn btn-light hidden">Go to Result Page / परिणाम देखें</a>
+      </div>
+      <p id="auth-status" style="font-size:12px;color:#64748b;margin-top:10px;">TEST ENGINE v2 — UI ready; Firebase connects in background.</p>
+    </div>
+
+    <!-- TEST SCREEN -->
+    <div id="screen-test" class="hidden">
+      <div class="q-layout">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+            <div>
+              <span id="q-num-badge" class="badge">Q 1 / 50</span>
+              <span id="q-subj-badge" class="badge">GS</span>
+              <span id="q-type-badge" class="badge">Type</span>
+            </div>
+            <button id="btn-mark-review" class="btn btn-light" style="padding:5px 10px;font-size:12px;" type="button">Mark for Review</button>
+          </div>
+          <div id="q-body"></div>
+          <div id="q-options" style="margin-top:12px;"></div>
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:16px;">
+            <button id="btn-prev" class="btn btn-light" type="button">Previous</button>
+            <button id="btn-clear" class="btn btn-light" type="button">Clear Response</button>
+            <button id="btn-next" class="btn btn-blue" type="button">Save &amp; Next</button>
+          </div>
+        </div>
+
+        <div class="card no-print">
+          <div style="font-size:13px;font-weight:700;">Question Palette</div>
+          <div style="font-size:11px;color:#64748b;margin-top:4px;">
+            <span style="color:#16a34a;font-weight:700;">■</span> Answered &nbsp;
+            <span style="color:#f59e0b;font-weight:700;">■</span> Review &nbsp;
+            <span style="color:#94a3b8;font-weight:700;">■</span> Unanswered
+          </div>
+          <div id="palette" class="palette"></div>
+          <button id="btn-submit" class="btn btn-red" style="width:100%;margin-top:14px;" type="button">Submit Final Test</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULT & LEADERBOARD SCREEN -->
+    <div id="screen-result" class="hidden">
+      <div class="card">
+        <span class="badge">JobAlerT (@JobAlerT678) — Official Result Card</span>
+        <h2 style="margin:4px 0;">Daily Quiz — Day 4</h2>
+        <p style="font-size:13px;color:#475569;margin:0;">Candidate: <strong id="res-name"></strong></p>
+
+        <div class="grid-stats">
+          <div class="stat-card"><div id="res-score" class="stat-val">0 / 150</div><div class="stat-lbl">Final Score (+3 / -1)</div></div>
+          <div class="stat-card"><div id="res-rank" class="stat-val">#-</div><div class="stat-lbl">Live Rank</div></div>
+          <div class="stat-card"><div id="res-pct" class="stat-val" style="font-size:20px;">—</div><div class="stat-lbl">Live Percentile</div></div>
+          <div class="stat-card"><div id="res-cw" class="stat-val" style="font-size:16px;">0C / 0W / 0S</div><div class="stat-lbl">Correct / Wrong / Skipped</div></div>
+          <div class="stat-card"><div id="res-time" class="stat-val" style="font-size:20px;">00:00</div><div class="stat-lbl">Time Taken</div></div>
+        </div>
+
+        <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+          <button onclick="window.print()" class="btn btn-primary" type="button">Download / Print PDF Result</button>
+          <button id="btn-retake" class="btn btn-light" type="button">Retake Test</button>
+          <a href="./index.html#/dashboard" class="btn btn-blue">Back to Dashboard</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:16px;">Top 10 Live Student Leaderboard</h3>
+        <div id="lb-status" style="font-size:12px;color:#64748b;">Loading live ranking...</div>
+        <table class="lb">
+          <thead>
+            <tr><th>Rank</th><th>Student Name</th><th>Score</th><th>Percentile</th><th>Date</th></tr>
+          </thead>
+          <tbody id="lb-body"></tbody>
+        </table>
+      </div>
+
+      <div class="card" id="answer-review-card">
+        <h3 style="margin:0 0 10px;font-size:16px;">Detailed Answer Key &amp; Explanations / विस्तृत उत्तरमाला एवं व्याख्या</h3>
+        <div id="review-list"><p>Answer key will appear here after submission.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Visible diagnostics run even if the module script fails to load or parse.
+    (function () {
+      function status(message) {
+        var el = document.getElementById("auth-status");
+        if (el) el.textContent = message;
+      }
+      window.addEventListener("error", function (event) {
+        status("Test JavaScript error: " + (event.message || "unknown error") + (event.lineno ? " (line " + event.lineno + ")" : ""));
+      });
+      window.addEventListener("unhandledrejection", function (event) {
+        var reason = event.reason && (event.reason.message || String(event.reason));
+        status("Test loading error: " + (reason || "unknown promise error"));
+      });
+      document.addEventListener("DOMContentLoaded", function () {
+        var button = document.getElementById("btn-start");
+        if (!button) return;
+        button.addEventListener("click", function () {
+          setTimeout(function () {
+            var screen = document.getElementById("screen-test");
+            if (screen && screen.classList.contains("hidden") && !window.__mockStartHandled) {
+              status("Start handler did not initialize. Please send this message to support: JS module did not bind.");
+            }
+          }, 1200);
+        }, true);
+      });
+    })();
+  </script>
+  <script data-mock-engine>
+    // Firebase SDK is loaded in the background AFTER the test UI handlers are ready.
+    let initializeApp, initializeAuth, browserLocalPersistence, getAuth, onAuthStateChanged;
+    let getFirestore, getDoc, getDocs, collection, doc, setDoc, query, orderBy, limit, serverTimestamp, onSnapshot;
+    let firebaseModuleAvailable = false;
+
+    const TEST_ID = "jobalert_daily_quiz_day_4_2026_12_28";
+    const STORAGE_KEY = "ja_resume_" + TEST_ID;
+    const QUESTIONS = [{"id":"d4q1","type":"match","subject":"History","en_intro":"Match the Harappan sites with the archaeological features for which they are particularly noted:","hi_intro":"हड़प्पा स्थलों का उन पुरातात्विक विशेषताओं से मिलान कीजिए जिनके लिए वे विशेष रूप से प्रसिद्ध हैं:","list1_title":{"en":"List-I (Site)","hi":"सूची-I (स्थल)"},"list2_title":{"en":"List-II (Feature)","hi":"सूची-II (विशेषता)"},"pairs":[{"l1":"A. Dholavira","l2":"1. Evidence of a ploughed field"},{"l1":"B. Kalibangan","l2":"2. Large-scale water management structures"},{"l1":"C. Chanhudaro","l2":"3. Bead-making and craft production"},{"l1":"D. Lothal","l2":"4. Warehouse and dock-related structure (traditional identification)"}],"options":[{"en":"A-2, B-1, C-3, D-4","hi":"A-2, B-1, C-3, D-4"},{"en":"A-1, B-2, C-4, D-3","hi":"A-1, B-2, C-4, D-3"},{"en":"A-3, B-4, C-1, D-2","hi":"A-3, B-4, C-1, D-2"},{"en":"A-4, B-3, C-2, D-1","hi":"A-4, B-3, C-2, D-1"}],"answer":0,"exp_en":"Dholavira is noted for sophisticated reservoirs; Kalibangan yielded a ploughed-field evidence; Chanhudaro was a craft centre; Lothal is traditionally associated with a dockyard and warehouse.","exp_hi":"धोलावीरा जलाशयों के लिए, कालीबंगा जुते हुए खेत के साक्ष्य के लिए, चन्हूदड़ो शिल्प उत्पादन के लिए तथा लोथल पारंपरिक रूप से गोदी और गोदाम के लिए जाना जाता है।"},{"id":"d4q2","type":"statement","subject":"Polity","en_intro":"Consider the following statements about the Fifth and Sixth Schedules of the Constitution:","hi_intro":"संविधान की पाँचवीं और छठी अनुसूचियों के संबंध में निम्नलिखित कथनों पर विचार कीजिए:","statements":[{"en":"1. The Fifth Schedule deals with the administration and control of Scheduled Areas and Scheduled Tribes in states other than the four states covered by the Sixth Schedule.","hi":"1. पाँचवीं अनुसूची उन राज्यों में अनुसूचित क्षेत्रों और अनुसूचित जनजातियों के प्रशासन एवं नियंत्रण से संबंधित है जो छठी अनुसूची के अंतर्गत आने वाले चार राज्यों में शामिल नहीं हैं।"},{"en":"2. The Sixth Schedule provides for autonomous district and regional councils in specified tribal areas of four north-eastern states.","hi":"2. छठी अनुसूची पूर्वोत्तर के चार निर्दिष्ट राज्यों के जनजातीय क्षेत्रों में स्वायत्त जिला और क्षेत्रीय परिषदों का प्रावधान करती है।"},{"en":"3. The Governor has no role under the Fifth Schedule in relation to reports on the administration of Scheduled Areas.","hi":"3. पाँचवीं अनुसूची के अंतर्गत अनुसूचित क्षेत्रों के प्रशासन पर रिपोर्ट के संबंध में राज्यपाल की कोई भूमिका नहीं होती।"},{"en":"4. Article 244 links the administration of Scheduled Areas and tribal areas to the Fifth and Sixth Schedules.","hi":"4. अनुच्छेद 244 अनुसूचित क्षेत्रों और जनजातीय क्षेत्रों के प्रशासन को पाँचवीं और छठी अनुसूचियों से जोड़ता है।"}],"en_q":"Which of the statements given above are correct?","hi_q":"उपर्युक्त में से कौन-से कथन सही हैं?","options":[{"en":"1, 2 and 4 only","hi":"केवल 1, 2 और 4"},{"en":"1 and 3 only","hi":"केवल 1 और 3"},{"en":"2 and 3 only","hi":"केवल 2 और 3"},{"en":"All four","hi":"सभी चारों"}],"answer":0,"exp_en":"Statements 1, 2 and 4 are correct. Under the Fifth Schedule, the Governor submits reports to the President on the administration of Scheduled Areas; hence statement 3 is incorrect.","exp_hi":"कथन 1, 2 और 4 सही हैं। पाँचवीं अनुसूची के अंतर्गत राज्यपाल अनुसूचित क्षेत्रों के प्रशासन पर राष्ट्रपति को रिपोर्ट देते हैं; इसलिए कथन 3 गलत है।"},{"id":"d4q3","type":"assertion","subject":"Geography","en_a":"Assertion (A): The Tamil Nadu coast receives a substantial share of its annual rainfall during the retreating or north-east monsoon season.","hi_a":"कथन (A): तमिलनाडु तट को अपनी वार्षिक वर्षा का एक महत्वपूर्ण भाग लौटते मानसून अथवा उत्तर-पूर्वी मानसून के दौरान प्राप्त होता है।","en_r":"Reason (R): During this season, winds crossing the Bay of Bengal can pick up moisture and bring rainfall to the Coromandel Coast.","hi_r":"कारण (R): इस ऋतु में बंगाल की खाड़ी को पार करने वाली पवनें नमी ग्रहण करके कोरोमंडल तट पर वर्षा ला सकती हैं।","options":[{"en":"Both (A) and (R) are true, and (R) explains (A)","hi":"(A) और (R) दोनों सही हैं तथा (R), (A) की व्याख्या करता है"},{"en":"Both (A) and (R) are true, but (R) does not explain (A)","hi":"(A) और (R) दोनों सही हैं, किंतु (R), (A) की व्याख्या नहीं करता"},{"en":"(A) is true, but (R) is false","hi":"(A) सही है, किंतु (R) गलत है"},{"en":"(A) is false, but (R) is true","hi":"(A) गलत है, किंतु (R) सही है"}],"answer":0,"exp_en":"Both are true. North-east monsoon flow over the Bay of Bengal acquires moisture and produces important rainfall along Tamil Nadu's Coromandel Coast.","exp_hi":"दोनों सही हैं। बंगाल की खाड़ी के ऊपर से गुजरती उत्तर-पूर्वी मानसूनी पवनें नमी लेकर तमिलनाडु के कोरोमंडल तट पर महत्वपूर्ण वर्षा करती हैं।"},{"id":"d4q4","type":"match","subject":"Economy","en_intro":"Match the monetary aggregates used in India with the components that distinguish them:","hi_intro":"भारत में प्रयुक्त मौद्रिक समुच्चयों का उन घटकों से मिलान कीजिए जो उन्हें अलग पहचान देते हैं:","list1_title":{"en":"List-I (Aggregate)","hi":"सूची-I (समुच्चय)"},"list2_title":{"en":"List-II (Component)","hi":"सूची-II (घटक)"},"pairs":[{"l1":"A. M1","l2":"1. M1 plus time deposits of the banking system"},{"l1":"B. M2","l2":"2. Currency with the public, demand deposits and other deposits with RBI"},{"l1":"C. M3","l2":"3. M1 plus savings deposits with post office savings banks"},{"l1":"D. M4","l2":"4. M3 plus total post office deposits (excluding NSC)"}],"options":[{"en":"A-2, B-3, C-1, D-4","hi":"A-2, B-3, C-1, D-4"},{"en":"A-1, B-4, C-2, D-3","hi":"A-1, B-4, C-2, D-3"},{"en":"A-3, B-2, C-4, D-1","hi":"A-3, B-2, C-4, D-1"},{"en":"A-4, B-1, C-3, D-2","hi":"A-4, B-1, C-3, D-2"}],"answer":0,"exp_en":"M1 is the narrowest aggregate; M2 adds post-office savings deposits, M3 adds bank time deposits to M1, and M4 adds the specified post-office deposits to M3.","exp_hi":"M1 सबसे संकीर्ण समुच्चय है; M2 में डाकघर बचत जमा, M3 में M1 के साथ बैंक सावधि जमा और M4 में M3 के साथ निर्दिष्ट डाकघर जमा शामिल होते हैं।"},{"id":"d4q5","type":"statement","subject":"Environment","en_intro":"Consider the following statements about biodiversity conservation frameworks:","hi_intro":"जैव विविधता संरक्षण की व्यवस्थाओं के संबंध में निम्नलिखित कथनों पर विचार कीजिए:","statements":[{"en":"1. The Convention on Biological Diversity was opened for signature at the 1992 Rio Earth Summit.","hi":"1. जैव विविधता अभिसमय 1992 के रियो पृथ्वी सम्मेलन में हस्ताक्षर के लिए खोला गया था।"},{"en":"2. The Nagoya Protocol deals with access to genetic resources and the fair and equitable sharing of benefits arising from their utilization.","hi":"2. नागोया प्रोटोकॉल आनुवंशिक संसाधनों तक पहुँच तथा उनके उपयोग से उत्पन्न लाभों के उचित और समान बँटवारे से संबंधित है।"},{"en":"3. The Cartagena Protocol primarily regulates international trade in endangered wild animal species.","hi":"3. कार्टाजेना प्रोटोकॉल मुख्यतः संकटग्रस्त जंगली पशु प्रजातियों के अंतरराष्ट्रीय व्यापार को नियंत्रित करता है।"},{"en":"4. The Cartagena Protocol addresses the safe transfer, handling and use of living modified organisms.","hi":"4. कार्टाजेना प्रोटोकॉल जीवित रूप से संशोधित जीवों के सुरक्षित स्थानांतरण, प्रबंधन और उपयोग से संबंधित है।"}],"en_q":"Which of the statements given above are correct?","hi_q":"उपर्युक्त में से कौन-से कथन सही हैं?","options":[{"en":"1, 2 and 4 only","hi":"केवल 1, 2 और 4"},{"en":"1 and 3 only","hi":"केवल 1 और 3"},{"en":"2 and 3 only","hi":"केवल 2 और 3"},{"en":"All four","hi":"सभी चारों"}],"answer":0,"exp_en":"Statements 1, 2 and 4 are correct. International trade in endangered species is addressed by CITES, not the Cartagena Protocol.","exp_hi":"कथन 1, 2 और 4 सही हैं। संकटग्रस्त प्रजातियों के अंतरराष्ट्रीय व्यापार का विषय CITES है, कार्टाजेना प्रोटोकॉल नहीं।"},{"id":"d4q6","type":"match","subject":"Science","en_intro":"Match the cell organelles with their characteristic functions:","hi_intro":"कोशिकांगों का उनके विशिष्ट कार्यों से मिलान कीजिए:","list1_title":{"en":"List-I (Organelle)","hi":"सूची-I (कोशिकांग)"},"list2_title":{"en":"List-II (Function)","hi":"सूची-II (कार्य)"},"pairs":[{"l1":"A. Golgi apparatus","l2":"1. ATP generation through oxidative phosphorylation"},{"l1":"B. Lysosome","l2":"2. Modification, sorting and packaging of proteins"},{"l1":"C. Mitochondrion","l2":"3. Intracellular digestion using hydrolytic enzymes"},{"l1":"D. Ribosome","l2":"4. Translation of messenger RNA into polypeptides"}],"options":[{"en":"A-2, B-3, C-1, D-4","hi":"A-2, B-3, C-1, D-4"},{"en":"A-1, B-4, C-2, D-3","hi":"A-1, B-4, C-2, D-3"},{"en":"A-3, B-2, C-4, D-1","hi":"A-3, B-2, C-4, D-1"},{"en":"A-4, B-1, C-3, D-2","hi":"A-4, B-1, C-3, D-2"}],"answer":0,"exp_en":"Golgi modifies and packages proteins; lysosomes digest cellular material; mitochondria generate much of the cell's ATP; ribosomes perform translation.","exp_hi":"गॉल्जी प्रोटीन का संशोधन और पैकेजिंग करता है; लाइसोसोम पाचन करते हैं; माइटोकॉन्ड्रिया ATP बनाते हैं; राइबोसोम अनुवादन करते हैं।"},{"id":"d4q7","type":"statement","subject":"Polity","en_intro":"Consider the following statements regarding the Finance Commission of India:","hi_intro":"भारत के वित्त आयोग के संबंध में निम्नलिखित कथनों पर विचार कीजिए:","statements":[{"en":"1. The President constitutes a Finance Commission every fifth year or earlier if considered necessary.","hi":"1. राष्ट्रपति प्रत्येक पाँचवें वर्ष अथवा आवश्यकता होने पर उससे पहले वित्त आयोग का गठन करते हैं।"},{"en":"2. The Commission recommends the distribution of the net proceeds of taxes between the Union and the States.","hi":"2. आयोग केंद्र और राज्यों के बीच करों की शुद्ध प्राप्तियों के वितरण की सिफारिश करता है।"},{"en":"3. Its recommendations are automatically binding on the Union Government without any further action.","hi":"3. इसकी सिफारिशें बिना किसी आगे की कार्रवाई के केंद्र सरकार पर स्वतः बाध्यकारी होती हैं।"},{"en":"4. It recommends measures to augment the Consolidated Fund of a State to supplement resources of Panchayats and Municipalities, on the basis of State Finance Commission recommendations.","hi":"4. यह राज्य वित्त आयोग की सिफारिशों के आधार पर पंचायतों और नगरपालिकाओं के संसाधनों की पूर्ति हेतु राज्य की संचित निधि बढ़ाने के उपाय सुझाता है।"}],"en_q":"Which of the statements given above are correct?","hi_q":"उपर्युक्त में से कौन-से कथन सही हैं?","options":[{"en":"1, 2 and 4 only","hi":"केवल 1, 2 और 4"},{"en":"1 and 3 only","hi":"केवल 1 और 3"},{"en":"2 and 3 only","hi":"केवल 2 और 3"},{"en":"All four","hi":"सभी चारों"}],"answer":0,"exp_en":"Statements 1, 2 and 4 reflect Article 280. The Commission's recommendations are advisory and are placed before Parliament with an explanatory memorandum on action taken.","exp_hi":"कथन 1, 2 और 4 अनुच्छेद 280 के अनुरूप हैं। आयोग की सिफारिशें सलाहकारी होती हैं और उन पर की गई कार्रवाई के ज्ञापन सहित संसद के समक्ष रखी जाती हैं।"},{"id":"d4q8","type":"assertion","subject":"Science","en_a":"Assertion (A): In a C4 plant, the initial fixation of carbon dioxide occurs in mesophyll cells, while the Calvin cycle operates in bundle-sheath cells.","hi_a":"कथन (A): C4 पौधे में कार्बन डाइऑक्साइड का प्रारंभिक स्थिरीकरण मेसोफिल कोशिकाओं में होता है, जबकि कैल्विन चक्र बंडल-शीथ कोशिकाओं में चलता है।","en_r":"Reason (R): C4 plants spatially separate the initial fixation of CO₂ by PEP carboxylase from the Calvin cycle.","hi_r":"कारण (R): C4 पौधे PEP कार्बोक्सिलेज द्वारा प्रारंभिक CO₂ स्थिरीकरण को कैल्विन चक्र से स्थानिक रूप से अलग रखते हैं।","options":[{"en":"Both (A) and (R) are true, and (R) explains (A)","hi":"(A) और (R) दोनों सही हैं तथा (R), (A) की व्याख्या करता है"},{"en":"Both (A) and (R) are true, but (R) does not explain (A)","hi":"(A) और (R) दोनों सही हैं, किंतु (R), (A) की व्याख्या नहीं करता"},{"en":"(A) is true, but (R) is false","hi":"(A) सही है, किंतु (R) गलत है"},{"en":"(A) is false, but (R) is true","hi":"(A) गलत है, किंतु (R) सही है"}],"answer":0,"exp_en":"Both are true. The C4 pathway first fixes carbon in mesophyll cells and transports four-carbon acids to bundle-sheath cells, concentrating CO₂ for the Calvin cycle.","exp_hi":"दोनों सही हैं। C4 मार्ग में पहले मेसोफिल कोशिकाओं में कार्बन स्थिर होता है और चार-कार्बन अम्ल बंडल-शीथ कोशिकाओं तक पहुँचते हैं, जहाँ कैल्विन चक्र के लिए CO₂ सांद्रित होती है।"},{"id":"d4q9","type":"match","subject":"Geography","en_intro":"Match the Indian physiographic or climatic features with their correct descriptions:","hi_intro":"भारत की भौतिक अथवा जलवायवीय विशेषताओं का सही वर्णन से मिलान कीजिए:","list1_title":{"en":"List-I","hi":"सूची-I"},"list2_title":{"en":"List-II","hi":"सूची-II"},"pairs":[{"l1":"A. Bhabar","l2":"1. Fine alluvium and marshy conditions south of Terai"},{"l1":"B. Terai","l2":"2. Porous pebble belt along the Himalayan foothills"},{"l1":"C. Bhangar","l2":"3. Older alluvium, often containing calcareous kankar"},{"l1":"D. Khadar","l2":"4. Newer alluvium renewed by floods"}],"options":[{"en":"A-2, B-1, C-3, D-4","hi":"A-2, B-1, C-3, D-4"},{"en":"A-1, B-2, C-4, D-3","hi":"A-1, B-2, C-4, D-3"},{"en":"A-3, B-4, C-1, D-2","hi":"A-3, B-4, C-1, D-2"},{"en":"A-4, B-3, C-2, D-1","hi":"A-4, B-3, C-2, D-1"}],"answer":0,"exp_en":"Bhabar is the coarse porous belt; streams re-emerge in the marshy Terai; Bhangar is older alluvium and Khadar is newer floodplain alluvium.","exp_hi":"भाबर मोटे कंकड़ों वाली छिद्रयुक्त पट्टी है; तराई में नदियाँ पुनः सतह पर आती हैं; बांगर पुरानी तथा खादर नई बाढ़कृत जलोढ़ मिट्टी है।"},{"id":"d4q10","type":"statement","subject":"Economy","en_intro":"Consider the following statements about fiscal indicators:","hi_intro":"राजकोषीय संकेतकों के संबंध में निम्नलिखित कथनों पर विचार कीजिए:","statements":[{"en":"1. Fiscal deficit is the excess of total expenditure over total receipts excluding borrowings.","hi":"1. राजकोषीय घाटा कुल व्यय और उधार को छोड़कर कुल प्राप्तियों के बीच का अंतर है।"},{"en":"2. Revenue deficit indicates that revenue expenditure exceeds revenue receipts.","hi":"2. राजस्व घाटा दर्शाता है कि राजस्व व्यय, राजस्व प्राप्तियों से अधिक है।"},{"en":"3. Primary deficit is obtained by subtracting interest payments from the fiscal deficit.","hi":"3. प्राथमिक घाटा, राजकोषीय घाटे में से ब्याज भुगतान घटाकर प्राप्त होता है।"},{"en":"4. A fiscal deficit always implies that the government has a revenue deficit.","hi":"4. राजकोषीय घाटा हमेशा यह दर्शाता है कि सरकार को राजस्व घाटा भी है।"}],"en_q":"Which of the statements given above are correct?","hi_q":"उपर्युक्त में से कौन-से कथन सही हैं?","options":[{"en":"1, 2 and 3 only","hi":"केवल 1, 2 और 3"},{"en":"1 and 4 only","hi":"केवल 1 और 4"},{"en":"2, 3 and 4 only","hi":"केवल 2, 3 और 4"},{"en":"All four","hi":"सभी चारों"}],"answer":0,"exp_en":"Statements 1, 2 and 3 are the standard definitions. A government can have a fiscal deficit without a revenue deficit if capital expenditure and receipts account for the gap.","exp_hi":"कथन 1, 2 और 3 मानक परिभाषाएँ हैं। पूंजीगत व्यय और प्राप्तियों के कारण राजस्व घाटा न होते हुए भी राजकोषीय घाटा हो सकता है।"}];
+    const DURATION_SEC = 10 * 60;
+    const MAX_SCORE = QUESTIONS.length * 3;
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC1o7kiSLjxs3u8y4X2mB3EkrIxfaepC8I",
+      authDomain: "jobalert-630e0.firebaseapp.com",
+      projectId: "jobalert-630e0",
+      storageBucket: "jobalert-630e0.firebasestorage.app",
+      messagingSenderId: "1047398779477",
+      appId: "1:1047398779477:web:17f719c90b1d88a3e4e2dc",
+      measurementId: "G-ZB0DSLD992"
+    };
+
+    let app, auth, db, currentUser = null, authError = null;
+    let leaderboardUnsubscribe = null;
+    let authReady = Promise.resolve(null);
+    let firebaseInitStarted = false;
+
+    async function loadPreviousAttemptSummary(user) {
+      const panel = document.getElementById("previous-result-panel");
+      const details = document.getElementById("previous-result-details");
+      const startButton = document.getElementById("btn-start");
+      if (!panel || !details || !startButton || !user || user.isAnonymous || !db || !getDocs) return;
+      try {
+        const ownSnap = await getDoc(doc(db, "leaderboards", TEST_ID, "entries", user.uid));
+        if (!ownSnap.exists()) return;
+        const own = ownSnap.data() || {};
+        if (typeof own.score !== "number") return;
+        let rankText = "Rank unavailable";
+        try {
+          const allSnap = await getDocs(collection(db, "leaderboards", TEST_ID, "entries"));
+          const rows = [];
+          allSnap.forEach(item => rows.push({ id: item.id, ...item.data() }));
+          rows.sort((a,b) => Number(b.score||0)-Number(a.score||0) || Number(a.timeTakenSeconds||0)-Number(b.timeTakenSeconds||0));
+          const rank = rows.findIndex(item => item.id === user.uid);
+          if (rank >= 0) rankText = "#" + (rank + 1) + " / " + rows.length;
+        } catch (rankError) { console.warn("Previous result rank lookup:", rankError); }
+        details.innerHTML = "<b>Previous Score:</b> " + esc(own.score) + " / " + esc(own.maxScore || MAX_SCORE) +
+          " &nbsp; · &nbsp; <b>Live Rank:</b> " + esc(rankText) +
+          (own.percentage != null ? " &nbsp; · &nbsp; <b>Percentage:</b> " + esc(Number(own.percentage).toFixed(2)) + "%" : "");
+        panel.classList.remove("hidden");
+        startButton.textContent = "Re-attempt Test";
+        const resultButton = document.getElementById("go-to-result-page");
+        if (resultButton) resultButton.classList.remove("hidden");
+        startButton.title = "Your previous result is saved. Start a fresh attempt.";
+      } catch (e) { console.warn("Previous test result lookup failed:", e); }
+    }
+
+    async function initializeFirebaseInBackground() {
+      if (firebaseInitStarted) return;
+      firebaseInitStarted = true;
+      const statusEl = document.getElementById("auth-status");
+      if (statusEl) statusEl.textContent = "Loading secure sign-in…";
+      try {
+        const sdkPromise = Promise.all([
+          import("https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js")
+        ]);
+        const [appSdk, authSdk, firestoreSdk] = await Promise.race([
+          sdkPromise,
+          new Promise((_, reject) => setTimeout(() => reject(new Error("Firebase SDK timed out")), 7000))
+        ]);
+        ({ initializeApp } = appSdk);
+        ({ initializeAuth, browserLocalPersistence, getAuth, onAuthStateChanged } = authSdk);
+        ({ getFirestore, getDoc, getDocs, collection, doc, setDoc, query, orderBy, limit, serverTimestamp, onSnapshot } = firestoreSdk);
+        firebaseModuleAvailable = true;
+
+        app = initializeApp(firebaseConfig);
+        try { auth = initializeAuth(app, { persistence: [browserLocalPersistence] }); } catch (authInitError) { auth = getAuth(app); }
+        db = getFirestore(app);
+
+        authReady = new Promise((resolve) => {
+          let authResolved = false;
+          const finish = (u) => {
+            if (!authResolved) { authResolved = true; resolve(u || null); }
+          };
+          onAuthStateChanged(auth, async (u) => {
+            currentUser = u;
+            if (u && !u.isAnonymous) setTimeout(() => loadPreviousAttemptSummary(u), 0);
+            const nameInp = document.getElementById("candidate-name");
+            if (u) {
+              if (statusEl) statusEl.textContent = u.isAnonymous
+                ? "Guest connected — online result sync is available."
+                : "Firebase account connected — loading your student name…";
+              if (!u.isAnonymous && nameInp && !nameInp.value.trim()) {
+                let profileName = u.displayName || "";
+                try {
+                  const profileSnap = await getDoc(doc(db, "users", u.uid));
+                  if (profileSnap.exists()) profileName = profileSnap.data().name || profileName;
+                } catch (profileError) {
+                  console.warn("Student name profile lookup:", profileError);
+                }
+                nameInp.value = profileName || (u.email ? u.email.split("@")[0] : "Student");
+              }
+              if (statusEl && !u.isAnonymous) statusEl.textContent = "Firebase account connected — you can start the test.";
+              finish(u);
+            } else {
+              if (statusEl) statusEl.textContent = "Please sign in to your JobAlerT account from the Dashboard before starting, so your result is saved to your personal history.";
+              finish(null);
+            }
+          }, (e) => {
+            authError = e;
+            console.error("AUTH_STATE_ERR:", e);
+            if (statusEl) statusEl.textContent = "Firebase authentication error: " + (e.code || e.message);
+            finish(null);
+          });
+          setTimeout(() => {
+            if (!authResolved) {
+              if (statusEl) statusEl.textContent = "Firebase sign-in is slow. Test is ready; online sync will retry in the background.";
+              finish(currentUser);
+            }
+          }, 10000);
+        });
+      } catch (e) {
+        authError = e;
+        console.error("FIREBASE_BACKGROUND_INIT_ERR:", e);
+        if (statusEl) statusEl.textContent = "Offline mode — test works; Firebase sync unavailable: " + (e.code || e.message);
+        authReady = Promise.resolve(null);
+      }
+    }
+
+    let state = {
+      name: "",
+      currentIndex: 0,
+      remainingSec: DURATION_SEC,
+      answers: {},
+      reviewed: {},
+      submitted: false
+    };
+    let timer = null;
+
+    function esc(s) {
+      return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    }
+    function fmtTime(sec) {
+      const m = Math.floor(sec / 60), s = sec % 60;
+      return String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0");
+    }
+    function saveProgress() {
+      if (state.submitted) return;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+    function clearProgress() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+    }
+
+    // Check resume
+    const saved = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch { return null; } })();
+    if (saved && !saved.submitted && saved.remainingSec > 0) {
+      document.getElementById("resume-banner").classList.remove("hidden");
+      document.getElementById("btn-resume").onclick = () => {
+        state = saved;
+        document.getElementById("candidate-name").value = state.name || "";
+        beginTestUI();
+      };
+      document.getElementById("btn-discard").onclick = () => {
+        clearProgress();
+        document.getElementById("resume-banner").classList.add("hidden");
+      };
+    }
+
+    document.getElementById("btn-start").onclick = async () => {
+      window.__mockStartHandled = true;
+      const nameInput = document.getElementById("candidate-name");
+      if (!nameInput.value.trim() && !currentUser) {
+        await Promise.race([authReady, new Promise(resolve => setTimeout(resolve, 3500))]);
+      }
+      if (!currentUser || currentUser.isAnonymous) {
+        const msg = "Please sign in to your JobAlerT account first. Tap Back to Dashboard → Login, then open this test again.";
+        const status = document.getElementById("auth-status");
+        if (status) status.textContent = msg;
+        alert(msg);
+        return;
+      }
+      const signedInName = currentUser.displayName || (currentUser.email ? currentUser.email.split("@")[0] : "");
+      const nm = (nameInput.value || signedInName).trim();
+      if (!nm) {
+        alert("Please enter Candidate Name or sign in to your JobAlerT account first.");
+        return;
+      }
+      nameInput.value = nm;
+      state = { name: nm, currentIndex: 0, remainingSec: DURATION_SEC, startedAt: Date.now(), answers: {}, reviewed: {}, submitted: false };
+      saveProgress();
+      beginTestUI();
+    };
+    function beginTestUI() {
+      if (!state.startedAt) {
+        state.startedAt = Date.now() - Math.max(0, DURATION_SEC - Number(state.remainingSec || DURATION_SEC)) * 1000;
+      }
+      document.getElementById("screen-start").classList.add("hidden");
+      document.getElementById("screen-result").classList.add("hidden");
+      document.getElementById("screen-test").classList.remove("hidden");
+      document.getElementById("header-timer").classList.remove("hidden");
+      renderQuestion();
+      startTimer();
+    }
+
+    function startTimer() {
+      clearInterval(timer);
+      document.getElementById("header-timer").textContent = fmtTime(state.remainingSec);
+      timer = setInterval(() => {
+        state.remainingSec--;
+        document.getElementById("header-timer").textContent = fmtTime(Math.max(0, state.remainingSec));
+        if (state.remainingSec % 5 === 0) saveProgress();
+        if (state.remainingSec <= 0) submitTest();
+      }, 1000);
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[state.currentIndex];
+      document.getElementById("q-num-badge").textContent = `Q ${state.currentIndex + 1} / ${QUESTIONS.length}`;
+      document.getElementById("q-subj-badge").textContent = q.subject;
+      document.getElementById("q-type-badge").textContent =
+        q.type === "statement" ? "Statement Based" : (q.type === "match" ? "Match the Following" : "Assertion-Reason");
+
+      const bodyEl = document.getElementById("q-body");
+      if (q.type === "statement") {
+        const stmtsHtml = q.statements.map(s => `<div style="margin-bottom:6px;"><strong>${esc(s.en)}</strong><br><span style="color:#475569;">${esc(s.hi)}</span></div>`).join("");
+        bodyEl.innerHTML = `
+          <div class="q-text">${esc(q.en_intro)}</div>
+          <div class="q-hi">${esc(q.hi_intro)}</div>
+          <div class="stmt-box">${stmtsHtml}</div>
+          <div class="q-text">${esc(q.en_q)}</div>
+          <div class="q-hi">${esc(q.hi_q)}</div>
+        `;
+      } else if (q.type === "match") {
+        const rows = q.pairs.map(p => `<tr><td>${esc(p.l1)}</td><td>${esc(p.l2)}</td></tr>`).join("");
+        bodyEl.innerHTML = `
+          <div class="q-text">${esc(q.en_intro)}</div>
+          <div class="q-hi">${esc(q.hi_intro)}</div>
+          <table class="match-table">
+            <thead><tr><th>${esc(q.list1_title.en)} / ${esc(q.list1_title.hi)}</th><th>${esc(q.list2_title.en)} / ${esc(q.list2_title.hi)}</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      } else {
+        bodyEl.innerHTML = `
+          <div class="stmt-box">
+            <div style="margin-bottom:6px;"><strong>${esc(q.en_a)}</strong><br><span style="color:#475569;">${esc(q.hi_a)}</span></div>
+            <div><strong>${esc(q.en_r)}</strong><br><span style="color:#475569;">${esc(q.hi_r)}</span></div>
+          </div>
+          <div class="q-text">Select the correct option: / सही विकल्प चुनिए:</div>
+        `;
+      }
+
+      const sel = state.answers[q.id];
+      document.getElementById("q-options").innerHTML = q.options.map((o, idx) => `
+        <label class="opt ${sel === idx ? "selected" : ""}">
+          <input type="radio" name="opt" value="${idx}" ${sel === idx ? "checked" : ""} style="margin-right:8px;" />
+          <strong>(${String.fromCharCode(65 + idx)})</strong> ${esc(o.en)} <span style="color:#475569;">/ ${esc(o.hi)}</span>
+        </label>
+      `).join("");
+
+      document.querySelectorAll('input[name="opt"]').forEach(el => {
+        el.onchange = () => {
+          state.answers[q.id] = Number(el.value);
+          saveProgress();
+          renderQuestion();
+        };
+      });
+
+      document.getElementById("palette").innerHTML = QUESTIONS.map((item, idx) => {
+        let cls = "pal-btn";
+        if (state.reviewed[item.id]) cls += " review";
+        else if (state.answers[item.id] !== undefined) cls += " answered";
+        if (idx === state.currentIndex) cls += " active";
+        return `<button class="${cls}" data-idx="${idx}" type="button">${idx + 1}</button>`;
+      }).join("");
+
+      document.querySelectorAll(".pal-btn").forEach(b => {
+        b.onclick = () => { state.currentIndex = Number(b.dataset.idx); renderQuestion(); };
+      });
+
+      document.getElementById("btn-prev").disabled = state.currentIndex === 0;
+      document.getElementById("btn-next").textContent = state.currentIndex === QUESTIONS.length - 1 ? "Submit Test" : "Save & Next";
+    }
+
+    document.getElementById("btn-prev").onclick = () => {
+      if (state.currentIndex > 0) { state.currentIndex--; renderQuestion(); }
+    };
+    document.getElementById("btn-clear").onclick = () => {
+      delete state.answers[QUESTIONS[state.currentIndex].id];
+      saveProgress();
+      renderQuestion();
+    };
+    document.getElementById("btn-mark-review").onclick = () => {
+      const id = QUESTIONS[state.currentIndex].id;
+      state.reviewed[id] = !state.reviewed[id];
+      saveProgress();
+      renderQuestion();
+    };
+    document.getElementById("btn-next").onclick = () => {
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+      } else {
+        submitTest();
+      }
+    };
+    document.getElementById("btn-submit").onclick = () => submitTest();
+    document.getElementById("btn-retake").onclick = () => {
+      clearProgress();
+      location.reload();
+    };
+
+    function formatElapsed(totalSeconds) {
+      const sec = Math.max(0, Math.floor(totalSeconds || 0));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return h > 0
+        ? String(h).padStart(2,"0") + ":" + String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0")
+        : String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0");
+    }
+
+    function calculateResultCounts() {
+      const answers = state.answers && typeof state.answers === "object" ? state.answers : {};
+      let correct = 0, wrong = 0, skipped = 0;
+      QUESTIONS.forEach(q => {
+        const raw = answers[q.id];
+        if (raw === undefined || raw === null || raw === "") {
+          skipped++;
+          return;
+        }
+        const chosen = Number(raw);
+        if (!Number.isInteger(chosen) || chosen < 0 || chosen >= q.options.length) {
+          skipped++;
+        } else if (chosen === Number(q.answer)) {
+          correct++;
+        } else {
+          wrong++;
+        }
+      });
+      return { correct, wrong, skipped, score: correct * 3 - wrong };
+    }
+
+    function renderAnswerReview(correct, wrong, skipped) {
+      const host = document.getElementById("review-list");
+      if (!host) return;
+      const answers = state.answers && typeof state.answers === "object" ? state.answers : {};
+      host.innerHTML = QUESTIONS.map((q, idx) => {
+        const raw = answers[q.id];
+        const hasAnswer = raw !== undefined && raw !== null && raw !== "";
+        const ua = hasAnswer ? Number(raw) : -1;
+        const validAnswer = Number.isInteger(ua) && ua >= 0 && ua < q.options.length;
+        const isCorrect = hasAnswer && validAnswer && ua === Number(q.answer);
+        const isSkipped = !hasAnswer || !validAnswer;
+        const status = isSkipped
+          ? '<span style="color:#64748b;font-weight:700;">SKIPPED / छोड़ा गया</span>'
+          : (isCorrect
+            ? '<span style="color:#15803d;font-weight:700;">CORRECT / सही</span>'
+            : '<span style="color:#dc2626;font-weight:700;">WRONG / गलत</span>');
+        const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        const optionText = (o, lang) => (o && typeof o === "object" ? (o[lang] || o.en || o.hi || "") : String(o ?? ""));
+        const questionEn = q.en_q || q.en_intro || q.question_en || q.question || q.text || q.statement_en || "";
+        const questionHi = q.hi_q || q.hi_intro || q.question_hi || q.statement_hi || "";
+        const pairs = Array.isArray(q.pairs) ? q.pairs.map(p =>
+          '<div style="margin:2px 0;">' + esc(p.l1 || "") + ' &nbsp; — &nbsp; ' + esc(p.l2 || "") + '</div>'
+        ).join("") : "";
+        const statements = Array.isArray(q.statements) ? q.statements.map((st, si) =>
+          '<div style="margin:2px 0;">' + esc(typeof st === "object" ? (st.en || st.text || st.hi || "") : st) + '</div>'
+        ).join("") : "";
+        const optionsHtml = q.options.map((o, oi) => {
+          const correctOpt = oi === Number(q.answer);
+          const chosenOpt = validAnswer && oi === ua;
+          return '<div style="padding:5px 8px;margin:3px 0;border-radius:5px;border:1px solid ' +
+            (correctOpt ? '#16a34a' : (chosenOpt ? '#dc2626' : '#e2e8f0')) +
+            ';background:' + (correctOpt ? '#f0fdf4' : (chosenOpt ? '#fef2f2' : '#fff')) + ';">' +
+            '<strong>' + letters[oi] + '.</strong> ' + esc(optionText(o, "en")) +
+            (optionText(o, "hi") && optionText(o, "hi") !== optionText(o, "en") ? '<div style="color:#475569;margin-left:20px;">' + esc(optionText(o, "hi")) + '</div>' : '') +
+            (correctOpt ? ' <strong style="color:#15803d;">✓ Correct</strong>' : '') +
+            (chosenOpt && !correctOpt ? ' <strong style="color:#dc2626;">← Your choice</strong>' : '') +
+            '</div>';
+        }).join("");
+        const chosen = isSkipped ? "Not attempted / उत्तर नहीं दिया" :
+          "(" + letters[ua] + ") " + optionText(q.options[ua], "en") +
+          (optionText(q.options[ua], "hi") ? " / " + optionText(q.options[ua], "hi") : "");
+        const correctOption = "(" + letters[Number(q.answer)] + ") " +
+          optionText(q.options[Number(q.answer)], "en") +
+          (optionText(q.options[Number(q.answer)], "hi") ? " / " + optionText(q.options[Number(q.answer)], "hi") : "");
+        return `
+          <article style="border-bottom:1px solid #cbd5e1;padding:14px 0;font-size:13px;line-height:1.55;break-inside:avoid;page-break-inside:avoid;">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <strong>Q${idx + 1}. [${esc(q.subject || "General Studies")}]</strong><span>${status}</span>
+            </div>
+            <div style="margin-top:7px;color:#0f172a;"><strong>Question (English):</strong> ${esc(questionEn || "Question text")}</div>
+            ${questionHi ? '<div style="margin-top:3px;color:#334155;"><strong>प्रश्न (हिंदी):</strong> ' + esc(questionHi) + '</div>' : ''}
+            ${pairs ? '<div style="margin-top:6px;"><strong>Matching details:</strong>' + pairs + '</div>' : ''}
+            ${statements ? '<div style="margin-top:6px;"><strong>Statements:</strong>' + statements + '</div>' : ''}
+            <div style="margin-top:8px;"><strong>Options / विकल्प:</strong>${optionsHtml}</div>
+            <div style="margin-top:7px;color:#0f172a;"><strong>Your Answer / आपका उत्तर:</strong> ${esc(chosen)}</div>
+            <div style="margin-top:3px;color:#166534;"><strong>Correct Answer / सही उत्तर:</strong> ${esc(correctOption)}</div>
+            <div style="margin-top:6px;"><strong>Explanation (English):</strong> ${esc(q.exp_en || "Explanation not provided.")}</div>
+            <div style="margin-top:3px;color:#475569;"><strong>व्याख्या (हिंदी):</strong> ${esc(q.exp_hi || "हिंदी व्याख्या उपलब्ध नहीं है।")}</div>
+          </article>
+        `;
+      }).join("");
+      const summary = document.createElement("p");
+      summary.style.cssText = "font-weight:700;background:#eff6ff;padding:10px;border-radius:8px;";
+      summary.textContent = `Summary: ${correct} Correct • ${wrong} Wrong • ${skipped} Skipped | Total: ${QUESTIONS.length}`;
+      host.prepend(summary);
+    }
+
+    function showLeaderboardRows(rows, uidKey) {
+      // Rank by score, then by faster completion time. The listener receives
+      // the complete collection so ranks and percentiles update for everyone.
+      rows.sort((a, b) => Number(b.score || 0) - Number(a.score || 0) ||
+        Number(a.timeTakenSeconds || 0) - Number(b.timeTakenSeconds || 0));
+      const rankIndex = rows.findIndex(r => r.id === uidKey);
+      const rankEl = document.getElementById("res-rank");
+      const pctEl = document.getElementById("res-pct");
+      const statusEl = document.getElementById("lb-status");
+      const bodyEl = document.getElementById("lb-body");
+      const myPercentile = rankIndex >= 0 && rows.length
+        ? ((rows.length - rankIndex) / rows.length) * 100 : null;
+      if (rankEl) rankEl.textContent = rankIndex >= 0 ? `#${rankIndex + 1} / ${rows.length}` : "#-";
+      if (pctEl) pctEl.textContent = myPercentile === null ? "—" : myPercentile.toFixed(2) + "%";
+      if (statusEl) statusEl.textContent = `Live ranking active • ${rows.length} candidates • updates automatically`;
+      if (bodyEl) {
+        bodyEl.innerHTML = rows.slice(0, 10).map((r, i) => {
+          const percentile = rows.length ? ((rows.length - i) / rows.length) * 100 : 0;
+          return `
+            <tr style="${r.id === uidKey ? "background:#eff6ff;font-weight:700;" : ""}">
+              <td>#${i + 1}</td><td>${esc(r.name || r.displayName || "Student")}</td>
+              <td>${Number(r.score || 0)} / ${Number(r.maxScore || MAX_SCORE)}</td>
+              <td>${percentile.toFixed(2)}%</td>
+              <td>${esc(r.dateStr || r.date || "")}</td>
+            </tr>
+          `;
+        }).join("");
+        if (!rows.length) bodyEl.innerHTML = '<tr><td colspan="5">No scores submitted yet.</td></tr>';
+      }
+      persistResultPageSnapshot();
+    }
+
+    async function submitTest() {
+      if (state.submitted) return;
+      clearInterval(timer);
+      state.submitted = true;
+      clearProgress();
+
+      const { correct, wrong, skipped, score } = calculateResultCounts();
+      const linearPct = Math.max(0, Math.min(100, (score / MAX_SCORE) * 100)).toFixed(2);
+      const dateStr = new Date().toLocaleString("en-IN");
+      const elapsedByClock = state.startedAt ? Math.floor((Date.now() - Number(state.startedAt)) / 1000) : 0;
+      const elapsedByTimer = DURATION_SEC - Number(state.remainingSec ?? DURATION_SEC);
+      const timeTakenSeconds = Math.max(0, Math.min(DURATION_SEC, Math.max(elapsedByClock, elapsedByTimer)));
+
+      document.getElementById("screen-test").classList.add("hidden");
+      document.getElementById("header-timer").classList.add("hidden");
+      document.getElementById("screen-result").classList.remove("hidden");
+      document.getElementById("res-name").textContent = state.name || "Candidate";
+      document.getElementById("res-score").textContent = `${score} / ${MAX_SCORE}`;
+      document.getElementById("res-pct").textContent = `${linearPct}%`;
+      document.getElementById("res-cw").textContent = `${correct}C / ${wrong}W / ${skipped}S`;
+      document.getElementById("res-time").textContent = formatElapsed(timeTakenSeconds);
+      document.getElementById("res-rank").textContent = "#-";
+      document.getElementById("lb-status").textContent = "Result calculated. Saving to live leaderboard…";
+      const pctEl = document.getElementById("res-pct");
+      if (pctEl) pctEl.textContent = "Waiting…";
+      renderAnswerReview(correct, wrong, skipped);
+      const reviewHtml = document.getElementById("review-list")?.innerHTML || "";
+      try { localStorage.setItem("ja_review_" + TEST_ID, reviewHtml); } catch (e) { console.warn("Local answer review could not be cached:", e); }
+
+      const resultData = {
+        testId: TEST_ID, name: state.name || "Candidate", displayName: state.name || "Candidate",
+        score, maxScore: MAX_SCORE, correct, wrong, skipped,
+        correctCount: correct, wrongCount: wrong, skippedCount: skipped,
+        timeTakenSeconds, timeTaken: formatElapsed(timeTakenSeconds),
+        percentile: 0, percentage: Number(linearPct),
+        dateStr, date: dateStr
+      };
+      const histKey = `ja_history_${currentUser ? currentUser.uid : "guest"}`;
+      let hist = [];
+      try { hist = JSON.parse(localStorage.getItem(histKey) || "[]"); } catch {}
+      hist.unshift({ title: "Daily Quiz Day 4 · 27 Dec 2026", ...resultData });
+      try { localStorage.setItem(histKey, JSON.stringify(hist.slice(0, 20))); } catch {}
+      try { localStorage.setItem(`ja_last_result_${TEST_ID}`, JSON.stringify(resultData));
+      document.getElementById("go-to-result-page")?.classList.remove("hidden"); } catch {}
+
+      let uidKey = currentUser?.uid || null;
+      if (!uidKey) {
+        try {
+          uidKey = (await Promise.race([
+            authReady.then(u => (u || currentUser)?.uid || null),
+            new Promise(resolve => setTimeout(() => resolve(null), 5000))
+          ])) || null;
+        } catch (e) { console.warn("Auth wait failed:", e); }
+      }
+
+      if (!db) {
+        document.getElementById("lb-status").textContent =
+          "Offline result saved on this device only. Firebase connection failed: " +
+          (authError?.code || authError?.message || "not initialized");
+        return;
+      }
+      if (!uidKey) {
+        document.getElementById("lb-status").textContent =
+          "Result shown on this device; online save needs sign-in. " +
+          (authError?.code || authError?.message || "Authentication timed out");
+        return;
+      }
+
+      const payload = { ...resultData, reviewHtml, answers: { ...state.answers }, createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
+      const firestoreTimeout = (promise, ms = 12000) => Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error("Firestore request timed out after " + ms + " ms")), ms))
+      ]);
+      let personalHistorySaved = false;
+      let profileSummarySaved = false;
+      try {
+        const userRef = doc(collection(db, "users", uidKey, "attempts"));
+        await firestoreTimeout(setDoc(userRef, {
+          ...payload,
+          title: "Daily Quiz Day 4 · 27 Dec 2026",
+          exam: "Daily Quiz",
+          testId: TEST_ID,
+          savedAt: serverTimestamp()
+        }));
+        personalHistorySaved = true;
+      } catch (e) {
+        console.error("PERSONAL_HISTORY_SAVE_ERR:", e);
+        document.getElementById("lb-status").textContent =
+          "Attempt history save failed; profile and leaderboard will still be attempted: " + (e.code || e.message);
+      }
+      try {
+        await firestoreTimeout(setDoc(doc(db, "users", uidKey), {
+          uid: uidKey,
+          name: resultData.name,
+          latestAttempt: { ...resultData, title: "Daily Quiz Day 4 · 27 Dec 2026", exam: "Daily Quiz", testId: TEST_ID },
+          latestAttemptAt: serverTimestamp()
+        }, { merge: true }));
+        profileSummarySaved = true;
+      } catch (e) {
+        console.error("PROFILE_SUMMARY_SAVE_ERR:", e);
+        document.getElementById("lb-status").textContent =
+          "Profile summary save failed; attempt history and leaderboard will still be attempted: " + (e.code || e.message);
+      }
+      const lbRef = doc(db, "leaderboards", TEST_ID, "entries", uidKey);
+      try {
+        document.getElementById("lb-status").textContent = "Saving your result to Firebase…";
+        await Promise.race([
+          setDoc(lbRef, payload, { merge: true }),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("Firestore save timed out after 12 seconds")), 12000))
+        ]);
+        document.getElementById("lb-status").textContent = personalHistorySaved && profileSummarySaved
+          ? "Result saved to your Dashboard and live leaderboard. Fetching live ranking…"
+          : personalHistorySaved
+            ? "Attempt history and leaderboard saved; profile summary sync needs attention. Fetching live ranking…"
+            : profileSummarySaved
+              ? "Profile summary and leaderboard saved; attempt history write needs attention. Fetching live ranking…"
+              : "Leaderboard saved; personal Dashboard history and profile summary need attention.";
+      } catch (e) {
+        console.error("LEADERBOARD_SAVE_ERR:", e);
+        document.getElementById("lb-status").textContent =
+          "Online save failed: " + (e.code || e.message) + ". Check Firestore rules for leaderboards.";
+        return;
+      }
+
+      let receivedSnapshot = false;
+      try {
+        const entriesRef = collection(db, "leaderboards", TEST_ID, "entries");
+        if (leaderboardUnsubscribe) leaderboardUnsubscribe();
+        // Subscribe to the whole test collection: Firestore pushes every new
+        // score/update in real time; client sorting keeps score/time tie-breaks consistent.
+        leaderboardUnsubscribe = onSnapshot(entriesRef, (snap) => {
+          receivedSnapshot = true;
+          const rows = [];
+          snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+          showLeaderboardRows(rows, uidKey);
+        }, (e) => {
+          console.error("LEADERBOARD_READ_ERR:", e);
+          document.getElementById("res-rank").textContent = "#-";
+          document.getElementById("lb-status").textContent =
+            "Saved, but leaderboard read failed: " + (e.code || e.message) + ". Check Firestore read rules.";
+        });
+        setTimeout(() => {
+          if (!receivedSnapshot) {
+            document.getElementById("lb-status").textContent =
+              "Result saved. Leaderboard response is delayed; refresh this result page later.";
+          }
+        }, 10000);
+      } catch (e) {
+        document.getElementById("lb-status").textContent =
+          "Result saved, but leaderboard could not load: " + (e.code || e.message);
+      }
+
+    }
+
+    function persistResultPageSnapshot() {
+      try {
+        const result = document.getElementById("screen-result");
+        if (!result || result.classList.contains("hidden")) return;
+        localStorage.setItem("ja_result_page_" + TEST_ID, result.innerHTML);
+      } catch (e) { console.warn("Result page snapshot could not be saved:", e); }
+    }
+    async function openPreviousResultPage() {
+      const result = document.getElementById("screen-result");
+      if (!result) return;
+      try {
+        let saved = null;
+        const snapshot = localStorage.getItem("ja_result_page_" + TEST_ID);
+        if (snapshot) result.innerHTML = snapshot;
+        try { saved = JSON.parse(localStorage.getItem("ja_last_result_" + TEST_ID) || "null"); } catch {}
+        let signedInUser = currentUser;
+        try { signedInUser = signedInUser || await Promise.race([authReady, new Promise(resolve => setTimeout(() => resolve(null), 7000))]); } catch {}
+        if (signedInUser && db) {
+          try {
+            const ownSnap = await getDoc(doc(db, "leaderboards", TEST_ID, "entries", signedInUser.uid));
+            if (ownSnap.exists()) saved = { ...(saved || {}), ...ownSnap.data() };
+          } catch (lookupError) { console.warn("Previous result fetch failed:", lookupError); }
+        }
+        if (!snapshot && (!saved || !Number.isFinite(Number(saved.score)))) {
+          const status = document.getElementById("auth-status");
+          if (status) status.textContent = "Previous result could not be loaded. Please check that you are signed in and try again.";
+          return;
+        }
+        if (saved && Number.isFinite(Number(saved.score))) {
+          const put = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+          put("res-name", saved.name || saved.displayName || "Candidate");
+          put("res-score", Number(saved.score) + " / " + (saved.maxScore || MAX_SCORE));
+          put("res-pct", Number(saved.percentage ?? saved.percentile ?? 0).toFixed(2) + "%");
+          put("res-cw", (saved.correctCount ?? saved.correct ?? "—") + "C / " + (saved.wrongCount ?? saved.wrong ?? "—") + "W / " + (saved.skippedCount ?? saved.skipped ?? "—") + "S");
+          put("res-time", saved.timeTaken || (saved.timeTakenSeconds ? Math.floor(saved.timeTakenSeconds / 60) + " min" : "—"));
+        }
+        const review = document.getElementById("review-list");
+        const reviewHtml = (saved && saved.reviewHtml) || localStorage.getItem("ja_review_" + TEST_ID);
+        if (review && reviewHtml) review.innerHTML = reviewHtml;
+        else if (review && !snapshot) review.innerHTML = "<p>Detailed answer review was not saved for this older attempt. It will be available for attempts submitted after this update.</p>";
+        document.getElementById("screen-start")?.classList.add("hidden");
+        document.getElementById("screen-test")?.classList.add("hidden");
+        document.getElementById("header-timer")?.classList.add("hidden");
+        result.classList.remove("hidden");
+        if (signedInUser && db) {
+          const entriesRef = collection(db, "leaderboards", TEST_ID, "entries");
+          if (leaderboardUnsubscribe) leaderboardUnsubscribe();
+          leaderboardUnsubscribe = onSnapshot(entriesRef, snap => {
+            const rows = [];
+            snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+            showLeaderboardRows(rows, signedInUser.uid);
+          }, e => {
+            const st = document.getElementById("lb-status");
+            if (st) st.textContent = "Leaderboard read failed: " + (e.code || e.message) + ".";
+          });
+        } else {
+          const st = document.getElementById("lb-status");
+          if (st) st.textContent = "Sign in to load live rank and the Top 10 leaderboard.";
+        }
+        persistResultPageSnapshot();
+        window.scrollTo(0, 0);
+        document.title = document.title.replace(/ — Previous Result$/, "") + " — Previous Result";
+      } catch (e) { console.warn("Previous result page could not be opened:", e); }
+    }
+    const resultPageButton = document.getElementById("go-to-result-page");
+    if (resultPageButton) {
+      const hasSavedResult = !!localStorage.getItem("ja_result_page_" + TEST_ID) || !!localStorage.getItem("ja_last_result_" + TEST_ID);
+      resultPageButton.classList.toggle("hidden", !hasSavedResult);
+      resultPageButton.addEventListener("click", (event) => { event.preventDefault(); openPreviousResultPage(); });
+    }
+    if (new URLSearchParams(location.search).get("view") === "previous-result") {
+      openPreviousResultPage();
+    }
+
+    // Mark the UI engine ready before starting the independent Firebase connection.
+    window.__mockEngineReady = true;
+    // Bind all test controls first; Firebase initializes independently and cannot block Start.
+    initializeFirebaseInBackground();
+
+    // Firebase is optional for starting the test; report slow auth without blocking the UI.
+    setTimeout(() => {
+      const st = document.getElementById("auth-status");
+      if (st && /Connecting/i.test(st.textContent)) {
+        st.textContent = "Firebase is taking too long. You can still start the test; online saving may be unavailable.";
+      }
+    }, 8000);
+
+  </script>
+</body>
+</html>
