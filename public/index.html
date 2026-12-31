@@ -851,8 +851,14 @@ function renderUPSSSCSections(){
  appView.innerHTML=`<div class="wrap dashboard-wrap"><a class="link" href="#/test-details?test=up_other_state">← Back to UP &amp; Other State Exams</a><div class="section-head" style="margin:22px 0"><div><div class="kicker">UTTAR PRADESH SUBORDINATE SERVICES</div><h1 style="font-size:clamp(30px,5vw,42px);margin:8px 0">UPSSSC EXAM</h1><p class="sub">Select the UPSSSC exam section you are preparing for.</p></div><span class="cloud-badge">☁ Student Cloud History</span></div><div class="exam-grid">${cards}</div></div>`;
 }
 function renderUPSpecialTests(){
- const tests=[1,2,3];
- const cards=tests.map(n=>`<article class="exam-card series-test-card"><div class="exam-icon">0${n}</div><span class="category-chip live-chip">● AVAILABLE NOW</span><h3>UP SPECIAL — DAY 0${n}</h3><p>20 bilingual UP Special questions with answer explanations and test-wise live ranking.</p><div class="meta"><span>20 Questions</span><span>20 Minutes</span><span>20 Marks</span><span>+1 / −0.25</span><span>Hindi + English</span></div><a class="btn primary" href="./upsssc-up-special-day-${n}.html">Start / Resume Day 0${n} →</a></article>`).join('');
+ // Explicit allowlist: only real files in the Firebase Hosting public directory.
+ // Keep these paths relative to / (never prefix them with /public/).
+ const tests=[
+  {day:1,file:'./upsssc-up-special-day-1.html'},
+  {day:2,file:'./upsssc-up-special-day-2.html'},
+  {day:3,file:'./upsssc-up-special-day-3.html'}
+ ];
+ const cards=tests.map(test=>`<article class="exam-card series-test-card"><div class="exam-icon">0${test.day}</div><span class="category-chip live-chip">● AVAILABLE NOW</span><h3>UP SPECIAL — DAY 0${test.day}</h3><p>20 bilingual UP Special questions with answer explanations and test-wise live ranking.</p><div class="meta"><span>20 Questions</span><span>20 Minutes</span><span>20 Marks</span><span>+1 / −0.25</span><span>Hindi + English</span></div><a class="btn primary" href="${test.file}">Start / Resume Day 0${test.day} →</a></article>`).join('');
  appView.innerHTML=`<div class="wrap dashboard-wrap"><a class="link" href="#/test-details?test=upsssc">← Back to UPSSSC Exam</a><div class="section-head" style="margin:22px 0"><div><div class="kicker">UPSSSC · UP SPECIAL</div><h1 style="font-size:clamp(30px,5vw,42px);margin:8px 0">UP SPECIAL — PRACTICE SERIES</h1><p class="sub">Three bilingual practice tests based on the supplied Day 1, Day 2 and Day 3 question sets.</p></div><span class="cloud-badge">☁ Student Cloud History</span></div><div class="preview-stats" style="margin:20px 0"><div><b>3 Tests</b><small>Practice Series</small></div><div><b>20 Questions</b><small>Per Test</small></div><div><b>+1 / −0.25</b><small>Marking Scheme</small></div></div><div class="exam-grid">${cards}</div><div class="exam-card" style="margin-top:22px"><h3>Test Features</h3><p class="sub">Timer, question palette, answer review, resume after leaving midway, local progress backup, Firebase attempt history, live rank and Top 10 leaderboard are enabled in each test.</p></div></div>`;
 }
 function renderUPSSSCCombinedMocks(){
